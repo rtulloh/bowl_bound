@@ -28,6 +28,7 @@ from bowl_bound.models import (
     BoundingBox,
     Defense,
     DefensiveCell,
+    NormalizedCell,
     OffensiveCell,
     PatOutcome,
     Play,
@@ -54,6 +55,7 @@ from .audit import ColumnEvidence, compare_column_distributions
 from .empirical import EmpiricalData, WeightedObservation, empirical_vectors, family_pool
 from .evidence import Event, summarize_events
 from .private_io import private_destination
+from .sparse_special import SparseSpecialSource, build_sparse_special
 
 if TYPE_CHECKING:
     from .tactics import TacticalProfile
@@ -977,6 +979,7 @@ def generate_team(
     defensive_profile: DefensiveProfile | None = None,
     tactics: TacticalProfile | None = None,
     model: EvidenceModel | None = None,
+    sparse_special: SparseSpecialSource | None = None,
 ) -> tuple[TeamChart, TeamFileMetadata, dict[str, Any]]:
     """Build a complete local-only bundle from normalized evidence, without I/O."""
     profile = profile or CalibrationProfile()
@@ -1487,6 +1490,231 @@ def generate_team(
                 )
     specials = []
     special_evidence: dict[str, Any] = {}
+    special_pbp = any(
+        event.team == team and event.kind in {"punt", "kickoff", "field_goal", "pat"}
+        for event in live
+    )
+    if sparse_special is not None and not special_pbp:
+
+        def special_cell(
+            token: str, row: int, column: SpecialTeamsColumn, **_: Any
+        ) -> NormalizedCell:
+            index = list(SpecialTeamsColumn).index(column)
+            return _cell(token, source_hash, filename, row, 20 + index)
+
+        def pat_outcome(row: int, good: bool) -> PatOutcome:
+            return PatOutcome(
+                row,
+                good,
+                _cell("" if good else "NG", source_hash, filename, row, 30).provenance,
+            )
+
+        sparse, report = build_sparse_special(
+            sparse_special,
+            team,
+            seed=seed,
+            cell_factory=special_cell,
+            pat_factory=pat_outcome,
+        )
+        specials.extend(sparse.cells)
+        special_evidence = {key: dict(value) for key, value in report.columns.items()}
+        special_evidence["pat"] = dict(report.pat)
+        special_evidence["mode"] = "sparse-special"
+        special_evidence["baseline_id"] = report.baseline_id
+        special_evidence["warnings"] = list(report.warnings)
+        source_columns.extend(sparse.evidence)
+        pat = sparse.pat
+    else:
+        specials, special_evidence, pat, special_columns = _special_teams_from_pbp(
+            own,
+            live,
+            team,
+            seed,
+            profile,
+            source_hash,
+            filename,
+            diagnostics,
+            penalty_rates,
+        )
+        source_columns.extend(special_columns)
+    own_fumble_evidence = tuple(
+        event
+        for event in live
+        if event.fumble_team == team
+        or (event.team == team and event.fumble_team is None and _primary_fumble(event))
+        or (event.recovery_team == team and (event.fumble_count or 0) > 1)
+    )
+    recovery, recovery_evidence = _recovery_probability(own_fumble_evidence, live, team=team)
+    weights = offensive_weights()
+    end = min(
+        range(10, 39),
+        key=lambda r: abs(sum(w for x, w in weights.items() if x <= r) / 216 - recovery),
+    )
+    achieved_recovery = sum(w for row, w in weights.items() if row <= end) / 216
+    recovery_evidence.update(
+        {
+            "requested_probability": recovery,
+            "achieved_probability": achieved_recovery,
+            "quantization_error": achieved_recovery - recovery,
+            "constraint": (
+                "current CSV requires nonempty prefix ending before 39; "
+                "zero and one are not exactly representable; DATA-023"
+            ),
+        }
+    )
+    chart = TeamChart(
+        1,
+        name,
+        season,
+        tuple(sorted(offense, key=lambda c: (c.play, c.roll))),
+        tuple(sorted(supplemental, key=lambda c: (c.column.value, c.roll))),
+        tuple(defense),
+        tuple(sorted(specials, key=lambda c: (c.column.value, c.roll))),
+        pat,
+        range(10, end + 1),
+    )
+    metadata = TeamFileMetadata(
+        LOCAL_PLACEHOLDER_POWER_RATING, (), "Generated local prototype", source_hash, (), True
+    )
+    # Round-trip validation is part of generation, before any output exists.
+    chart, metadata = team_from_files(
+        team_to_files(chart, metadata), provenance_to_csv(chart, metadata)
+    )
+    audit_report, chart_audit = _checked_audit(chart)
+    distribution_audits = compare_column_distributions(audit_report, source_columns)
+    for report in distribution_audits:
+        if report["section"] == "offense":
+            family_diagnostics[report["column"]]["distribution_audit"] = report
+    manifest = {
+        "schema_version": 1,
+        "tool_version": TOOL_VERSION,
+        "chart_audit": chart_audit,
+        "team": team,
+        "name": name,
+        "season": season,
+        "seed": seed,
+        "source_sha256": source_hash,
+        "profile": asdict(profile),
+        "defensive_profile": asdict(defensive_profile),
+        "source_summary": summarize_events(events, team),
+        "source_scope": "all supplied live events, including postseason and overtime",
+        "tactical_evidence": (
+            "inferred-neutral"
+            if tactics.origin == "neutral"
+            else "authored-model-policy"
+            if tactics.origin == "authored-bb-yardage-v1"
+            else "synthetic-test-effects"
+        ),
+        "tactical_profile": {
+            "origin": tactics.origin,
+            "sha256": tactics.sha256,
+            "source_hashes": list(tactics.source_hashes),
+            "authored_experimental": tactics.origin == "authored-bb-yardage-v1",
+        },
+        "family_evidence": family_diagnostics,
+        "source_distribution_audits": distribution_audits,
+        "defensive_quantization": defensive_quantization,
+        "defensive_distribution_audit": {
+            "state": "unidentifiable",
+            "reason": "formation-specific historical distributions are not observed; "
+            "defensive cells are inferred modifiers/responses, not direct offensive gain samples",
+            "validation": "real-engine selected-actual-matchup defensive targets; "
+            "independent private reference semantics remain diagnostic only",
+        },
+        "opponent_model": {
+            "yardage_effects": {
+                "rush": run_effects.get(team, 0),
+                "complete": pass_effects.get(team, 0),
+            },
+            "rate_effects": {
+                "completion" if key == "complete" else key: effect.get(team, 0)
+                for key, effect in rate_effects.items()
+            },
+        },
+        "sparse_categories": diagnostics,
+        "special_evidence": special_evidence,
+        "supplemental_evidence": supplemental_evidence,
+        "location_evidence": {
+            "interception": interception_evidence,
+            "defensive_interception": defensive_interception_evidence,
+        },
+        "recovery_evidence": recovery_evidence,
+        "modeled_priors": {
+            "option_SOP_probability": option_rates["SOP"],
+            "option_BLP_probability": option_rates["BLP"],
+            "pass_QR_probability": scramble_rate,
+            "breakaway_tail_fraction": 0.1,
+            "breakaway_tail_method": (
+                "compatible empirical conditional tails; otherwise direct gains"
+            ),
+            "recovery_probability": recovery,
+            "recovery_fallback": recovery_evidence["method"] == "league-PBP",
+            "fumble_probability_fallback": False,
+            "fumble_probability_unidentified": not known_fumbles,
+            "defense_effect_bound_yards": None,
+            "opponent_ridge_play_count": 100,
+            "defensive_completion_yards": (
+                "source league empirical conditional gains plus defensive effect; "
+                "independent of own offense"
+            ),
+        },
+        "mechanics": {
+            "guaranteed_TD_cells": False,
+            "B_QR_QT": True,
+            "option_SOP_BLP": any(option_rates.values()),
+            "fumbles_recovery": True,
+            "penalties": True,
+            "OOB": "positive-only narrative incidence within matching ordinary numeric support; "
+            "unknown counts and exact dice achievement reported",
+            "special_teams": True,
+            "defensive_formations": (
+                "not directly observed; modeled prior recorded in tactical_profile"
+            ),
+            "variable_responses": "not identifiable; fixed empirical results used",
+            "advanced_II": False,
+            "QB_Sneak_RZDZ": "engine-owned legal actions",
+        },
+        "penalty_evidence": {
+            "accepted": len(penalties),
+            "encoded_side_distance": sum(penalty_counts.values()),
+            "unidentified_side_distance": len(penalties) - sum(penalty_counts.values()),
+            "source_types": dict(Counter(e.penalty_type or "unknown" for e in penalties)),
+            "policy": (
+                "observed nominal fixed enforcement; no inferred PI spot/automatic first down"
+            ),
+        },
+        "provenance_coordinates": "generated virtual evidence table; not PDF geometry",
+        "limitations": [
+            "OOB is a positive-evidence lower-bound model; unknown is not observed in bounds",
+            "Designed calls and formations mostly unobserved",
+            "Unknown interception locations remain unknown; known INT-only pooling is explicit",
+            "Aggregate reconciliation must be reviewed separately",
+            "Neutral/small-cohort simulations are not a historical-schedule fit",
+        ],
+    }
+    return chart, metadata, manifest
+
+
+def _special_teams_from_pbp(
+    own: Sequence[Event],
+    live: Sequence[Event],
+    team: str,
+    seed: int,
+    profile: CalibrationProfile,
+    source_hash: str,
+    filename: str,
+    diagnostics: dict[str, Any],
+    penalty_rates: Sequence[tuple[str, float]],
+) -> tuple[
+    list[SpecialTeamsCell],
+    dict[str, Any],
+    tuple[PatOutcome, ...],
+    list[ColumnEvidence],
+]:
+    """Encode the existing measured-PBP special-teams and PAT columns."""
+    specials = []
+    special_evidence: dict[str, Any] = {}
+    source_columns: list[ColumnEvidence] = []
     for index, column in enumerate(SpecialTeamsColumn):
         requested_specials: list[tuple[str, float]] = []
         source_locations: dict[str, list[tuple[int, float]]] = {}
@@ -1660,162 +1888,7 @@ def generate_team(
         )
         for row in range(10, 40)
     )
-    own_fumble_evidence = tuple(
-        event
-        for event in live
-        if event.fumble_team == team
-        or (event.team == team and event.fumble_team is None and _primary_fumble(event))
-        or (event.recovery_team == team and (event.fumble_count or 0) > 1)
-    )
-    recovery, recovery_evidence = _recovery_probability(own_fumble_evidence, live, team=team)
-    weights = offensive_weights()
-    end = min(
-        range(10, 39),
-        key=lambda r: abs(sum(w for x, w in weights.items() if x <= r) / 216 - recovery),
-    )
-    achieved_recovery = sum(w for row, w in weights.items() if row <= end) / 216
-    recovery_evidence.update(
-        {
-            "requested_probability": recovery,
-            "achieved_probability": achieved_recovery,
-            "quantization_error": achieved_recovery - recovery,
-            "constraint": (
-                "current CSV requires nonempty prefix ending before 39; "
-                "zero and one are not exactly representable; DATA-023"
-            ),
-        }
-    )
-    chart = TeamChart(
-        1,
-        name,
-        season,
-        tuple(sorted(offense, key=lambda c: (c.play, c.roll))),
-        tuple(sorted(supplemental, key=lambda c: (c.column.value, c.roll))),
-        tuple(defense),
-        tuple(sorted(specials, key=lambda c: (c.column.value, c.roll))),
-        pat,
-        range(10, end + 1),
-    )
-    metadata = TeamFileMetadata(
-        LOCAL_PLACEHOLDER_POWER_RATING, (), "Generated local prototype", source_hash, (), True
-    )
-    # Round-trip validation is part of generation, before any output exists.
-    chart, metadata = team_from_files(
-        team_to_files(chart, metadata), provenance_to_csv(chart, metadata)
-    )
-    audit_report, chart_audit = _checked_audit(chart)
-    distribution_audits = compare_column_distributions(audit_report, source_columns)
-    for report in distribution_audits:
-        if report["section"] == "offense":
-            family_diagnostics[report["column"]]["distribution_audit"] = report
-    manifest = {
-        "schema_version": 1,
-        "tool_version": TOOL_VERSION,
-        "chart_audit": chart_audit,
-        "team": team,
-        "name": name,
-        "season": season,
-        "seed": seed,
-        "source_sha256": source_hash,
-        "profile": asdict(profile),
-        "defensive_profile": asdict(defensive_profile),
-        "source_summary": summarize_events(events, team),
-        "source_scope": "all supplied live events, including postseason and overtime",
-        "tactical_evidence": (
-            "inferred-neutral"
-            if tactics.origin == "neutral"
-            else "authored-model-policy"
-            if tactics.origin == "authored-bb-yardage-v1"
-            else "synthetic-test-effects"
-        ),
-        "tactical_profile": {
-            "origin": tactics.origin,
-            "sha256": tactics.sha256,
-            "source_hashes": list(tactics.source_hashes),
-            "authored_experimental": tactics.origin == "authored-bb-yardage-v1",
-        },
-        "family_evidence": family_diagnostics,
-        "source_distribution_audits": distribution_audits,
-        "defensive_quantization": defensive_quantization,
-        "defensive_distribution_audit": {
-            "state": "unidentifiable",
-            "reason": "formation-specific historical distributions are not observed; "
-            "defensive cells are inferred modifiers/responses, not direct offensive gain samples",
-            "validation": "real-engine selected-actual-matchup defensive targets; "
-            "independent private reference semantics remain diagnostic only",
-        },
-        "opponent_model": {
-            "yardage_effects": {
-                "rush": run_effects.get(team, 0),
-                "complete": pass_effects.get(team, 0),
-            },
-            "rate_effects": {
-                "completion" if key == "complete" else key: effect.get(team, 0)
-                for key, effect in rate_effects.items()
-            },
-        },
-        "sparse_categories": diagnostics,
-        "special_evidence": special_evidence,
-        "supplemental_evidence": supplemental_evidence,
-        "location_evidence": {
-            "interception": interception_evidence,
-            "defensive_interception": defensive_interception_evidence,
-        },
-        "recovery_evidence": recovery_evidence,
-        "modeled_priors": {
-            "option_SOP_probability": option_rates["SOP"],
-            "option_BLP_probability": option_rates["BLP"],
-            "pass_QR_probability": scramble_rate,
-            "breakaway_tail_fraction": 0.1,
-            "breakaway_tail_method": (
-                "compatible empirical conditional tails; otherwise direct gains"
-            ),
-            "recovery_probability": recovery,
-            "recovery_fallback": recovery_evidence["method"] == "league-PBP",
-            "fumble_probability_fallback": False,
-            "fumble_probability_unidentified": not known_fumbles,
-            "defense_effect_bound_yards": None,
-            "opponent_ridge_play_count": 100,
-            "defensive_completion_yards": (
-                "source league empirical conditional gains plus defensive effect; "
-                "independent of own offense"
-            ),
-        },
-        "mechanics": {
-            "guaranteed_TD_cells": False,
-            "B_QR_QT": True,
-            "option_SOP_BLP": any(option_rates.values()),
-            "fumbles_recovery": True,
-            "penalties": True,
-            "OOB": "positive-only narrative incidence within matching ordinary numeric support; "
-            "unknown counts and exact dice achievement reported",
-            "special_teams": True,
-            "defensive_formations": (
-                "not directly observed; modeled prior recorded in tactical_profile"
-            ),
-            "variable_responses": "not identifiable; fixed empirical results used",
-            "advanced_II": False,
-            "QB_Sneak_RZDZ": "engine-owned legal actions",
-        },
-        "penalty_evidence": {
-            "accepted": len(penalties),
-            "encoded_side_distance": sum(penalty_counts.values()),
-            "unidentified_side_distance": len(penalties) - sum(penalty_counts.values()),
-            "source_types": dict(Counter(e.penalty_type or "unknown" for e in penalties)),
-            "policy": (
-                "observed nominal fixed enforcement; no inferred PI spot/automatic first down"
-            ),
-        },
-        "provenance_coordinates": "generated virtual evidence table; not PDF geometry",
-        "limitations": [
-            "OOB is a positive-evidence lower-bound model; unknown is not observed in bounds",
-            "Designed calls and formations mostly unobserved",
-            "Unknown interception locations remain unknown; known INT-only pooling is explicit",
-            "Aggregate reconciliation must be reviewed separately",
-            "Neutral/small-cohort simulations are not a historical-schedule fit",
-        ],
-    }
-    return chart, metadata, manifest
+    return specials, special_evidence, pat, source_columns
 
 
 def write_bundle(

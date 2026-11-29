@@ -505,6 +505,9 @@ def test_catalog_audit_rejects_field_goal_floor_before_regeneration(tmp_path: Pa
 def test_field_goal_migration_preserves_the_reviewed_defense_baseline() -> None:
     import subprocess
 
+    from bowl_bound.team_csv import load_team
+    from scripts import audit_generated_charts as budget_audit
+
     source = Path(__file__).resolve().parents[1]
     expected = json.loads((source / "release/generated-chart-audit.json").read_text())
     reviewed = json.loads(
@@ -513,8 +516,8 @@ def test_field_goal_migration_preserves_the_reviewed_defense_baseline() -> None:
         )
     )
     checked = 0
-    for season, cohort in expected["cohorts"].items():
-        for key, record in cohort["teams"].items():
+    for season in reviewed["cohorts"]:
+        for key, record in expected["cohorts"][season]["teams"].items():
             for field in (
                 "run_semantics_sha256",
                 "fixed_pass_semantics_sha256",
@@ -527,3 +530,11 @@ def test_field_goal_migration_preserves_the_reviewed_defense_baseline() -> None:
                 )
             checked += 1
     assert checked == 171
+    cohort = expected["cohorts"]["1972"]
+    assert cohort["schema_version"] == 2
+    assert cohort["model_identity"]["origin"] == "authored-bb-1972-profile-v1"
+    assert len(cohort["teams"]) == 8
+    for key, record in cohort["teams"].items():
+        season, slug = key.split("/")
+        chart, metadata = load_team(source / "seasons" / season, slug)
+        assert record == budget_audit._budget_record(chart, metadata)

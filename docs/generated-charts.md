@@ -3,10 +3,17 @@
 The v1.1.2 catalog adds [55 generated 2002 teams](#generated-2002-cohort) and
 eight generated 1972 Big Eight teams, with reviewed commentary rosters, for
 **181 playable teams** across the three seasons and original fictional samples.
-DATA-073 replaces every released zero-range field-goal cell with an explicit
-`NG`, where the 1972 columns had none, and adds one owner-directed `BK -7` and
+DATA-073 replaced every released zero-range field-goal cell with an explicit
+`NG`, where the 1972 columns had none, and added one owner-directed `BK -7` and
 one `F - 7` to every field-goal column. Those block/fumble rows are gameplay
-spice, not measured historical rates. All other chart cells are unchanged.
+spice, not measured historical rates.
+
+DATA-074 then rebuilt the 1972 supplemental `B`/`QR`/`QT` and special-teams
+columns from the preserved run-first offense and real sparse 1972 evidence,
+using the named `bb-1972-special-baseline-v1` prior where a team fact is
+unknown. The offense play columns, defense and team metadata are unchanged.
+See the [1972 cohort guide](generated-charts-1972.md) for the measured sources,
+derivation tools and remaining limits.
 
 ## Published 2007 cohort
 

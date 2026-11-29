@@ -42,6 +42,8 @@ BUDGET_MODEL_SHA256 = "a46aaf838a718e012a2ce90a4438e6de475a0d810f18ab7e92d871486
 BUDGET_TOOL_VERSION = "bb-chartgen-budget-alpha-v1"
 COHORT_MODEL_SHA256 = "73fe046d460fe946ece2ea7ccf766320f0119fa5e61ece50e427ce6b84622e55"
 COHORT_TOOL_VERSION = "bb-chartgen-cohort-v1"
+PROFILE_1972_MODEL_SHA256 = "7e13c9743d50b9a2aed02121853d537ae4ff7fb4d80a1347b6abfca45c72e831"
+PROFILE_1972_TOOL_VERSION = "bb-chartgen-1972-profile-v1"
 POLICY_YARDS = (
     (0, -2, 0, 1, 2, -1),
     (0, -2, -1, 1, 2, 0),
@@ -476,6 +478,7 @@ def _validate_identity(identity: Any, version: int = 1) -> None:
         if version == 1
         else {
             ("authored-bb-budget-aware-v1", BUDGET_MODEL_SHA256, BUDGET_TOOL_VERSION),
+            ("authored-bb-1972-profile-v1", PROFILE_1972_MODEL_SHA256, PROFILE_1972_TOOL_VERSION),
         }
     )
     if version == 3:
@@ -914,7 +917,12 @@ def _build_expectations(root: Path, baseline_root: Path, source: dict[str, Any])
         else (
             2
             if isinstance(identity, dict)
-            and identity.get("origin") in ("authored-bb-budget-aware-v1", "authored-bb-cohort-v1")
+            and identity.get("origin")
+            in (
+                "authored-bb-budget-aware-v1",
+                "authored-bb-cohort-v1",
+                "authored-bb-1972-profile-v1",
+            )
             else 1
         )
     )

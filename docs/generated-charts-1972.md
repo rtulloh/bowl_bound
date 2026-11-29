@@ -6,21 +6,38 @@ team metadata files, 24 offense, defense and special-teams chart CSVs, eight
 generated cell provenance CSVs and eight commentary roster JSON files.
 
 Bowl Bound independently authored the chart model and encoded its results as
-gameplay tables. Rushing and passing inputs come from team and opponent totals
-for 27 observed conference games. Kansas and Missouri each have six observed
-games. The other teams each have seven. Credit the NCAA and its historical
-National Collegiate Sports Services game reports, Colorado Athletics, Iowa
-State Athletics, and the SoonerStats 1972 team game log. The model uses authored
-play distributions, a fictional Cedar Valley baseline for inherited special-team
-and other supplemental results, and authored event, spacing and formation
-adjustments. Modern chart reviews informed presentation and model structure.
-The charts passed the matched playtest comparison against their predecessor across all eight teams. Historical fit remains incomplete.
-Generated cell provenance records chart tokens and virtual coordinates.
-DATA-073 replaced the shared numeric field-goal rows at each team's rows 10 and
-19 with one owner-directed `BK -7` and one `F - 7`. The 1972 columns contained
-no numeric-zero field-goal rows, so this migration added no `NG` rows. These
-mishap rows are gameplay defaults, not measured 1972 block/fumble rates, and no
-other chart facts changed.
+gameplay tables. The offense play columns preserve the original run-first 1972
+shape built from team and opponent totals for the 28-game Big Eight round robin,
+with all eight schools at seven observed conference games. That source remains
+the basis for the preserved rushing and passing columns; DATA-074 did not
+replace those football facts with a modern pass mix or with fictional sample
+bytes.
+
+Credit the NCAA and its historical National Collegiate Sports Services game
+reports, Colorado Athletics, Iowa State Athletics, the Kansas–Missouri
+1972-11-25 newspaper account, and the SoonerStats 1972 team game log. Modern
+chart reviews informed presentation and model structure. Historical fit remains
+incomplete, and cell-level placement is modeled rather than measured.
+
+DATA-074 rebuilt the supplemental `B`/`QR`/`QT` columns and the special-teams
+and PAT outcomes from real 1972 evidence plus the named
+`bb-1972-special-baseline-v1` prior. `tools.chartgen.rebuild_1972` regenerates
+them; `tools.chartgen.historical_supplemental` derives B/QR/QT from each team's
+own encoded offense, and `tools.chartgen.sparse_special` fits the special-team
+and PAT columns. Colorado supplies season kicking and return aggregates; Iowa
+State supplies field-goal attempts and a kickoff-return average; Kansas and
+Missouri supply one game's punting averages. A column is marked
+`measured-season-aggregate` or `measured-game-logs` only when its marginal has a
+source. Missing team evidence uses the explicit shared prior, and average-only
+or attempts-only records are reported as partially modeled.
+
+DATA-073's field-goal floor remains in every column: one owner-directed `BK -7`
+and one `F - 7`. DATA-074 also adds the declared baseline spice rows (one punt
+block, one kickoff fumble, one return fumble, one return touchdown, and a
+procedure penalty where applicable). These are gameplay defaults, not measured
+1972 block, fumble, touchdown, or penalty rates. A measured source can increase
+the represented mishap mass; it never removes the floor. Generated cell
+provenance records the chart token, virtual coordinates, and derivation tier.
 [NCAA archive example](https://web1.ncaa.org/app_data/statsPDFArchive/MFB1/1972/521.00_H_434.00_19721007_17_16.pdf) · [Colorado season report](https://cu_ftp.sidearmsports.com/custompages/www.cubuffs.com/fls/600/football/season_stats/1972.pdf) · [Iowa State media guide](https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/isuni.sidearmsports.com/documents/2026/7/7/2026_FB_MediaGuide.pdf?timestamp=20260806083714) · [SoonerStats game log](https://soonerstats.com/football/seasons/stats-team.cfm?seasonid=1972).
 
 The roster JSON files contain factual player names, position groups and a

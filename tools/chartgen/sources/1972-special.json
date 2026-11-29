@@ -1,0 +1,114 @@
+{
+  "season": 1972,
+  "baseline_id": "bb-1972-special-baseline-v1",
+  "policy": "Sparse special-teams evidence for the eight 1972 Big Eight teams. A column is measured-season-aggregate only when a cited season total supports it; average-only or attempts-only records are downgraded to partially-modeled; every other column uses the named era prior. The owner-directed baseline adds one punt block, one return fumble, one return touchdown, one kickoff fumble and one declared penalty row per kick/return column, and the field-goal column carries the mandatory BK -7 and F -7 rows. Measured counts above those floors increase the represented mass; they never remove the floor.",
+  "common_sources": {
+    "colorado": "https://cu_ftp.sidearmsports.com/custompages/www.cubuffs.com/fls/600/football/season_stats/1972.pdf",
+    "iowa_state": "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/isuni.sidearmsports.com/documents/2026/7/7/2026_FB_MediaGuide.pdf",
+    "kansas_missouri": "https://www.newspapers.com/article/the-des-moines-register-kansas-passes-s/181959713/",
+    "oklahoma": "https://soonerstats.com/football/seasons/stats-team.cfm?seasonid=1972"
+  },
+  "teams": {
+    "Colorado": {
+      "variation_seed": 197201,
+      "columns": {
+        "punt": {
+          "tier": "measured-season-aggregate",
+          "count": 43,
+          "total_yards": 1690,
+          "sources": ["colorado-1972-season-report:punts-43-avg-39.3"],
+          "note": "43 punts at 39.3 gross average; total is the rounded source average times count"
+        },
+        "punt_return": {
+          "tier": "measured-season-aggregate",
+          "count": 34,
+          "total_yards": 442,
+          "sources": ["colorado-1972-season-report:punt-returns-34-442"]
+        },
+        "kickoff_return": {
+          "tier": "measured-season-aggregate",
+          "count": 28,
+          "total_yards": 416,
+          "sources": ["colorado-1972-season-report:kickoff-returns-28-416"]
+        },
+        "interception_return": {
+          "tier": "measured-season-aggregate",
+          "count": 21,
+          "total_yards": 350,
+          "sources": ["colorado-1972-season-report:interceptions-21-350"]
+        },
+        "field_goal": {
+          "tier": "measured-season-aggregate",
+          "made": 15,
+          "attempts": 34,
+          "sources": ["colorado-1972-season-report:field-goals-15-34"]
+        }
+      },
+      "pat": {
+        "tier": "measured-season-aggregate",
+        "made": 35,
+        "attempts": 36,
+        "sources": ["colorado-1972-season-report:pat-35-36"],
+        "two_point": {"made": 1, "attempts": 2, "note": "recorded separately; not folded into PAT misses"}
+      }
+    },
+    "Iowa State": {
+      "variation_seed": 197202,
+      "columns": {
+        "field_goal": {
+          "tier": "measured-season-aggregate",
+          "attempts": 29,
+          "sources": ["iowa-state-media-guide:tom-goedjen-29-fg-attempts-1972"],
+          "note": "attempts only; makes unknown, so the make rate uses the named era prior"
+        },
+        "kickoff_return": {
+          "tier": "measured-season-aggregate",
+          "average": 26.06,
+          "sources": ["iowa-state-media-guide:willie-jones-ko-return-26.06-1972"],
+          "note": "return average only; return count unknown"
+        }
+      }
+    },
+    "Kansas": {
+      "variation_seed": 197203,
+      "columns": {
+        "punt": {
+          "tier": "measured-game-logs",
+          "average": 27.0,
+          "sources": ["kansas-missouri-1972-11-25-clipping:ku-9-punts-27.0"],
+          "note": "one observed game only; season punt count unknown"
+        }
+      }
+    },
+    "Missouri": {
+      "variation_seed": 197204,
+      "columns": {
+        "punt": {
+          "tier": "measured-game-logs",
+          "average": 31.0,
+          "sources": ["kansas-missouri-1972-11-25-clipping:mu-6-punts-31.0"],
+          "note": "one observed game only; season punt count unknown"
+        }
+      }
+    },
+    "Nebraska": {
+      "variation_seed": 197205,
+      "columns": {}
+    },
+    "Oklahoma": {
+      "variation_seed": 197206,
+      "columns": {},
+      "notes": [
+        "One documented 1972 blocked punt (Derland Moore vs. Texas, returned by Lucious Selmon for a touchdown). Season punt count is unknown, so the block is not encoded as a measured rate; the owner baseline already represents one block row."
+      ]
+    },
+    "Oklahoma State": {
+      "variation_seed": 197207,
+      "columns": {}
+    },
+    "Kansas State": {
+      "variation_seed": 197208,
+      "columns": {}
+    }
+  }
+}

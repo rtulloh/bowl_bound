@@ -46,6 +46,19 @@ replaced numeric zero, while 1972 had no numeric-zero field-goal rows. This is
 a model/gameplay change, not new source expression, a measured block/fumble rate
 or broader rights.
 
+DATA-074 then rebuilt the 1972 supplemental `B`/`QR`/`QT` and special-teams
+columns. The published 1972 CSVs no longer inherit the fictional Cedar Valley
+sample bytes: supplemental columns are derived from each team's own encoded
+offense, and special teams come from the sparse resolver plus the named
+`bb-1972-special-baseline-v1` prior. The public 1972 source facts are the
+Colorado season report, the Iowa State 2026 media guide, the Kansas–Missouri
+1972-11-25 clipping and the SoonerStats 1972 log, as recorded in
+`tools/chartgen/sources/1972-special.json` and `docs/generated-charts-1972.md`.
+The 1972 offense play columns, defense and team metadata are preserved from the
+prior cohort. This is still a modeled reconstruction, not a measured 1972
+special-teams chart, and the grant above does not extend to any source
+narrative or private scan.
+
 Copyright 2026 rtulloh for original chart encoding, model transformations and
 original source notes, to the extent copyright applies. Those original
 contributions are offered under CC BY 4.0 with the attribution above and the
