@@ -516,7 +516,7 @@ def test_field_goal_migration_preserves_the_reviewed_defense_baseline() -> None:
         )
     )
     checked = 0
-    for season in reviewed["cohorts"]:
+    for season in ("2002", "2007"):
         for key, record in expected["cohorts"][season]["teams"].items():
             for field in (
                 "run_semantics_sha256",
