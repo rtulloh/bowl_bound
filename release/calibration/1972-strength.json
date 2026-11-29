@@ -1,0 +1,207 @@
+{
+  "correlations": {
+    "points_against_pg": 0.9285714285714286,
+    "points_for_pg": 0.9285714285714286,
+    "win_pct": 0.8622909085775465
+  },
+  "failures": [],
+  "games_per_team": 14,
+  "interpretation": "Generated balanced schedules with baseline coaching; a coarse team-strength sanity check, not a historical schedule fit.",
+  "limits": "The schedule is generated and balanced, not the 1972 slate. The panel measures relative chart strength and scoring shape. It does not prove historical play-call or game-level fit. Cell-level placement and the four teams without team-specific kicking evidence remain modeled.",
+  "panel": {
+    "coaching_policy": "baseline",
+    "failed_games": 0,
+    "games": 448,
+    "games_per_team": 14,
+    "master_seed": 20311031,
+    "rules": "regulation, advanced_ii=false",
+    "seasons": 8,
+    "seeds": [
+      20311031,
+      20311032,
+      20311033,
+      20311034,
+      20311035,
+      20311036,
+      20311037,
+      20311038
+    ]
+  },
+  "passed": true,
+  "schema_version": 1,
+  "season": 1972,
+  "seasons": 8,
+  "source": "https://www.sports-reference.com/cfb/conferences/big-8/1972.html",
+  "source_identity": {
+    "path": "tools/chartgen/sources/1972-scoring.json",
+    "sha256": "3c6ca80ffe2a42bfa8acd4d8a70c41cf723489ea629a76aac3a72801372a9e42"
+  },
+  "source_strength_scope": "Conference record uses published post-reversion results; points per game and SRS are season totals from Sports Reference.",
+  "teams": {
+    "Colorado": {
+      "residual_pa_pg": 3.4964285714285737,
+      "residual_pg": -3.9839285714285744,
+      "sim": {
+        "games": 112,
+        "losses": 54,
+        "points_against_pg": 20.696428571428573,
+        "points_for_pg": 22.116071428571427,
+        "ties": 1,
+        "win_pct": 0.5133928571428571,
+        "wins": 57
+      },
+      "source": {
+        "conference_win_pct": 0.5714285714285714,
+        "conference_wins": 4.0,
+        "points_against_pg": 17.2,
+        "points_for_pg": 26.1,
+        "srs": 13.23
+      }
+    },
+    "Iowa State": {
+      "residual_pa_pg": 1.9410714285714263,
+      "residual_pg": -0.3767857142857167,
+      "sim": {
+        "games": 112,
+        "losses": 43,
+        "points_against_pg": 21.741071428571427,
+        "points_for_pg": 26.223214285714285,
+        "ties": 2,
+        "win_pct": 0.6071428571428571,
+        "wins": 67
+      },
+      "source": {
+        "conference_win_pct": 0.35714285714285715,
+        "conference_wins": 2.0,
+        "points_against_pg": 19.8,
+        "points_for_pg": 26.6,
+        "srs": 9.27
+      }
+    },
+    "Kansas": {
+      "residual_pa_pg": 5.487500000000001,
+      "residual_pg": -2.7482142857142833,
+      "sim": {
+        "games": 112,
+        "losses": 85,
+        "points_against_pg": 33.1875,
+        "points_for_pg": 16.151785714285715,
+        "ties": 3,
+        "win_pct": 0.22767857142857142,
+        "wins": 24
+      },
+      "source": {
+        "conference_win_pct": 0.2857142857142857,
+        "conference_wins": 2.0,
+        "points_against_pg": 27.7,
+        "points_for_pg": 18.9,
+        "srs": 1.53
+      }
+    },
+    "Kansas State": {
+      "residual_pa_pg": -5.75,
+      "residual_pg": 0.5107142857142861,
+      "sim": {
+        "games": 112,
+        "losses": 89,
+        "points_against_pg": 31.25,
+        "points_for_pg": 15.910714285714286,
+        "ties": 4,
+        "win_pct": 0.1875,
+        "wins": 19
+      },
+      "source": {
+        "conference_win_pct": 0.14285714285714285,
+        "conference_wins": 1.0,
+        "points_against_pg": 37.0,
+        "points_for_pg": 15.4,
+        "srs": -3.68
+      }
+    },
+    "Missouri": {
+      "residual_pa_pg": 2.4750000000000014,
+      "residual_pg": -3.2285714285714295,
+      "sim": {
+        "games": 112,
+        "losses": 87,
+        "points_against_pg": 28.375,
+        "points_for_pg": 15.071428571428571,
+        "ties": 2,
+        "win_pct": 0.21428571428571427,
+        "wins": 23
+      },
+      "source": {
+        "conference_win_pct": 0.42857142857142855,
+        "conference_wins": 3.0,
+        "points_against_pg": 25.9,
+        "points_for_pg": 18.3,
+        "srs": 7.93
+      }
+    },
+    "Nebraska": {
+      "residual_pa_pg": 6.257142857142858,
+      "residual_pg": -11.049999999999997,
+      "sim": {
+        "games": 112,
+        "losses": 21,
+        "points_against_pg": 14.357142857142858,
+        "points_for_pg": 30.75,
+        "ties": 2,
+        "win_pct": 0.8035714285714286,
+        "wins": 89
+      },
+      "source": {
+        "conference_win_pct": 0.7857142857142857,
+        "conference_wins": 5.0,
+        "points_against_pg": 8.1,
+        "points_for_pg": 41.8,
+        "srs": 25.57
+      }
+    },
+    "Oklahoma": {
+      "residual_pa_pg": 10.621428571428574,
+      "residual_pg": 0.6821428571428569,
+      "sim": {
+        "games": 112,
+        "losses": 19,
+        "points_against_pg": 16.821428571428573,
+        "points_for_pg": 33.982142857142854,
+        "ties": 1,
+        "win_pct": 0.8258928571428571,
+        "wins": 92
+      },
+      "source": {
+        "conference_win_pct": 0.8571428571428571,
+        "conference_wins": 6.0,
+        "points_against_pg": 6.2,
+        "points_for_pg": 33.3,
+        "srs": 26.74
+      }
+    },
+    "Oklahoma State": {
+      "residual_pa_pg": 1.3392857142857153,
+      "residual_pg": 2.5625,
+      "sim": {
+        "games": 112,
+        "losses": 40,
+        "points_against_pg": 19.839285714285715,
+        "points_for_pg": 26.0625,
+        "ties": 5,
+        "win_pct": 0.6205357142857143,
+        "wins": 67
+      },
+      "source": {
+        "conference_win_pct": 0.5714285714285714,
+        "conference_wins": 4.0,
+        "points_against_pg": 18.5,
+        "points_for_pg": 23.5,
+        "srs": 12.35
+      }
+    }
+  },
+  "thresholds": {
+    "min_points_against_spearman": 0.8,
+    "min_points_for_spearman": 0.8,
+    "min_win_pct_spearman": 0.7
+  }
+}

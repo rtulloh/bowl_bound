@@ -15,6 +15,7 @@ import hashlib
 import json
 import sys
 from collections import Counter
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -30,16 +31,7 @@ MEAN_TOLERANCE = 1.5
 MIN_STRENGTH_CORRELATION = 0.60
 RUSH_PLAYS = frozenset(range(1, 6))
 PASS_PLAYS = frozenset(range(6, 10))
-CONFERENCE_RECORDS = {
-    "Nebraska": (6, 1),
-    "Oklahoma": (6, 1),
-    "Colorado": (5, 2),
-    "Oklahoma State": (4, 3),
-    "Kansas": (3, 4),
-    "Missouri": (3, 4),
-    "Iowa State": (2, 5),
-    "Kansas State": (1, 6),
-}
+DEFAULT_SCORING_SOURCE = Path("tools/chartgen/sources/1972-scoring.json")
 OFFENSE_FEATURES = {
     "numeric",
     "no_gain",
@@ -175,6 +167,48 @@ def _spearman(xs: list[float], ys: list[float]) -> float:
     return numerator / denominator
 
 
+def load_conference_records(
+    path: Path = DEFAULT_SCORING_SOURCE,
+) -> tuple[dict[str, tuple[int, int]], dict[str, float], str]:
+    """Read the published 1972 standings and scoring facts.
+
+    Sports Reference is the external authority for this coarse strength check.
+    The conference record uses the published post-reversion values, not an
+    inferred bowl or poll ranking.
+    """
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("season") != SEASON:
+        raise ValueError("1972 scoring source must describe season 1972")
+    teams = payload.get("teams")
+    if not isinstance(teams, dict) or not teams:
+        raise ValueError("1972 scoring source has no teams")
+    records: dict[str, tuple[int, int]] = {}
+    srs: dict[str, float] = {}
+    for name, value in teams.items():
+        try:
+            wins = int(value["conf_wins"])
+            losses = int(value["conf_losses"])
+            rating = float(value["srs"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError(f"1972 scoring source is invalid for {name}") from error
+        if wins < 0 or losses < 0 or wins + losses > 9:
+            raise ValueError(f"1972 conference record is invalid for {name}")
+        records[name] = (wins, losses)
+        srs[name] = rating
+    return records, srs, str(payload.get("source") or "")
+
+
+def scoring_signal(records: Mapping[str, tuple[int, int]], name: str, *, basis: str) -> float:
+    """Return one declared external strength value for the audit."""
+    wins, losses = records[name]
+    if basis == "wins":
+        return float(wins)
+    if basis == "win_pct":
+        total = wins + losses
+        return wins / total if total else 0.0
+    raise ValueError("unknown 1972 strength basis")
+
+
 def _sample_hashes(root: Path) -> dict[str, set[bytes]]:
     """Hash fictional sample CSVs and committed chart/provenance play files."""
     season = root.parent
@@ -191,9 +225,15 @@ def _sample_hashes(root: Path) -> dict[str, set[bytes]]:
     return {"bytes": files}
 
 
-def audit(root: Path = DEFAULT_ROOT, source_path: Path | None = None) -> dict[str, Any]:
+def audit(
+    root: Path = DEFAULT_ROOT,
+    source_path: Path | None = None,
+    *,
+    scoring_path: Path = DEFAULT_SCORING_SOURCE,
+) -> dict[str, Any]:
     """Return a pass/fail report for the eight rebuilt 1972 teams."""
     source, _payload = load_source(source_path) if source_path else load_source()
+    conference, srs, scoring_source = load_conference_records(scoring_path)
     special_blobs: dict[str, set[tuple[str, ...]]] = {}
     supplemental_blobs: dict[str, set[tuple[str, ...]]] = {}
     failures: list[str] = []
@@ -300,7 +340,8 @@ def audit(root: Path = DEFAULT_ROOT, source_path: Path | None = None) -> dict[st
             "net_offense_yardage_mass": _numeric_yardage_mass(chart),
             "field_goal_rows": Counter(_cell_kind(cell) for cell in field_goal).most_common(4),
             "features": sorted(features),
-            "conference_record": CONFERENCE_RECORDS[chart.name],
+            "conference_record": conference[chart.name],
+            "srs": srs[chart.name],
         }
         teams.append(receipt)
 
@@ -313,12 +354,12 @@ def audit(root: Path = DEFAULT_ROOT, source_path: Path | None = None) -> dict[st
                 f"supplemental column {column}: {len(blobs)} unique of {len(teams)} teams"
             )
     correlation: float | None = None
-    if set(CONFERENCE_RECORDS) != {team["name"] for team in teams}:
+    if set(conference) != {team["name"] for team in teams}:
         failures.append("conference records do not match the 1972 cohort")
     else:
         correlation = _spearman(
             [team["net_offense_yardage_mass"] for team in teams],
-            [CONFERENCE_RECORDS[team["name"]][0] for team in teams],
+            [scoring_signal(conference, team["name"], basis="win_pct") for team in teams],
         )
         if correlation < MIN_STRENGTH_CORRELATION:
             failures.append(
@@ -333,7 +374,8 @@ def audit(root: Path = DEFAULT_ROOT, source_path: Path | None = None) -> dict[st
         "failures": failures,
         "features_required": sorted(REQUIRED_FEATURES),
         "strength_correlation": correlation,
-        "strength_basis": "net mass-weighted offense yardage vs conference wins",
+        "strength_basis": "net mass-weighted offense yardage vs conference win percentage",
+        "strength_source": scoring_source,
         "scope": (
             "1972 rebuilt charts; all required features, run-first shape, measured "
             "special marginals, floor, distinctness, spacing, strength and sample isolation"

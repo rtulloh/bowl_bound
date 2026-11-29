@@ -37,3 +37,40 @@ Preserve the published 2002/2007 cohort and its reviewed defense expectations un
 
 --- 2026-11-28 00:00 ---
 Created with scripts/create_issue.py. Keep evidence public-safe.
+
+--- 2026-11-29 — PBP generator audit ---
+
+An investigation-only audit (no production or chart changes) traced the
+SOP/BLP funnel through `_family()`, the Option-rate calculation, and the
+216-cell encoder. Raw 2002/2007 PBP snapshots are not retained in this
+checkout, so the audit separates proven code behavior from source hypotheses.
+
+Proven in code:
+
+- SOP/BLP require a single event with `called_family == 5` **and**
+  `resolved_family` 7 or 8. `_family()` emits that pair only for a pass
+  narrative containing both an option phrase and a Sprint Out/Roll Out or
+  Boot-leg phrase.
+- An option-only pass is deliberately classified `ambiguous` and excluded from
+  both the Option denominator and the branch numerator. A standalone Sprint
+  Out or Boot-leg narrative becomes Play 7 or 8, not an Option call.
+- The Option branch rate divides by **all** Option calls, including Option
+  rushes that can never resolve to a pass branch. That dilutes the branch rate.
+- A branch rate below the 1/216 physical-cell floor encodes as zero with no
+  default inserted. Florida's generated Option column demonstrates the working
+  path (3 SOP and 2 BLP cells); the other 55 generated 2002 and 115 generated
+  2007 offenses do not cross the threshold.
+
+Unused-but-preserved source fields include `pass_direction`, `rush_direction`,
+`air_yards`, provider `type.text`/`type.id`, and `source_text`. Direction alone
+is not proof of a designed Bowl Bound call. No committed source contract
+currently identifies an explicit Option-to-Sprint/Boot-leg branch field.
+
+Recommendation: do not add defaults or a silent league prior. Add a
+public-safe generation receipt that reports the funnel (offensive events,
+Option calls, Option rushes, resolved 7/8 branches, ambiguous option-only
+passes, standalone Sprint/Boot-leg counts, requested rate and encoded mass) and
+separates the Option-pass denominator from the all-Option denominator. Only
+then consider a bounded corroboration rule if a raw-source audit finds an
+explicit provider field. Any classifier or denominator change requires a new
+prospective candidate and full calibration of the affected cohort.

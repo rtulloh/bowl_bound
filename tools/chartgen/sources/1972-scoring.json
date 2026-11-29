@@ -1,0 +1,17 @@
+{
+  "season": 1972,
+  "schema_version": 1,
+  "scope": "Big Eight Conference, conference games only for the win/loss/tie record; points per game and Simple Rating System (SRS) are season totals published by Sports Reference.",
+  "source": "https://www.sports-reference.com/cfb/conferences/big-8/1972.html",
+  "source_note": "Sports Reference 1972 Big Eight Year Summary. Nebraska and Oklahoma both claim the conference title: the Big Eight initially mandated Oklahoma forfeits in three conference games, then Oklahoma reverted the record. Records below are the published (post-reversion) values.",
+  "teams": {
+    "Nebraska":      {"conf_wins": 5, "conf_losses": 1, "conf_ties": 1, "points_for_pg": 41.8, "points_against_pg": 8.1,  "srs": 25.57},
+    "Oklahoma":      {"conf_wins": 6, "conf_losses": 1, "conf_ties": 0, "points_for_pg": 33.3, "points_against_pg": 6.2,  "srs": 26.74},
+    "Colorado":      {"conf_wins": 4, "conf_losses": 3, "conf_ties": 0, "points_for_pg": 26.1, "points_against_pg": 17.2, "srs": 13.23},
+    "Oklahoma State":{"conf_wins": 4, "conf_losses": 3, "conf_ties": 0, "points_for_pg": 23.5, "points_against_pg": 18.5, "srs": 12.35},
+    "Missouri":      {"conf_wins": 3, "conf_losses": 4, "conf_ties": 0, "points_for_pg": 18.3, "points_against_pg": 25.9, "srs": 7.93},
+    "Iowa State":    {"conf_wins": 2, "conf_losses": 4, "conf_ties": 1, "points_for_pg": 26.6, "points_against_pg": 19.8, "srs": 9.27},
+    "Kansas":        {"conf_wins": 2, "conf_losses": 5, "conf_ties": 0, "points_for_pg": 18.9, "points_against_pg": 27.7, "srs": 1.53},
+    "Kansas State":  {"conf_wins": 1, "conf_losses": 6, "conf_ties": 0, "points_for_pg": 15.4, "points_against_pg": 37.0, "srs": -3.68}
+  }
+}

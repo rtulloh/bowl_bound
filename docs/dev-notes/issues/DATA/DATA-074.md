@@ -412,3 +412,40 @@ kicking evidence use the disclosed shared baseline.
   `.venv/bin/python -c "from tools.chartgen.refine import engine_identity; engine_identity()"`
   passes locally. Focused runtime/1972 tests: **36 passed**. `ruff check .`,
   `ruff format --check .` and `git diff --check` pass. No chart bytes changed.
+
+--- 2026-11-29 — real-engine strength calibration ---
+
+- Fixed the scoped audit's hard-coded conference table. It now reads
+  `tools/chartgen/sources/1972-scoring.json`, which records Sports Reference's
+  published post-reversion records (Nebraska 5-1-1, Oklahoma 6-1-0, Colorado
+  4-3, Oklahoma State 4-3, Missouri 3-4, Iowa State 2-4-1, Kansas 2-5,
+  Kansas State 1-6). The audit's offense-yardship Spearman rises from the
+  previously miscompared **0.663** to **0.731**, above its declared 0.60 floor.
+- Added `scripts.calibrate_1972_charts`, a committed real-engine calibration
+  tool. It plays a generated, balanced 14-games-per-team schedule for eight
+  seasons (448 games, master seed 20311031 through 20311038) with baseline
+  coaching and regulation rules, then compares simulated win percentage,
+  points for and points against with the published 1972 facts. Measured:
+  win percentage Spearman **0.862** (floor 0.70), points for **0.929**
+  (floor 0.80), points against **0.929** (floor 0.80). All 448 games passed.
+- Team-level residuals are disclosed rather than tuned away. The largest
+  misses are Nebraska at 30.8 simulated points per game versus 41.8 published
+  and 14.4 allowed versus 8.1, and Missouri at 15.1 versus 18.3. Iowa State's
+  simulated win percentage (0.607) overstates its published 0.357; the offense
+  still lands near its source scoring (26.2 versus 26.6). These are reported
+  as limitations of the historical reconstruction and the generated schedule.
+- The calibration run is a strength sanity check, not a historical-slate fit.
+  It uses the real engine and coaching, but not the actual 1972 opponents or
+  game dates. Detailed per-game logs remain under ignored `private-data/`; the
+  committed report contains only aggregate metrics and declared thresholds.
+
+- Paydirt review for this calibration phase (local `/Users/rtulloh/work/paydirt`,
+  HEAD `749f1a7`): reviewed `docs/chart-calibration.md`,
+  `paydirt/chart_allocation_gate.py`, `paydirt/chart_tactics_audit.py`, and
+  `paydirt/chart_release_gate.py`. Adapted the applicable principles: a frozen
+  evidence identity, independent physical-mass checks rather than trusting the
+  generator's selector, declared strength ordering, real-engine observation,
+  and a gate that refuses to certify from a screening pilot. Deliberately did
+  not reuse Paydirt's NFL rules, profiles, team data, private audits, or its
+  release-gate command inventory; Bowl Bound's engine, chart model and public
+  data policy remain authoritative.

@@ -11,7 +11,10 @@ shape built from team and opponent totals for the 28-game Big Eight round robin,
 with all eight schools at seven observed conference games. That source remains
 the basis for the preserved rushing and passing columns; DATA-074 did not
 replace those football facts with a modern pass mix or with fictional sample
-bytes.
+bytes. `scripts.calibrate_1972_charts` replays a generated, balanced panel with
+the real engine and baseline coaching and checks that the charts preserve the
+published relative team strength; it is a strength sanity check, not a replay of
+the 1972 schedule.
 
 Credit the NCAA and its historical National Collegiate Sports Services game
 reports, Colorado Athletics, Iowa State Athletics, the Kansas–Missouri
@@ -21,7 +24,12 @@ incomplete, and cell-level placement is modeled rather than measured.
 
 DATA-074 rebuilt the supplemental `B`/`QR`/`QT` columns and the special-teams
 and PAT outcomes from real 1972 evidence plus the named
-`bb-1972-special-baseline-v1` prior. `tools.chartgen.rebuild_1972` regenerates
+`bb-1972-special-baseline-v1` prior. `scripts.audit_1972_charts` reads the
+published post-reversion standings from
+`tools/chartgen/sources/1972-scoring.json`; the scorer checks net mass-weighted
+offense yardage against conference win percentage.
+`scripts.calibrate_1972_charts` provides the stronger real-engine check and
+emits a public-safe summary. `tools.chartgen.rebuild_1972` regenerates
 them; `tools.chartgen.historical_supplemental` derives B/QR/QT from each team's
 own encoded offense, and `tools.chartgen.sparse_special` fits the special-team
 and PAT columns. Colorado supplies season kicking and return aggregates; Iowa

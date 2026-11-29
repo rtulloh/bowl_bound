@@ -14,7 +14,7 @@ def test_rebuilt_cohort_passes_the_scoped_audit() -> None:
     report = audit(ROOT)
     assert report["passed"], report["failures"]
     assert len(report["teams"]) == 8
-    assert report["strength_correlation"] >= 0.60
+    assert report["strength_correlation"] >= 0.70
     assert set(report["features_required"]) <= set(report["teams"][0]["features"])
     for team in report["teams"]:
         masses = team["run_first_numeric_mass"]
@@ -94,3 +94,16 @@ def test_audit_detects_a_strength_order_reversal(tmp_path: Path) -> None:
     report = audit(season)
     assert not report["passed"]
     assert any("strength correlation" in failure for failure in report["failures"])
+
+
+def test_audit_uses_the_published_post_reversion_standings() -> None:
+    from scripts.audit_1972_charts import load_conference_records
+
+    records, _srs, source = load_conference_records()
+    assert records["Nebraska"] == (5, 1)
+    assert records["Oklahoma"] == (6, 1)
+    assert records["Colorado"] == (4, 3)
+    assert records["Iowa State"] == (2, 4)
+    assert "sports-reference.com" in source
+    report = audit(ROOT)
+    assert {team["name"]: tuple(team["conference_record"]) for team in report["teams"]} == records
