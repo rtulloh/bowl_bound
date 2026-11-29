@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCharts } from '../api'
+import { recallChartBook, rememberChartBook } from '../runtime/chartHandoff'
 
 const CHART_TYPES = [['offense', 'Offense'], ['defense', 'Defense'], ['special_teams', 'Special Teams'], ['priority', 'Priority']]
 
@@ -33,7 +34,7 @@ export function DetachedCharts({ gameId, initialSide = 'home', initialChart = 'o
     return <main className="detached-charts chart-book"><p role="alert">This chart link is invalid. Open charts from your active game.</p></main>
   }
   return <main className="detached-charts" data-testid="detached-charts">
-    <ChartPanel gameId={gameId} initialSide={initialSide} initialChart={initialChart} />
+    <ChartPanel gameId={gameId} initialSide={initialSide} initialChart={initialChart} detached />
   </main>
 }
 
@@ -47,26 +48,51 @@ function chartUrl(gameId, side, chart) {
   return url.href
 }
 
-function ChartPanel({ gameId, initialSide, initialChart, onClose }) {
+function ChartPanel({ gameId, initialSide, initialChart, onClose, detached = false }) {
+  const browser = import.meta.env.MODE === 'browser'
   const [side, setSide] = useState(initialSide === 'away' ? 'away' : 'home')
   const [chart, setChart] = useState(CHART_TYPES.some(([key]) => key === initialChart) ? initialChart : 'offense')
   const [books, setBooks] = useState(null)
   const [error, setError] = useState('')
   const [launchError, setLaunchError] = useState('')
   const [retry, setRetry] = useState(0)
+  const [retryable, setRetryable] = useState(true)
   useEffect(() => {
     let current = true
     setBooks(null)
     setError('')
-    Promise.all([getCharts(gameId, 'home'), getCharts(gameId, 'away')])
-      .then(([home, away]) => { if (current) setBooks({ home, away }) })
+    // A browser tab runs its own in-memory engine, so only the window that owns
+    // the game can fetch these frozen books; the detached tab renders its copy.
+    const load = detached && browser
+      ? recallChartBook(gameId)
+      : Promise.all([getCharts(gameId, 'home'), getCharts(gameId, 'away')])
+          .then(([home, away]) => {
+            const loaded = { home, away }
+            if (browser) rememberChartBook(gameId, loaded).catch(() => {})
+            return loaded
+          })
+    load
+      .then((loaded) => {
+        if (!current) return
+        if (!loaded) {
+          setRetryable(false)
+          setError('This chart tab has no stored chart copy. Open the charts once from the game, then use Open in new tab again.')
+          return
+        }
+        setBooks(loaded)
+      })
       .catch((failure) => {
-        if (current) setError(failure.message === 'no such game'
-          ? 'This game is no longer available. Open charts from your active game.'
-          : 'Charts could not be loaded. Check that the game is still running and retry.')
+        if (!current) return
+        if (failure.message === 'no such game') {
+          setRetryable(true)
+          setError('This game is no longer available. Open charts from your active game.')
+          return
+        }
+        setRetryable(true)
+        setError('Charts could not be loaded. Check that the game is still running and retry.')
       })
     return () => { current = false }
-  }, [gameId, retry])
+  }, [gameId, retry, detached, browser])
   const book = books?.[side]
   const priority = chart === 'priority'
   const reference = book?.priority
@@ -111,7 +137,7 @@ function ChartPanel({ gameId, initialSide, initialChart, onClose }) {
         </div>
       </div>
     </div>
-    {error ? <div role="alert">{error} <button type="button" className="play-button" onClick={() => setRetry((value) => value + 1)}>Retry charts</button></div> : !book ? <p role="status">Loading charts…</p> : <>
+    {error ? <div role="alert">{error} {retryable && <button type="button" className="play-button" onClick={() => setRetry((value) => value + 1)}>Retry charts</button>}</div> : !book ? <p role="status">Loading charts…</p> : <>
       <div className="chart-reference-bar">
         <p className="chart-note">{priority ? reference.note : book.note}</p>
         <div className="chart-launchers">

@@ -30,6 +30,7 @@
     "frontend/src/runtime/workerClient.js",
     "frontend/src/runtime/engine.worker.js",
     "frontend/src/runtime/gameLibrary.js",
+    "frontend/src/runtime/chartHandoff.js",
     "frontend/src/runtime/gameExport.js",
     "frontend/src/components/Scoreboard.jsx",
     "frontend/src/components/ScoringLedger.jsx",

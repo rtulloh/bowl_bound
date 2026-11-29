@@ -1,9 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import ChartViewer, { DetachedCharts } from '../components/ChartViewer'
 import * as api from '../api'
 
 vi.mock('../api', () => ({ getCharts: vi.fn() }))
+vi.mock('../runtime/chartHandoff', () => ({ rememberChartBook: vi.fn(), recallChartBook: vi.fn() }))
+import * as handoff from '../runtime/chartHandoff'
 const table = (key) => ({ key, title: key === 'offense' ? 'Offense' : 'Defense', roll_label: 'Roll', columns: [{ key: '1', label: '1 · Line Plunge' }], rows: [{ label: '10', description: 'Offensive total 10', cells: [{ label: '', color: 'white', description: 'No yardage adjustment' }] }, { label: '11', description: 'Offensive total 11', cells: [{ label: 'INT 20', color: 'red', description: 'Interception 20 yards downfield' }] }] })
 const priority = { note: 'Read the offensive row against the defensive column.', table: { ...table('priority'), title: 'Priority chart', rows: [{ label: '# / B', description: 'Ordinary gain or Breakaway', cells: [{ label: 'ADD', color: 'green', description: 'Add signed yardage' }] }] }, legend: [{ label: 'ADD', description: 'Add signed yardage.' }], notes: ['The approved (B) extension is shown.'] }
 const book = { priority, team: 'Alpha Tech', season: 2026, note: 'Chart reference.', offense: table('offense'), defense: table('defense'), legend: [{ color: 'red', label: 'Red', description: 'Losses and special results; read the cell.' }], symbols: [{ label: 'INT', description: 'Interception at the printed distance.' }] }
@@ -14,6 +16,8 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', '') }
   HTMLDialogElement.prototype.close = function () { this.removeAttribute('open') }
   api.getCharts.mockImplementation(async (_game, side) => ({ ...book, team: side === 'home' ? 'Alpha Tech' : 'Beta State' }))
+  handoff.rememberChartBook.mockResolvedValue(undefined)
+  handoff.recallChartBook.mockResolvedValue({ home: book, away: book })
 })
 
 it('opens the controlled team chart, renders supplied labels and restores focus without a play', async () => {
@@ -191,4 +195,34 @@ it('explains the experimental generated defense model inside initially closed he
   fireEvent.click(screen.getByRole('button', { name: 'Offense', exact: true }))
   expect(screen.queryByText(/For generated teams, formation tradeoffs are experimental/)).toBeNull()
   expect(api.getCharts).toHaveBeenCalledTimes(2)
+})
+
+it('browser modal hands its chart books to storage for detached tabs without a second fetch', async () => {
+  vi.stubEnv('MODE', 'browser')
+  render(<ChartViewer gameId="game" initialSide="away" initialChart="defense" />)
+  fireEvent.click(screen.getByRole('button', { name: 'Charts' }))
+  await screen.findByRole('table', { name: /Defense/ })
+  await waitFor(() => expect(handoff.rememberChartBook).toHaveBeenCalledWith('game', expect.objectContaining({ home: expect.any(Object), away: expect.any(Object) })))
+  vi.unstubAllEnvs()
+})
+
+it('browser detached charts render a stored handoff instead of booting the engine', async () => {
+  vi.stubEnv('MODE', 'browser')
+  api.getCharts.mockRejectedValue(new Error('Could not run the browser game (no such game)'))
+  handoff.recallChartBook.mockResolvedValue({ home: book, away: { ...book, team: 'Beta State' } })
+  render(<DetachedCharts gameId="game" initialSide="away" initialChart="defense" />)
+  expect(await screen.findByRole('table', { name: /Defense/ })).toBeVisible()
+  expect(screen.getByRole('heading', { name: '2026 Beta State' })).toBeVisible()
+  expect(api.getCharts).not.toHaveBeenCalled()
+  vi.unstubAllEnvs()
+})
+
+it('browser detached charts explain a missing handoff without an impossible retry', async () => {
+  vi.stubEnv('MODE', 'browser')
+  handoff.recallChartBook.mockResolvedValue(null)
+  render(<DetachedCharts gameId="game" initialSide="home" />)
+  expect(await screen.findByRole('alert')).toHaveTextContent('Open the charts once from the game')
+  expect(screen.queryByRole('button', { name: 'Retry charts' })).toBeNull()
+  expect(api.getCharts).not.toHaveBeenCalled()
+  vi.unstubAllEnvs()
 })

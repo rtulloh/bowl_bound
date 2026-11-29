@@ -1,13 +1,15 @@
 const GAMES = 'games'
 const SEASONS = 'seasons'
+const CHARTS = 'chart_books'
 const DATABASE = import.meta.env.VITE_BOWL_BOUND_LIBRARY || 'bowl-bound-game-library'
 
 function openLibrary() {
   return new Promise((resolve, reject) => {
-    const request = globalThis.indexedDB.open(DATABASE, 2)
+    const request = globalThis.indexedDB.open(DATABASE, 3)
     request.onupgradeneeded = ({ oldVersion }) => {
       if (oldVersion === 0) request.result.createObjectStore(GAMES, { keyPath: 'id' })
-      request.result.createObjectStore(SEASONS, { keyPath: 'id' })
+      if (!request.result.objectStoreNames.contains(SEASONS)) request.result.createObjectStore(SEASONS, { keyPath: 'id' })
+      if (!request.result.objectStoreNames.contains(CHARTS)) request.result.createObjectStore(CHARTS, { keyPath: 'id' })
     }
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
@@ -64,6 +66,32 @@ function writeRecord(storeName, record, expectedVersion) {
 export function deleteSavedGame(record) {
   return updateRecord(GAMES, record.id, record.version, (store) => { store.delete(record.id) })
 }
+
+function putRecord(storeName, record) {
+  return transaction(storeName, 'readwrite', (store, done) => {
+    store.put(record)
+    done(record)
+  })
+}
+
+function readRecord(storeName, id) {
+  return transaction(storeName, 'readonly', (store, done) => {
+    const request = store.get(id)
+    request.onsuccess = () => done(request.result ?? null)
+  })
+}
+
+/**
+ * Detached browser tabs cannot see the game-window worker's in-memory registry.
+ * Charts are frozen at game creation, so the window hands the engine-provided
+ * books to the detached tab through the shared origin store instead.
+ */
+export const rememberChartBook = (id, books) => putRecord(CHARTS, { id, books, updated: Date.now() })
+export const recallChartBook = (id) => readRecord(CHARTS, id).then((record) => record?.books ?? null)
+export const forgetChartBook = (id) => transaction(CHARTS, 'readwrite', (store, done) => {
+  store.delete(id)
+  done(true)
+})
 
 export const listSavedGames = () => listRecords(GAMES)
 export const listSavedSeasons = () => listRecords(SEASONS)

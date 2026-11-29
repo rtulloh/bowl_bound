@@ -147,6 +147,14 @@ blocked, use the new-tab link or allow windows for the game. A detached chart
 belongs to the current running game's session; after a server restart, reopen it
 from your active game.
 
+In the standalone browser edition (the GitHub Pages build), a new tab runs its
+own copy of the game engine and cannot see your running game. The game window
+passes the chart sheets to the new tab when you open them, so detached charts
+there open without loading the engine and stay readable even if the game window
+is closed or reloaded. If a browser link reports that it has no stored chart
+copy, open **Charts** once from your active game and use **Open in new tab**
+again; the copy is replaced each time you open the charts.
+
 Opening charts does not select a play or advance the game. **Close charts** or
 press **Escape** in the in-game viewer to return to your controls.
 

@@ -2,6 +2,38 @@ import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { selectTeams } from '../e2e/teamSetup.js'
 
+test('a detached chart tab renders in the static build without a shared engine', async ({ context, page }) => {
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/dist-browser/')
+  await page.getByLabel('Control mode').selectOption('manual')
+  await selectTeams(page, '2007/cedar-valley', '2007/harbor-tech')
+  await page.getByTestId('start-game').click()
+  await page.getByTestId('penalty-choice-toss:kick').click()
+  await page.getByTestId('special-play-kickoff').click()
+  await expect(page.getByTestId('log-entry').first()).toBeVisible()
+
+  await page.getByRole('button', { name: 'Charts', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('table').first()).toBeVisible()
+  const link = dialog.getByRole('link', { name: 'Open in new tab' })
+  const href = await link.getAttribute('href')
+  expect(href).toContain('charts=')
+
+  // A second tab boots its own worker with an empty game registry, so it must
+  // render from the handoff the owning window stored.
+  const detached = await context.newPage()
+  detached.on('pageerror', error => errors.push(error.message))
+  await detached.goto(new URL(href, page.url()).href)
+  await expect(detached.getByTestId('detached-charts')).toBeVisible()
+  await expect(detached.getByRole('table').first()).toBeVisible()
+  await expect(detached.getByRole('alert')).toHaveCount(0)
+  await detached.getByRole('button', { name: 'Defense', exact: true }).click()
+  await expect(detached.getByRole('table', { name: /Defense/ })).toBeVisible()
+  await detached.close()
+  expect(errors).toEqual([])
+})
+
 test('a static worker game resumes after reload and imports its export in a fresh context', async ({ browser, page }, testInfo) => {
   const apiRequests = []
   const errors = []
@@ -29,7 +61,7 @@ test('a static worker game resumes after reload and imports its export in a fres
   }
 
   await page.reload()
-  await page.getByText('Saved games', { selector: 'summary' }).click()
+  await page.locator('summary', { hasText: /^Saved games$/ }).click()
   await page.getByRole('button', { name: /^Resume / }).click()
   await expectCheckpoint(page)
 

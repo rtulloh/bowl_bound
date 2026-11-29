@@ -12,6 +12,7 @@ vi.mock('../api', () => ({
 }))
 vi.mock('../runtime/gameLibrary', () => ({
   listSavedGames: vi.fn(), writeSavedGame: vi.fn(), deleteSavedGame: vi.fn(),
+  rememberChartBook: vi.fn(), recallChartBook: vi.fn(), forgetChartBook: vi.fn(),
 }))
 
 const checkpoint = '{"rng":900719925474099313}'
