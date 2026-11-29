@@ -1,18 +1,20 @@
 ---
 id: DATA-076
 title: Hosted browser serves stale pre-Option-floor chart bundle
-status: open
+status: resolved
 priority: High
 milestone: 34b
 created-at: 2026-11-29
-resolved-at: null
+resolved-at: 2026-11-29
 closed-at: null
 tags:
 - browser
 - release
 - reproduced
 links: []
-commits: []
+commits:
+- 50a3e54
+- 8a5075b
 ---
 
 ## Description
@@ -30,3 +32,26 @@ The owner opened the live hosted game at https://rtulloh.github.io/bowl_bound/ a
 
 --- 2026-11-29 00:00 ---
 Created with scripts/create_issue.py. Keep evidence public-safe.
+
+--- 2026-11-29 — hosted bundle repaired ---
+
+The hosted verifier now rejects an archive that diverges from the current
+`release/manifest.json` pins or omits SOP/BLP from a generated Option column.
+Focused bundle tests pass 9/9; bundle, issue-tracker and release-package suites
+pass 100/100; repository Ruff lint, format and `pip check` pass.
+
+The current release bundle was rebuilt from `main` with 1,082 assets and
+verified across all 181 generated Option columns. `python.zip` SHA-256 is
+`5411f322503a435f81b8b0e7b4480d5c487a77879c4fcd48b3b6c5d5da3b451d`.
+Real-browser smoke on the staged Pages tree rendered the Arkansas State Option
+column with both SOP and BLP.
+
+GitHub Pages commit `8a5075b8b7325905461047426fd5ed768657ffaf` replaced the
+root and season-playtest archive/manifest pairs. GitHub reports the deployment
+`built`. Both live manifests now report the new hash, and both downloaded
+archives contain:
+
+- `2007/arkansas-state`: SOP at CSV row 10, BLP at row 18.
+- `2007/air-force`: BLP at row 18, SOP at row 19.
+
+Resolved pending the owner's visual confirmation after reloading the live site.
