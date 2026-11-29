@@ -394,3 +394,21 @@ semantics). That is outside DATA-074 and was not rebased or papered over here;
 GitHub full regression remains authoritative. Historical fit remains
 **UNVERIFIED**: cell-level placement and the four teams without team-specific
 kicking evidence use the disclosed shared baseline.
+
+--- 2026-11-29 — reviewed runtime identity re-pin ---
+
+- The first DATA-074 push (`2b9ae68`) failed GitHub's shared pre-regression
+  `engine_identity()` check before any shard ran. The two generator files edited
+  by `29a4043` (`tools/chartgen/generate.py` and
+  `tools/chartgen/sparse_special.py`) had final bytes different from the
+  contract pins written earlier in that commit, so
+  `reviewed research attested source differs` was a genuine stale-pin failure.
+- Re-pinned both tool files in
+  `tools/chartgen/research-runtime-contract.json`, updated
+  `REVIEWED_CONTRACT_SHA256` in `tools/chartgen/current_runtime.py`, and left
+  every engine and unrelated runtime pin untouched. The contract digest is now
+  `a6eeced78db9f9877cfb841011e2300fadd6a451bbc2b263304377c8a3f6f79b`.
+- The exact CI preflight
+  `.venv/bin/python -c "from tools.chartgen.refine import engine_identity; engine_identity()"`
+  passes locally. Focused runtime/1972 tests: **36 passed**. `ruff check .`,
+  `ruff format --check .` and `git diff --check` pass. No chart bytes changed.
