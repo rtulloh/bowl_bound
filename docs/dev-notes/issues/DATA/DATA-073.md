@@ -1,19 +1,21 @@
 ---
 id: DATA-073
 title: Field-goal charts contain zero-yard cells and omit block/fumble mishaps
-status: open
+status: resolved
 priority: High
 milestone: 34a
 created-at: 2026-11-28
-resolved-at: null
+resolved-at: 2026-11-28
 closed-at: null
 tags:
 - chart-generator
 - field-goal
 - data-quality
 - reproduced
+- tested
+- awaiting-playtest
 links: []
-commits: []
+commits: [b993e9d]
 ---
 
 ## Description
@@ -159,3 +161,10 @@ The full Python/frontend/browser regression remains authoritative on GitHub.
 The combined local candidate audit still reports the pre-existing 1972
 qualification gap and the reviewed 2002/2007 conditional-depth/defense
 expectations; those unrelated baselines are deliberately not rebased here.
+
+--- 2026-11-28 — resolved ---
+
+Implementation commit `b993e9d` (`milestone 34a: enforce field-goal mishap
+floor`). Local focused tests, lint, formatting, dependency check, catalog
+audit and the 2007 season audit pass as recorded above. GitHub full regression
+is the next gate; play-test confirmation is still required before closure.
