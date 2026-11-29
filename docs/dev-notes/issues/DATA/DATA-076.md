@@ -1,12 +1,12 @@
 ---
 id: DATA-076
 title: Hosted browser serves stale pre-Option-floor chart bundle
-status: resolved
+status: closed
 priority: High
 milestone: 34b
 created-at: 2026-11-29
 resolved-at: 2026-11-29
-closed-at: null
+closed-at: 2026-11-29
 tags:
 - browser
 - release
@@ -56,4 +56,8 @@ archives contain:
 - `2007/arkansas-state`: SOP at CSV row 10, BLP at row 18.
 - `2007/air-force`: BLP at row 18, SOP at row 19.
 
-Resolved pending the owner's visual confirmation after reloading the live site.
+--- 2026-11-29 — owner play-test confirmation ---
+
+Play-test confirmation: the owner reloaded the live site and confirmed that
+both 2007 Arkansas State and 2007 Air Force now show SOP and BLP in the Option
+column.
