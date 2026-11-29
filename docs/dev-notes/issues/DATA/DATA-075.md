@@ -18,6 +18,8 @@ commits: []
 
 ## Description
 
+GitHub issue: [#351](https://github.com/rtulloh/bowl_bound/issues/351).
+
 The owner observed that the generated 2002/2007 PBP cohorts have almost no reachable SOP or BLP cells. Inventory on 2026-11-29 found only 5 of 57 2002 offenses and 5 of 118 2007 offenses with any SOP/BLP cell; just two 2002 teams and three 2007 teams contain one. SOP/BLP are legal only in offensive play 5 (Option), where the chart redirects to Sprint Out (play 7) or Boot-leg (play 8). The generator computes option_rates from called_family == 5 and resolved_family 7/8, but most source games apparently do not expose the called family or the resolved branch. As a result Option charts behave as ordinary runs and the distinctive Bowl Bound branch is effectively missing. This ticket is related to, but narrower than, DATA-072 (#344): it tracks the Option branch specifically and its release-qualified presence in the generated cohorts.
 
 Preserve the published 2002/2007 cohort and its reviewed defense expectations until a replacement cohort is prospectively qualified. Do not fabricate SOP/BLP rates from unrelated plays, modern priors or fictional sample bytes. Keep the PBP special-teams path unchanged. Historical fit claims must match the evidence actually used.
