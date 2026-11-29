@@ -420,7 +420,7 @@ kicking evidence use the disclosed shared baseline.
   published post-reversion records (Nebraska 5-1-1, Oklahoma 6-1-0, Colorado
   4-3, Oklahoma State 4-3, Missouri 3-4, Iowa State 2-4-1, Kansas 2-5,
   Kansas State 1-6). The audit's offense-yardship Spearman rises from the
-  previously miscompared **0.663** to **0.731**, above its declared 0.60 floor.
+  previously miscompared **0.663** to **0.731**, above its declared 0.70 floor.
 - Added `scripts.calibrate_1972_charts`, a committed real-engine calibration
   tool. It plays a generated, balanced 14-games-per-team schedule for eight
   seasons (448 games, master seed 20311031 through 20311038) with baseline

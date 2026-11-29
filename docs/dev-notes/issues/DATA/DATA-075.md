@@ -13,7 +13,8 @@ tags:
 - option
 - provenance
 links: []
-commits: []
+commits:
+- 650ca6c
 ---
 
 ## Description
@@ -56,10 +57,13 @@ Proven in code:
   Out or Boot-leg narrative becomes Play 7 or 8, not an Option call.
 - The Option branch rate divides by **all** Option calls, including Option
   rushes that can never resolve to a pass branch. That dilutes the branch rate.
-- A branch rate below the 1/216 physical-cell floor encodes as zero with no
-  default inserted. Florida's generated Option column demonstrates the working
-  path (3 SOP and 2 BLP cells); the other 55 generated 2002 and 115 generated
-  2007 offenses do not cross the threshold.
+- A branch rate near or below the physical-cell threshold encodes as zero with
+  no default inserted. The smallest single-row mass is 1/216, but
+  `nearest_mass_rows()` normally rounds a requested probability at or below
+  0.5/216 to zero, and earlier specials can consume the remaining mass-one
+  rows. Florida's generated Option column has 3 SOP and 2 BLP cells (54/216
+  physical mass); the other 55 generated 2002 and 115 generated 2007 offenses
+  contain neither token.
 
 Unused-but-preserved source fields include `pass_direction`, `rush_direction`,
 `air_yards`, provider `type.text`/`type.id`, and `source_text`. Direction alone
@@ -74,3 +78,36 @@ separates the Option-pass denominator from the all-Option denominator. Only
 then consider a bounded corroboration rule if a raw-source audit finds an
 explicit provider field. Any classifier or denominator change requires a new
 prospective candidate and full calibration of the affected cohort.
+
+--- 2026-11-29 — independent source and encoder audit ---
+
+The release inventory is confirmed through the chart loader: **0/55**
+generated 2002 offenses and **1/116** generated 2007 offenses contain SOP/BLP.
+Florida is the only generated 2007 team, with rows 25 BLP, 30 SOP, 33 BLP, 36
+SOP and 37 SOP. The two fictional sample teams also contain SOP/BLP and are not
+part of this evidence.
+
+The available public 2007 SportsDataverse asset is **not** a reproduction of
+the frozen cohort source. It contains 131,573 raw rows and 131,454 imported
+events, but zero narrative Option, Sprint-Out or Boot-leg markers and zero
+`called_family == 5` events; Florida has zero of both. The public 2002 asset URL
+returns HTTP 404, and no raw 2002 source is retained locally. The encoded 2002
+absence is auditable; the per-team source funnel is not.
+
+The receipt and encoder use different branch denominators. The receipt at
+`tools/chartgen/generate.py:1035` divides by all own Option calls, while the
+encoded Play 5 branch rate at `tools/chartgen/generate.py:1121` divides by the
+Play 5 pool's `effective_weight`, which can include unidentified runs and
+league fallback. `mechanics.option_SOP_BLP` at
+`tools/chartgen/generate.py:1664` also reflects the receipt rate rather than
+encoded cells. This can report SOP/BLP mechanics without a reachable cell.
+
+Do not change the receipt's all-Option denominator for unconditional chart
+mass: every Play 5 result is either an ordinary Option run or a pass branch.
+Use that same denominator for encoded branch mass, and report the Option-pass
+denominator only as a diagnostic. Leave detection conservative: direction,
+generic provider labels and option-only prose are not proof of a designed
+Sprint-Out or Boot-leg branch. Add failure-oriented synthetic tests for
+measurable branch mass, a true zero, ambiguous prose, penalty/fumble
+interaction, no leakage outside Play 5, and the 0.5/216 and 1/216 quantization
+boundaries before implementing a denominator change.
