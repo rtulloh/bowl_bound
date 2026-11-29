@@ -897,10 +897,16 @@ def test_save_resumes_end_zone_interception_depth_and_future_return(depth: int) 
         rolls=[OffensiveRoll(1, 0, 0), DefensiveRoll(1, 0), OffensiveRoll(1, 0, 0)],
     )
     game.snap("9", "A")
-    game.decide("interception:return")
-    assert game.view().pending is not None
+    # The catch is in the defender's own end zone, so the pause is saved with the
+    # direct touchback choice before any return roll is spent.
+    assert [c.id for c in game.view().pending.choices] == [
+        "interception:return",
+        "interception:touchback",
+        "interception:decline",
+    ]
     restored = clone(game, teams)
-    assert restored.decide("end_zone:return") == game.decide("end_zone:return")
+    # Return now consumes the return roll and resolves in one step, at the actual depth.
+    assert restored.decide("interception:return") == game.decide("interception:return")
     assert game.view().state.yards_to_goal == 80 + depth
     assert game.view().statistics.home.interceptions == 1
 

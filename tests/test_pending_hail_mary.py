@@ -118,13 +118,14 @@ def test_pending_hail_mary_keeps_identity_through_interception_choices(
     assert pending.outcome == "interception_pending" and pending.pending
     assert session.view().state == before.state and session.view().log == ()
     if end_zone:
-        recovery = session.decide("interception:return")
-        assert_identity(recovery)
-        assert recovery.outcome == "end_zone_recovery_pending"
-        assert recovery.trace == pending.trace
-        assert session._pending.turnover_resolution.end_zone_recovery.depth == 9
-        assert session.view().state == before.state and session.view().log == ()
-        completed = session.decide("end_zone:touchback")
+        # A 9-deep catch now offers an immediate touchback and resolves in one step.
+        assert [c.id for c in session.view().pending.choices] == [
+            "interception:return",
+            "interception:touchback",
+            "interception:decline",
+        ]
+        assert session.view().pending.pending_ball_from_left >= 99
+        completed = session.decide("interception:touchback")
         assert completed.state_after.yards_to_goal == 80
     else:
         completed = session.decide("interception:decline")
@@ -168,6 +169,17 @@ def test_hail_mary_pass_interference_pending_and_completed_labels(choice: str) -
     assert dice.offensive() == OffensiveRoll(3, 0, 0)
 
 
+def _legacy(game: SavedGame) -> None:
+    """Mark a fresh reference game as replaying the pre-change end-zone flow.
+
+    Only the pause/choice-shape is legacy: the new owner-directed flow resolves an
+    own-end-zone catch in one decision, while the historical save still defers it.
+    """
+    # Mirror the loader: a legacy prefix longer than any real command keeps the
+    # historical end-zone choice shape alive for each committed command.
+    game._config["legacy_end_zone_interception"] = True
+
+
 @pytest.mark.parametrize("stage", ["interception", "end-zone", "return-penalty", "penalty"])
 def test_authentic_pre_fix_hail_mary_save_replays_and_continues(stage: str) -> None:
     raw = legacy_fixture_for_current_runtime(
@@ -182,7 +194,13 @@ def test_authentic_pre_fix_hail_mary_save_replays_and_continues(stage: str) -> N
     for key in ("commands", "rolls", "random_state", "state_digest", "teams"):
         assert facts[key] == frozen[key]
     assert restored.coach_policy == f"hard-v{CURRENT_DIFFICULTY_VERSION}"
-    reference = pending_game(penalty=stage == "penalty")
+    # A pre-change m33-v1 save keeps its historical two-choice shape and separate
+    # touchback because its recorded roll tape never budgeted a return roll.
+    # Build the reference in legacy mode so its Hail Mary interception is captured
+    # with the historical two-choice shape and deferred end-zone touchback.
+    reference = pending_game(penalty=stage == "penalty", snap=False)
+    _legacy(reference)
+    reference.action("hail_mary")
     if stage in {"end-zone", "return-penalty"}:
         reference.decide("interception:return")
     if stage == "return-penalty":
@@ -224,7 +242,8 @@ def test_api_displays_engine_hail_mary_identity_and_rule_depth(tmp_path: Path) -
         assert report["called_play"] == report["resolved_play"] == "Hail Mary"
         assert report["defense"] == "Blank defense"
         assert pending["view"]["pending"]["decision_context"] == (
-            "Interception in Away end zone (9 yards deep). Return result pending."
+            "Interception in Away end zone (9 yards deep). "
+            "Return it, take a touchback at the 20, or declare the pass incomplete."
         )
         before = pending["view"]
         response = client.post(path + "/decision", json={"choice": "interception:return"})

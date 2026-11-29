@@ -47,8 +47,13 @@ from .team_csv import DEFENSE_CHART_MARKERS, TeamFileMetadata
 from .timing import Clock
 
 SCHEMA_VERSION = 1
-ENGINE_PROFILE = "bowl-bound-m33-v1"
-_SUPPORTED_ENGINE_PROFILES = {"bowl-bound-m21-v1", "bowl-bound-m22-v1", ENGINE_PROFILE}
+ENGINE_PROFILE = "bowl-bound-m33-v2"
+_SUPPORTED_ENGINE_PROFILES = {
+    "bowl-bound-m21-v1",
+    "bowl-bound-m22-v1",
+    "bowl-bound-m33-v1",
+    ENGINE_PROFILE,
+}
 MAX_SAVE_BYTES = 2 * 1024 * 1024
 MAX_COMMANDS = 10_000
 MAX_ROLLS = 50_000
@@ -717,6 +722,9 @@ class SavedGame:
         session._legacy_fumble_penalties = len(self._commands) < self._config.get(
             "legacy_fumble_commands", 0
         )
+        session._legacy_end_zone_interception = bool(
+            self._config.get("legacy_end_zone_interception")
+        )
         before = self._engine.view()
         roll_count, position = len(self._tape.rolls), self._tape.position
         try:
@@ -822,7 +830,14 @@ def _dumps_game(game: SavedGame) -> str:
 
 def _validate_config(config: Any) -> None:
     optional = (
-        {"coach_seed", "coach_policy", "difficulty", "advanced_ii", "legacy_fumble_commands"}
+        {
+            "coach_seed",
+            "coach_policy",
+            "difficulty",
+            "advanced_ii",
+            "legacy_fumble_commands",
+            "legacy_end_zone_interception",
+        }
         & config.keys()
         if isinstance(config, dict)
         else set()
@@ -838,6 +853,11 @@ def _validate_config(config: Any) -> None:
     ):
         _fail()
     if "advanced_ii" in optional and type(config["advanced_ii"]) is not bool:
+        _fail()
+    if (
+        "legacy_end_zone_interception" in optional
+        and config["legacy_end_zone_interception"] is not True
+    ):
         _fail()
     if "difficulty" in optional and config["difficulty"] not in {"easy", "medium", "hard"}:
         _fail()
@@ -1102,7 +1122,11 @@ def loads_game(
             else _current_difficulty_config(data["config"])
         )
         if data["engine_profile"] != ENGINE_PROFILE:
-            config = {**config, "legacy_fumble_commands": len(data["commands"])}
+            config = {
+                **config,
+                "legacy_fumble_commands": len(data["commands"]),
+                "legacy_end_zone_interception": True,
+            }
         game = SavedGame(
             home,
             away,
@@ -1132,6 +1156,7 @@ def loads_game(
             _legacy_m22_view_digest(view),
             _legacy_m21_post_m27_view_digest(view),
             _legacy_m27_view_digest(view, getattr(game._engine, "_pending_timing_seconds", None)),
+            _legacy_m33_pre_touchback_view_digest(view),
         }
         if data["engine_profile"] != ENGINE_PROFILE and game._legacy_fumble_view is not None:
             valid_digests.add(_view_digest(game._legacy_fumble_view))
@@ -1225,6 +1250,23 @@ def _legacy_m21_post_m27_view_digest(view: SessionView | RegulationView) -> str:
     return _semantic_view_digest(data)
 
 
+def _legacy_m33_pre_touchback_view_digest(view: SessionView | RegulationView) -> str:
+    """Reproduce a pre-change M33 view whose pending end-zone catch lacked a touchback.
+
+    Older M33 saves captured the interception decision before own-end-zone catches
+    offered a direct ``interception:touchback``. Remove only that derived choice so
+    the validated historical command prefix still replays byte-for-byte.
+    """
+    data = asdict(view)
+    pending = data.get("pending")
+    if pending is not None:
+        pending.pop("pending_ball_from_left", None)
+        pending["choices"] = [
+            choice for choice in pending["choices"] if choice["id"] != "interception:touchback"
+        ]
+    return _semantic_view_digest(data)
+
+
 def _legacy_m22_view_digest(view: SessionView | RegulationView) -> str:
     """Recreate M22 digests from before intentional delay added a clock choice."""
     return _semantic_view_digest(_legacy_m22_view_data(view))
@@ -1257,6 +1299,7 @@ def _legacy_m19_view_digest(view: SessionView | RegulationView) -> str:
     if data.get("pending") is not None:
         data["pending"].pop("decision_context", None)
         data["pending"].pop("kick_landing_from_left", None)
+        data["pending"].pop("pending_ball_from_left", None)
         for choice in data["pending"]["choices"]:
             choice.pop("replay_label", None)
     data.pop("review", None)
@@ -1339,6 +1382,7 @@ def _semantic_view_digest(data: dict[str, Any]) -> str:
         "replay_label",
         "decision_context",
         "kick_landing_from_left",
+        "pending_ball_from_left",
     }
     legacy_defenses = {
         f"{defense.value} {label}": f"Formation {defense.value}"

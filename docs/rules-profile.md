@@ -431,7 +431,10 @@ actual penalty enforcement and keeps penalty/defensive-return yards out of offen
 - Basic VI-13 distinguishes the goal line from the end line. Defensive catches/
   recoveries in the original offense's end zone score touchdowns; own recoveries
   are safeties. On/beyond the original offense's end line no recovery is needed.
-  Defensive recovery/catch in the other end zone offers touchback or return.
+  Defensive recovery/catch in the other end zone offers touchback or return; an
+  own-end-zone interception presents that touchback up front, and either choice
+  resolves in one decision (Return rolls from the catch and a failed escape is a
+  touchback; Touchback starts at the 20 without a return roll).
   Beyond that end line, interceptions are nine deep; fumbles roll the white-face
   sum for depth before recovery. Returns count depth; failing to leave the end zone
   is a touchback while the ball remains in bounds; reaching the returner's own end

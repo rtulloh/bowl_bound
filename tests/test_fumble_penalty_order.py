@@ -378,7 +378,7 @@ def test_legacy_fumble_journals_keep_recorded_rolls_and_upgrade_without_drawing(
     assert len(restored._tape.rolls) == len(data["rolls"])
     assert _source_data(restored._tape.future) == data["random_state"]
     current_document = json.loads(dumps_game(restored))
-    assert current_document["engine_profile"] == "bowl-bound-m33-v1"
+    assert current_document["engine_profile"] == "bowl-bound-m33-v2"
     assert current_document["config"]["legacy_fumble_commands"] == len(data["commands"])
     again = loads_game(dumps_game(restored), resolve)
     assert again.view() == restored.view()

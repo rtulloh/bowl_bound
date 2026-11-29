@@ -39,6 +39,13 @@ describe('FootballField', () => {
     expect(parseFloat(screen.getByTestId('ball-marker').style.left)).toBeCloseTo(71.4, 6)
     expect(screen.queryByTestId('first-down-marker')).toBeNull()
   })
+  it('moves the ball to an engine-owned pending catch spot', () => {
+    // A pending interception hands the engine-computed catch coordinate; the field
+    // draws it without recomputing football geometry.
+    render(<FootballField state={stateView()} home="A" away="B" kickLanding={95} />)
+    expect(parseFloat(screen.getByTestId('ball-marker').style.left)).toBeCloseTo(88.2, 6)
+    expect(screen.queryByTestId('first-down-marker')).toBeNull()
+  })
   it('renders an empty state when there is no field state', () => {
     render(<FootballField state={null} home="A" away="B" />)
     expect(screen.getByTestId('football-field-empty')).toBeInTheDocument()
@@ -129,7 +136,7 @@ describe('PenaltyChoices', () => {
   })
 
     it('shows engine-provided pending ball context beside result choices', () => {
-      const decision_context = 'Interception at Beta State own 45. Return result pending.'
+      const decision_context = 'Interception at Beta State own 45. Return it, take a touchback at the 20, or declare the pass incomplete.'
       render(<PenaltyChoices pending={{ ...pending, decision_context }} onChoose={() => {}} />)
 
       expect(screen.getByTestId('penalty-choices')).toHaveTextContent(decision_context)

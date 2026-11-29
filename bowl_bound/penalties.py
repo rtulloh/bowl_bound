@@ -299,17 +299,19 @@ def _hail_mary_resolution(offense: TeamChart, dice: DiceSource) -> PlayResolutio
     trace = [LookupTrace("hail_mary", offense.name, offense.season, Play.EIGHT, None, roll, cell)]
     if kind in {ResultKind.YARDS, ResultKind.INTERCEPTION, ResultKind.PENALTY}:
         distance = dice.offensive()
-        trace.append(
-            LookupTrace(
-                "hail_mary_distance", offense.name, offense.season, Play.EIGHT, None, distance, cell
-            )
-        )
         yards = 25 + distance.total
         cell = (
             replace(cell, yards=yards)
             if kind is not ResultKind.PENALTY
             else replace(
                 cell, penalty=PenaltyData(PenaltyTeam.DEFENSE, PenaltyCode.PI, yards=yards)
+            )
+        )
+        # Record the resolved distance on the trace so the log shows what happened
+        # (for example INT 59) rather than the pre-distance INT 0 placeholder.
+        trace.append(
+            LookupTrace(
+                "hail_mary_distance", offense.name, offense.season, Play.EIGHT, None, distance, cell
             )
         )
     blank = NormalizedCell(ResultKind.NO_CHANGE, provenance)

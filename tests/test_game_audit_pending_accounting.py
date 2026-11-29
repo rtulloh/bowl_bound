@@ -27,7 +27,7 @@ from tools.game_audit_envelope import audit_capture_links
         ("interception", ("interception:return",), "interception", "away", 30, 1, 10),
         (
             "endzone",
-            ("interception:return", "end_zone:touchback"),
+            ("interception:touchback",),
             "interception",
             "away",
             80,

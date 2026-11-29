@@ -36,7 +36,7 @@ Clients display these backend facts without predicting recovery or enforcement.
 Older saves paused before a fumble's recovery expose a single engine-owned
 `fumble:resolve` pending choice first. Selecting it uses the ordinary decision
 endpoint; loading and inspecting that pending step consume no new dice. Current
-saves use replay profile `bowl-bound-m33-v1`; the JSON schema remains version 1.
+saves use replay profile `bowl-bound-m33-v2`; the JSON schema remains version 1.
 
 ## Razzle-Dazzle pending context
 

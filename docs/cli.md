@@ -124,8 +124,10 @@ hints line up in a separate column. Padding does not change the number to enter.
 
 Interception choices show the engine-known interception spot above the menu,
 for example `Interception at Beta State own 45. Return result pending.` The spot
-is from the intercepting team's perspective. The scoreboard continues to show
-the last committed field state until the play's required decisions finish.
+is from the intercepting team's perspective. When the catch is in the defender's
+own end zone the menu adds **Take a touchback** and names that option in the
+context line; Return from there resolves in one step. The scoreboard continues to
+show the last committed field state until the play's required decisions finish.
 An interception beyond the defending end line is marked nine yards deep for its
 return origin. The opposite goal line, end zone and end line stay distinct.
 Hail Mary reports retain **Hail Mary / Blank defense** through interception,

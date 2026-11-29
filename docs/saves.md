@@ -82,7 +82,7 @@ The top-level JSON fields are:
 | Field | Meaning |
 | --- | --- |
 | `schema_version` | Exactly integer `1`; no guessing/defaulting missing versions |
-| `engine_profile` | `bowl-bound-m33-v1`, identifying command/rules/trace replay semantics |
+| `engine_profile` | `bowl-bound-m33-v2`, identifying command/rules/trace replay semantics |
 | `python` | Python major/minor pair; different pairs are rejected conservatively |
 | `saved_at` | UTC timestamp metadata |
 | `teams` | Canonical `season/slug` IDs, SHA-256 chart fingerprints, and saved defense-chart markers when present |
@@ -98,12 +98,19 @@ non-finite numbers. Team fingerprints include normalized chart/provenance conten
 not filesystem locations. Physical face count distinguishes offensive (three) and
 defensive (two) rolls; totals are not sampled or reverse-inferred.
 
-Milestone 33 writes `bowl-bound-m33-v1` saves. The loader still accepts
-`bowl-bound-m22-v1` and legacy `bowl-bound-m21-v1` saves. The latter retain their
-original six-defense profile; optional Advanced II and team marker metadata are
-absent from those saves. Historical commands retain their original fumble/penalty
-order, identified by the validated `config.legacy_fumble_commands` prefix length.
-New commands use recovery-before-penalty ordering.
+Milestone 33 writes `bowl-bound-m33-v2` saves. The loader still accepts
+`bowl-bound-m33-v1`, `bowl-bound-m22-v1` and legacy `bowl-bound-m21-v1` saves. The
+`m22-v1`/`m21-v1` profiles retain their original six-defense profile; optional
+Advanced II and team marker metadata are absent from those saves. Historical
+commands retain their original fumble/penalty order, identified by the validated
+`config.legacy_fumble_commands` prefix length. New commands use
+recovery-before-penalty ordering.
+
+An `m33-v1` save also predates the direct own-end-zone interception touchback. It
+is marked with `config.legacy_end_zone_interception`, so when it is paused on such a
+catch the historical Return/incomplete choice is replayed and Return still defers a
+separate touchback. Its recorded roll tape is preserved exactly instead of
+requiring a return roll it never captured.
 
 If an older save stopped before its fumble recovery roll, loading offers a single
 **Resolve fumble recovery** control before offering accept/decline. Loading and

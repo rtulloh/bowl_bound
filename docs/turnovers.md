@@ -7,10 +7,15 @@ facts and observed dice (`variable:offense` / `variable:defense`).
 
 ## Interceptions
 
-The defense chooses return or incomplete pass. Declining consumes no return dice
-and advances the down as an incomplete pass. Electing return consults the
-interceptor's Interception Return column, except where the catch itself scores or
-requires an end-zone choice. Choices block new snaps and apply exactly once.
+The defense chooses return, an immediate touchback (own-end-zone catch only), or
+incomplete pass. Declining consumes no return dice and advances the down as an
+incomplete pass. Electing return consults the interceptor's Interception Return
+column, except where the catch itself scores. A catch in the defender's own end
+zone offers a direct touchback at the 20; that choice consumes no return dice and
+resolves in one step. Electing return after such a catch also resolves in one step:
+the return roll applies from the catch depth and a return that never leaves the end
+zone is a touchback (Basic VI-13(F)(i)). Choices block new snaps and apply exactly
+once.
 
 ## Fumbles
 
@@ -80,9 +85,12 @@ Synthetic suites: `test_turnovers.py`, `test_session_turnovers.py`,
 `test_statistics.py`, `test_return_fumble_series.py` and `test_save_game.py`.
 No historical charts are required.
 
-Current saves use replay profile `bowl-bound-m33-v1`. Profiles `m21-v1` and
-`m22-v1` remain readable with their recorded historical command ordering. A save
-paused before fumble recovery offers a required recovery step without drawing
-dice during loading; see [save compatibility](saves.md#schema-and-compatibility).
+Current saves use replay profile `bowl-bound-m33-v2`. The earlier `m33-v1`,
+`m22-v1` and `m21-v1` profiles remain readable with their recorded historical
+command ordering. A pre-change `m33-v1` save paused on an own-end-zone catch keeps
+its historical two-choice shape and separate touchback, because its recorded roll
+tape never budgeted a return roll; a save paused before fumble recovery offers a
+required recovery step without drawing dice during loading. See
+[save compatibility](saves.md#schema-and-compatibility).
 The earlier `bowl-bound-m19-v1` profile remains rejected before team loading.
 Private saves are never deleted or overwritten by migration.

@@ -331,6 +331,7 @@ class PendingDecisionView:
     razzle_context: RazzleDazzleContext | None = None
     decision_context: str | None = None
     kick_landing_from_left: int | None = None
+    pending_ball_from_left: int | None = None
 
 
 @dataclass(frozen=True)
@@ -391,6 +392,8 @@ class _PendingDecision:
     bounds_declaration: BoundsDeclaration | None = None
     deferred_penalty: PreparedPlay | None = None
     return_credit: int | None = None
+    legacy_end_zone_interception: bool = False
+    end_zone_catch: bool = False
 
 
 @dataclass(frozen=True)
@@ -439,6 +442,7 @@ class PlaySession:
         self._hail_mary = False
         self._overtime = False
         self._legacy_fumble_penalties = False
+        self._legacy_end_zone_interception = False
 
     @classmethod
     def new(
@@ -1254,14 +1258,21 @@ class PlaySession:
             location, location_trace = _resolved_turnover_location(
                 resolution, offense, defense, source
             )
+            own_end_zone = field.yards_to_goal - location <= 0
+            choices = [
+                PenaltyChoice("interception:return", "Return the interception", True),
+                PenaltyChoice("interception:decline", "Declare the pass incomplete", True),
+            ]
+            if own_end_zone and not self._legacy_end_zone_interception:
+                choices.insert(1, PenaltyChoice("interception:touchback", "Take a touchback", True))
             pending_view = PendingDecisionView(
                 defense.name,
-                (
-                    PenaltyChoice("interception:return", "Return the interception", True),
-                    PenaltyChoice("interception:decline", "Declare the pass incomplete", True),
-                ),
+                tuple(choices),
                 chooser_side=field.possession.other.value,
-                decision_context=_interception_context(field, location, offense.name, defense.name),
+                decision_context=_interception_context(
+                    field, location, offense.name, defense.name, own_end_zone=own_end_zone
+                ),
+                pending_ball_from_left=_interception_ball_from_left(field, location),
             )
             full_trace = (*trace, *(_turnover_trace_entry(entry) for entry in location_trace))
             self._pending = _PendingDecision(
@@ -1276,6 +1287,8 @@ class PlaySession:
                 source,
                 True,
                 turnover_location=location,
+                legacy_end_zone_interception=self._legacy_end_zone_interception,
+                end_zone_catch=own_end_zone,
             )
             return PlayReport(
                 len(self._log) + 1,
@@ -1541,6 +1554,24 @@ class PlaySession:
                 hurried=self._hurried_play,
             )
             self._pending = None
+            # A catch in the defender's own end zone resolves to first-and-ten at the
+            # 20 the moment Return is chosen; do not demand a redundant touchback click
+            # after already consuming the return roll.
+            if (
+                choice == "interception:return"
+                and pending.end_zone_catch
+                and turnover.end_zone_recovery is not None
+                and not pending.legacy_end_zone_interception
+            ):
+                returned = resolve_end_zone_recovery_return(
+                    self._charts[turnover.end_zone_recovery.possession],
+                    self._charts[turnover.end_zone_recovery.possession.other],
+                    turnover.end_zone_recovery.possession,
+                    pending.dice,
+                    end_zone_depth=turnover.end_zone_recovery.depth,
+                    hurried=self._hurried_play,
+                )
+                turnover = replace(returned, trace=(*turnover.trace, *returned.trace))
             return self._apply_turnover(
                 turnover,
                 pending.prepared.resolution,
@@ -2734,7 +2765,7 @@ def _trace_entry(
 
 
 def _interception_context(
-    field: FieldState, location: int, offense_name: str, defense_name: str
+    field: FieldState, location: int, offense_name: str, defense_name: str, *, own_end_zone: bool
 ) -> str:
     """Describe the rule-resolved interception spot without rolling a return."""
     spot = field.yards_to_goal - location
@@ -2750,7 +2781,24 @@ def _interception_context(
         depth = min(-spot, MAX_END_ZONE_DEPTH) if spot <= 0 else spot - GOAL_LINE
         place = f"{team} goal line" if depth == 0 else f"{team} end zone ({depth} yards deep)"
         preposition = "at" if depth == 0 else "in"
+    if own_end_zone:
+        return (
+            f"Interception {preposition} {place}. "
+            "Return it, take a touchback at the 20, or declare the pass incomplete."
+        )
     return f"Interception {preposition} {place}. Return result pending."
+
+
+def _interception_ball_from_left(field: FieldState, location: int) -> int:
+    """Engine-owned field coordinate of the catch; presentation draws, never infers.
+
+    The catch lives at the raw rule spot, which can sit in or beyond an end zone.
+    Clamp it to the drawn field and convert it the same way a committed StateView is.
+    """
+    spot = field.yards_to_goal - location
+    if spot >= 0:
+        return min(GOAL_LINE, max(0, GOAL_LINE - spot))
+    return MAX_FIELD_SPOT if field.possession is Possession.HOME else min(GOAL_LINE, MAX_FIELD_SPOT)
 
 
 def _razzle_choice(play: Play, total: int, cell: NormalizedCell) -> PenaltyChoice:

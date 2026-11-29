@@ -104,12 +104,14 @@ def test_collection_on_off_preserves_whole_save_view_report_journal_and_future()
     assert fixed_save(observed) == baseline  # detached replay cannot touch original RNG/journal
 
 
-def test_nested_end_zone_choice_gets_a_second_actual_boundary() -> None:
-    game, teams, payload, typed = run(("interception:return", "end_zone:touchback"), spot=10)
+def test_end_zone_interception_touchback_is_a_single_actual_boundary() -> None:
+    # The catch in the defender's own end zone now offers a direct touchback, so the
+    # interception decision is the only mandatory boundary before the play commits.
+    game, teams, payload, typed = run(("interception:touchback",), spot=10)
     result = verify(payload, teams, typed)
-    assert result["boundaries"] == result["continuations_checked"] == 2
+    assert result["boundaries"] == result["continuations_checked"] == 1
     assert len(game.view().log) == 1
-    assert [b["creating_command"] for b in payload["pending_choice_saves"]["boundaries"]] == [1, 2]
+    assert [b["creating_command"] for b in payload["pending_choice_saves"]["boundaries"]] == [1]
 
 
 @pytest.mark.parametrize("mutation", ["save", "missing-command", "stale-game", "view", "future"])

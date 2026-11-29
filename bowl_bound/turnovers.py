@@ -146,10 +146,10 @@ def resolve_interception(
     opponent: TeamChart | None = None,
     hurried: bool = False,
 ) -> TurnoverResolution:
-    """Resolve an interception after the defender chooses a return or incompletion."""
+    """Resolve an interception after the defender chooses return, touchback or incompletion."""
     _validate_turnover_inputs(state, location, interceptor, dice)
-    if choice not in {"decline", "return"}:
-        raise ValueError("interception choice must be 'decline' or 'return'")
+    if choice not in {"decline", "return", "touchback"}:
+        raise ValueError("interception choice must be 'decline', 'return' or 'touchback'")
     if choice == "decline":
         transition = apply_gain(state, 0)
         return TurnoverResolution(TurnoverOutcome.DECLINED_INTERCEPTION, transition.state, ())
@@ -157,6 +157,13 @@ def resolve_interception(
     interception_spot = state.yards_to_goal - location
     defender = state.possession.other
     if interception_spot <= 0:
+        if choice == "touchback":
+            return TurnoverResolution(
+                TurnoverOutcome.TOUCHBACK,
+                start_drive(defender, TOUCHBACK_SPOT),
+                (),
+                end_zone=EndZoneResult.TOUCHBACK,
+            )
         return TurnoverResolution(
             TurnoverOutcome.END_ZONE_RETURN_PENDING,
             None,

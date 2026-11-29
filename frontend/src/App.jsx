@@ -489,7 +489,7 @@ export default function App() {
       <Scoreboard view={view} />
       <div role="status" className={!view.finished && ["scrimmage", "clock_choice"].includes(view.phase) ? "sr-only" : "text-sm"} data-testid="session-status">{turn?.status || view.status}</div>
       <FootballField state={view.state} home={view.home} away={view.away}
-        kickLanding={view.pending?.kick_landing_from_left} />
+        kickLanding={view.pending?.kick_landing_from_left ?? view.pending?.pending_ball_from_left} />
       {view.review && (view.review.halftime
         ? <HalftimeReview review={view.review} busy={busy} onContinue={() => special(view.review.action.key, true)} />
         : <section role="region" aria-label={view.review.title} className="board-panel p-3 space-y-2">

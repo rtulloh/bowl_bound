@@ -12,7 +12,7 @@ when reporting a problem. Standalone launcher version reporting will use the
 same public identity.
 
 Application version numbers are not save compatibility profiles. The release retains
-`bowl-bound-m33-v1` and the existing save schema. Generated charts have changed
+`bowl-bound-m33-v2` and the existing save schema. Generated charts have changed
 content identities; older saves may require the original chart catalog. Keep
 copies of saves and the earlier version before upgrading. Version 1.1.2 does not
 certify historical chart accuracy. Never delete/reuse an already published tag.

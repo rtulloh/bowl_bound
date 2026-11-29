@@ -151,9 +151,11 @@ preserve the field situation. Final games reject every gameplay request.
 **Four failed downs** hand
 the ball over, and the field shows the same ball spot from the other team's side. An interception
 requires the defense to choose a return or an incomplete pass; a fumble resolves its recovery and
-any authorized return. A defender recovering in its own end zone chooses a touchback or return.
-The pending context displays the engine's interception location, including the
-nine-yard return origin for an interception beyond the defending end line.
+any authorized return. A catch in the defender's own end zone adds a direct touchback at the 20,
+and Return from there resolves in one step. A defender recovering a fumble in its own end zone
+chooses a touchback or return. The pending context displays the engine's interception location,
+including the nine-yard return origin for an interception beyond the defending end line, and the
+field moves the ball marker to that engine-supplied catch spot while the decision is pending.
 Pending Hail Mary reports retain Hail Mary / Blank defense through every required
 choice. The field and scoreboard retain the last committed state until completion.
 Ordinary and supplemental DS/X/T1–T3 yardage uses the full-feature physical dice

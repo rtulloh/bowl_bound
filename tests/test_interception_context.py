@@ -59,14 +59,19 @@ def test_pending_context_shows_known_interception_spot_without_resolving_return(
         (away.name, home.name) if possession is Possession.HOME else (home.name, away.name)
     )
     assert spot.format(defender=defender, offense=offense) in view.pending.decision_context
-    assert "pending" in view.pending.decision_context.lower()
+    # Own-end-zone catches also offer a direct touchback; every other spot defers
+    # the choice until the return is elected.
+    own_end_zone = yards_to_goal - location <= 0
+    expected = ["interception:return", "interception:decline"]
+    if own_end_zone:
+        expected = ["interception:return", "interception:touchback", "interception:decline"]
+        assert "touchback" in view.pending.decision_context.lower()
+    else:
+        assert "pending" in view.pending.decision_context.lower()
     assert report.pending and report.outcome == "interception_pending"
     assert view.state == before.state and view.score == before.score
     assert view.log == before.log == ()
-    assert [choice.id for choice in view.pending.choices] == [
-        "interception:return",
-        "interception:decline",
-    ]
+    assert [choice.id for choice in view.pending.choices] == expected
     assert session.view() == view
 
 
