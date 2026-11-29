@@ -1157,6 +1157,7 @@ def loads_game(
             _legacy_m21_post_m27_view_digest(view),
             _legacy_m27_view_digest(view, getattr(game._engine, "_pending_timing_seconds", None)),
             _legacy_m33_pre_touchback_view_digest(view),
+            _legacy_m33_pre_distance_view_digest(view),
         }
         if data["engine_profile"] != ENGINE_PROFILE and game._legacy_fumble_view is not None:
             valid_digests.add(_view_digest(game._legacy_fumble_view))
@@ -1264,6 +1265,23 @@ def _legacy_m33_pre_touchback_view_digest(view: SessionView | RegulationView) ->
         pending["choices"] = [
             choice for choice in pending["choices"] if choice["id"] != "interception:touchback"
         ]
+    return _semantic_view_digest(data)
+
+
+def _legacy_m33_pre_distance_view_digest(view: SessionView | RegulationView) -> str:
+    """Reproduce M33 digests that logged the pre-resolution Hail Mary distance cell.
+
+    Before the trace fix, the ``hail_mary_distance`` entry copied the pre-distance
+    chart cell (for example ``INT 0``) instead of the resolved catch (``INT 55``).
+    That text is part of the digested log, so project the resolved cell back to the
+    preceding ``hail_mary`` cell before replaying a historical command prefix.
+    """
+    data = asdict(view)
+    for report in data["log"]:
+        trace = report.get("trace", [])
+        for index, entry in enumerate(trace):
+            if entry.get("section") == "hail_mary_distance" and index:
+                entry["cell"] = trace[index - 1].get("cell")
     return _semantic_view_digest(data)
 
 

@@ -30,5 +30,8 @@ Owner play test: an interception caught in the defender's own end zone offered o
 --- 2026-11-29 16:30 ---
 Opened from an owner play test and fixed in the same session; see the commit for evidence.
 
+--- 2026-11-29 17:30 ---
+Related save-compat follow-up filed under UI-074: an m33-v1 save paused on this own-end-zone catch still replays its two-step tape, and a completed pre-fix Hail Mary now also loads via the legacy distance projection.
+
 --- 2026-11-29 00:00 ---
 Created with scripts/create_issue.py. Keep evidence public-safe.

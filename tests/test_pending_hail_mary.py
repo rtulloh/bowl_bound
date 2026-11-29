@@ -227,6 +227,29 @@ def test_authentic_pre_fix_hail_mary_save_replays_and_continues(stage: str) -> N
     assert [charge.seconds for charge in restored.view().timing_log] == [10, 10]
 
 
+def test_authentic_pre_fix_completed_hail_mary_save_loads_with_resolved_log() -> None:
+    """A save minted before the trace fix, already past the Hail Mary, still loads.
+
+    The pre-fix engine logged the resolved hail_mary_distance trace cell as the
+    pre-resolution placeholder (``INT 0``) rather than the catch (``INT 55``).
+    That log text sits inside the semantic digest, so the loader must accept the
+    historical projection while the replay shows the new resolved cell.
+    """
+    raw = legacy_fixture_for_current_runtime(
+        Path(__file__).parent / "fixtures" / "cli069-completed-hailmary.json"
+    )
+    charts = dict(zip(("2002/home", "2002/away"), hail_mary_teams(), strict=True))
+    legacy = {key: pre_floor_chart(chart, yards(1)) for key, chart in charts.items()}
+
+    restored = loads_game(raw, legacy.__getitem__)
+
+    hail = [report for report in restored.view().log if report.called_play == "Hail Mary"]
+    assert len(hail) == 1
+    distance = [entry for entry in hail[0].trace if entry.section == "hail_mary_distance"]
+    assert [entry.cell for entry in distance] == ["INT 55"]
+    assert loads_game(dumps_game(restored), legacy.__getitem__).view() == restored.view()
+
+
 def test_api_displays_engine_hail_mary_identity_and_rule_depth(tmp_path: Path) -> None:
     for chart in hail_mary_teams():
         write_team(tmp_path, chart)

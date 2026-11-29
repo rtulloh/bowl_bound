@@ -112,6 +112,14 @@ catch the historical Return/incomplete choice is replayed and Return still defer
 separate touchback. Its recorded roll tape is preserved exactly instead of
 requiring a return roll it never captured.
 
+An `m33-v1` save whose Hail Mary has already completed may carry the pre-fix
+`hail_mary_distance` trace cell, which recorded the pre-resolution chart value
+(for example `INT 0`) instead of the resolved catch. Because that text is part of
+the digested log, the loader also accepts a legacy projection that restores the
+preceding `hail_mary` cell before checking the historical command prefix. The
+replayed log then shows the corrected catch (for example `INT 55`); the stored
+digest is not rewritten.
+
 If an older save stopped before its fumble recovery roll, loading offers a single
 **Resolve fumble recovery** control before offering accept/decline. Loading and
 resaving consume no new dice. Selecting that control records an ordinary engine
