@@ -3,7 +3,7 @@
 from dataclasses import asdict, replace
 
 from bowl_bound.chart_view import chart_book
-from bowl_bound.models import SpecialTeamsColumn, TeamChart
+from bowl_bound.models import NormalizedCell, SpecialTeamsCell, SpecialTeamsColumn, TeamChart
 from bowl_bound.normalization import CELL_LEGEND, ChartColor, chart_color_for_csv_token
 from bowl_bound.team_csv import parse_cell
 from tests.synthetic_teams import team_chart
@@ -23,17 +23,22 @@ def special_view_chart(name: str, base: int = 0) -> TeamChart:
     """Give every loaded special coordinate a distinct public synthetic value."""
     chart = team_chart(name)
     positions = {column: index for index, (column, _) in enumerate(SPECIAL_COLUMNS)}
+
+    def cell_for(record: SpecialTeamsCell) -> NormalizedCell:
+        if record.column is SpecialTeamsColumn.FIELD_GOAL and record.roll in {10, 19}:
+            token = "F - 7" if record.roll == 10 else "BK -7"
+            return parse_cell(
+                token, replace(provenance(), rgb_color=CELL_LEGEND[ChartColor.RED].rgb_color)
+            )
+        return parse_cell(
+            str(base + positions[record.column] * 100 + record.roll),
+            replace(provenance(), rgb_color=CELL_LEGEND[ChartColor.GREEN].rgb_color),
+        )
+
     return replace(
         chart,
         special_teams=tuple(
-            replace(
-                record,
-                cell=parse_cell(
-                    str(base + positions[record.column] * 100 + record.roll),
-                    replace(provenance(), rgb_color=CELL_LEGEND[ChartColor.GREEN].rgb_color),
-                ),
-            )
-            for record in chart.special_teams
+            replace(record, cell=cell_for(record)) for record in chart.special_teams
         ),
         pat_outcomes=tuple(
             replace(
@@ -71,8 +76,11 @@ def test_special_view_orders_every_loaded_cell_and_pat_without_source_evidence()
     assert [row.label for row in table.rows] == [str(roll) for roll in range(10, 40)]
     for row, roll in zip(table.rows, range(10, 40), strict=True):
         assert len(row.cells) == 7
-        assert [(cell.label, cell.color) for cell in row.cells[:6]] == [
-            (str(index * 100 + roll), "green") for index in range(6)
+        expected = [str(index * 100 + roll) for index in range(6)]
+        expected[5] = "F - 7" if roll == 10 else "BK -7" if roll == 19 else expected[5]
+        assert [cell.label for cell in row.cells[:6]] == expected
+        assert [cell.color for cell in row.cells[:6]] == [
+            "red" if index == 5 and roll in {10, 19} else "green" for index in range(6)
         ]
         good = roll % 3 != 1
         assert (row.cells[6].label, row.cells[6].color) == (

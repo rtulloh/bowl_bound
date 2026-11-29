@@ -53,6 +53,10 @@ def _token(section: str, column: str, roll: int, defense: str | None) -> tuple[s
     """Return deterministic valid raw evidence for one non-PAT chart address."""
     if (section, column, roll, defense) == ("offense", "1", 10, None):
         return "3", (255, 0, 0)
+    if (section, column, roll, defense) == ("special_teams", "field_goal", 10, None):
+        return "BK -7", (255, 0, 0)
+    if (section, column, roll, defense) == ("special_teams", "field_goal", 19, None):
+        return "F - 7", (255, 0, 0)
     seed = roll + sum(map(ord, section + column + (defense or "")))
     choices = (("3", (255, 0, 0)), ("5", (0, 255, 0)), ("", (255, 255, 255)), ("", (0, 0, 0)))
     return choices[seed % 4]

@@ -25,7 +25,7 @@ from bowl_bound.models import (
     SupplementalColumn,
     TeamChart,
 )
-from bowl_bound.normalization import chart_color_for_rgb
+from bowl_bound.normalization import CELL_LEGEND, chart_color_for_csv_token, chart_color_for_rgb
 from bowl_bound.team_csv import TEAM_FILES, TeamFileMetadata, load_team
 from tools.pdf_import import cli
 from tools.pdf_import.export import ExportedTeam, ImportValidationError
@@ -39,6 +39,12 @@ BB_OFFENSE_HEADER = (
 
 def _provenance(text: str = "", rgb_color: tuple[int, int, int] = (0, 255, 0)) -> Provenance:
     return Provenance(SHA, "synthetic.pdf", 1, BoundingBox(0, 0, 1, 1), text, rgb_color)
+
+
+def _mishap(kind: ResultKind, text: str) -> NormalizedCell:
+    color = chart_color_for_csv_token(text)
+    evidence = _provenance(text, CELL_LEGEND[color].rgb_color)
+    return NormalizedCell(kind, evidence, yards=-7, chart_color=color)
 
 
 def _team(name: str, season: int = 2002) -> ExportedTeam:
@@ -62,7 +68,19 @@ def _team(name: str, season: int = 2002) -> ExportedTeam:
         tuple(OffensiveCell(p, r, cell) for p in Play for r in range(10, 40)),
         tuple(SupplementalCell(c, r, cell) for c in SupplementalColumn for r in range(10, 40)),
         tuple(DefensiveCell(d, p, r, blank) for d in Defense for p in Play for r in range(1, 6)),
-        tuple(SpecialTeamsCell(c, r, cell) for c in SpecialTeamsColumn for r in range(10, 40)),
+        tuple(
+            SpecialTeamsCell(
+                c,
+                r,
+                _mishap(ResultKind.FUMBLE, "F - 7")
+                if c is SpecialTeamsColumn.FIELD_GOAL and r == 10
+                else _mishap(ResultKind.BLOCKED_KICK, "BK -7")
+                if c is SpecialTeamsColumn.FIELD_GOAL and r == 19
+                else cell,
+            )
+            for c in SpecialTeamsColumn
+            for r in range(10, 40)
+        ),
         tuple(
             PatOutcome(
                 r,

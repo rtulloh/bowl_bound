@@ -30,7 +30,7 @@ from bowl_bound.timing import Clock
 from tests.synthetic_teams import _with_legend_color, team_chart, write_team, yards
 from tests.test_cli import saved_facts
 from tests.test_models import provenance
-from tests.test_save_game import legacy_fixture_for_current_runtime
+from tests.test_save_game import legacy_fixture_for_current_runtime, pre_floor_chart
 from tests.test_special_teams import special_chart
 
 
@@ -174,7 +174,8 @@ def test_authentic_pre_fix_hail_mary_save_replays_and_continues(stage: str) -> N
         Path(__file__).parent / "fixtures" / f"cli069-{stage}.json"
     )
     charts = dict(zip(("2002/home", "2002/away"), hail_mary_teams(), strict=True))
-    restored = loads_game(raw, charts.__getitem__)
+    legacy = {key: pre_floor_chart(chart, yards(1)) for key, chart in charts.items()}
+    restored = loads_game(raw, legacy.__getitem__)
     frozen = json.loads(raw)
     facts = saved_facts(restored)
     # Load upgrades ordinary Hard policy, retaining all past commands and exact dice/state.
@@ -204,7 +205,7 @@ def test_authentic_pre_fix_hail_mary_save_replays_and_continues(stage: str) -> N
             assert restored.view().state == before.state
             assert restored.view().log == before.log
             assert saved_facts(restored)["rolls"] == rolls
-    assert loads_game(dumps_game(restored), charts.__getitem__).view() == restored.view()
+    assert loads_game(dumps_game(restored), legacy.__getitem__).view() == restored.view()
     assert [charge.seconds for charge in restored.view().timing_log] == [10, 10]
 
 

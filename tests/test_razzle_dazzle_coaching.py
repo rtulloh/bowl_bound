@@ -35,6 +35,7 @@ from bowl_bound.models import (
     Play,
     Priority,
     ResultKind,
+    SpecialTeamsCell,
     SpecialTeamsColumn,
     SupplementalColumn,
     TeamChart,
@@ -119,18 +120,22 @@ def charts(
             for row in away.defense
         ),
         special_teams=tuple(
-            replace(
-                row,
-                cell=_with_legend_color(
-                    yards(0)
-                    if row.column is not SpecialTeamsColumn.FIELD_GOAL
-                    else NormalizedCell(ResultKind.NO_GOOD_FIELD_GOAL, provenance())
-                ),
-            )
+            replace(row, cell=_with_legend_color(_razzle_away_special(row)))
             for row in away.special_teams
         ),
     )
     return home, away
+
+
+def _razzle_away_special(
+    row: SpecialTeamsCell,
+) -> NormalizedCell:
+    """Zero every kick/return cell, keeping the required field-goal mishap floor."""
+    if row.column is not SpecialTeamsColumn.FIELD_GOAL:
+        return yards(0)
+    if row.cell.kind in {ResultKind.BLOCKED_KICK, ResultKind.FUMBLE}:
+        return row.cell
+    return NormalizedCell(ResultKind.NO_GOOD_FIELD_GOAL, provenance())
 
 
 def observation(

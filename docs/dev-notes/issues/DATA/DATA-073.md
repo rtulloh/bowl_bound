@@ -168,3 +168,32 @@ Implementation commit `b993e9d` (`milestone 34a: enforce field-goal mishap
 floor`). Local focused tests, lint, formatting, dependency check, catalog
 audit and the 2007 season audit pass as recorded above. GitHub full regression
 is the next gate; play-test confirmation is still required before closure.
+
+--- 2026-11-28 — upstream regression repair ---
+
+The first upstream run of `b993e9d` (`46225392288`) failed three shards. All
+failures were test-fixture or legacy-save assumptions that predate the
+mandatory floor; no production behavior was weakened.
+
+- Synthetic PDF/CLI-export/view fixtures emitted an all-numeric field-goal
+  column, so the strict loader rejected them. Their field-goal column now
+  carries one `BK -7` and one `F -7`, and the API/table expectations assert
+  those two red rows.
+- `tests/test_razzle_dazzle_coaching.py` zeroed every away special-teams cell.
+  It now keeps the required floor rows and forces explicit `NG` elsewhere.
+- Four authentic pre-migration saves were committed before the floor, so their
+  stored fingerprints describe the original uniform field-goal column. A new
+  test helper `pre_floor_chart` reconstructs that documented pre-DATA-073 shape
+  for fingerprint matching. Fixture bytes and save-validation logic are
+  untouched; no hash is edited to bypass the check.
+- The AI-024 late-snap rule (`v3`-`v9`) only fires on a field goal whose
+  sampled estimate is exactly 3.0 points. With mandatory mishap mass that can
+  never occur on a shipped chart, so the branch became unreachable and the
+  coach preferred Hail Mary. Its regression test now uses an explicitly
+  idealised in-memory chart to exercise the historical rule; current `v10+`
+  uses the public range policy and is unchanged.
+
+Verification: `ruff check .`, `ruff format --check .` and `git diff --check`
+pass; the 14 affected focused files pass 496 tests; the full local Python
+suite passes 7,205 tests at `-n 10`. GitHub remains the authoritative gate for
+the repair commit.

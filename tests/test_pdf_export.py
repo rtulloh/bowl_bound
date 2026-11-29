@@ -42,7 +42,16 @@ def records() -> list[object]:
             for roll in rolls:
                 for column in columns:
                     text = str(roll) if section == "pat" else ""
-                    rgb = (255, 0, 0) if section == "pat" and roll == 16 else (255, 255, 255)
+                    if section == "special_teams" and column == "field_goal":
+                        if roll == 10:
+                            text = "BK -7"
+                        elif roll == 19:
+                            text = "F - 7"
+                    rgb = (
+                        (255, 0, 0)
+                        if (section == "pat" and roll == 16) or text in {"BK -7", "F - 7"}
+                        else (255, 255, 255)
+                    )
                     proof = Provenance(
                         "a" * 64, "synthetic.pdf", 1, BoundingBox(0, 0, 1, 1), text, rgb
                     )

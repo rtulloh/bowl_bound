@@ -16,6 +16,8 @@ from bowl_bound.models import (
     PenaltyTeam,
     Play,
     ResultKind,
+    SpecialTeamsColumn,
+    TeamChart,
 )
 from bowl_bound.save_game import (
     SavedGame,
@@ -303,6 +305,25 @@ def legacy_fixture_for_current_runtime(fixture: Path) -> str:
     data = json.loads(fixture.read_text(encoding="utf-8"))
     data["python"] = [sys.version_info.major, sys.version_info.minor]
     return seal(data)
+
+
+def pre_floor_chart(chart: TeamChart, field_goal: NormalizedCell) -> TeamChart:
+    """Rebuild a legacy fixture's pre-DATA-073 chart shape for fingerprint matching.
+
+    These authentic pre-migration saves were created before the mandatory
+    field-goal block/fumble floor, so their stored chart fingerprints describe
+    the original uniform field-goal column. The fixture bytes stay untouched;
+    this only reproduces the documented legacy chart content.
+    """
+    return replace(
+        chart,
+        special_teams=tuple(
+            replace(record, cell=field_goal)
+            if record.column is SpecialTeamsColumn.FIELD_GOAL
+            else record
+            for record in chart.special_teams
+        ),
+    )
 
 
 def _m21_post_m27_digest(game: SavedGame) -> str:
@@ -615,9 +636,10 @@ def test_coaching_kneel_query_does_not_change_semantic_save_digest() -> None:
 def test_pre_m27_normal_timing_digest_remains_loadable() -> None:
     fixture = Path(__file__).parent / "fixtures" / "legacy_pre_m27_normal.json"
     teams = charts(cell=NormalizedCell(ResultKind.INCOMPLETE, provenance()))
+    legacy = tuple(pre_floor_chart(chart, yards(40)) for chart in teams)
     restored = loads_game(
         legacy_fixture_for_current_runtime(fixture),
-        lambda key: teams[0 if key.endswith("home") else 1],
+        lambda key: legacy[0 if key.endswith("home") else 1],
     )
 
     expected = new(mode="regulation", clock=Clock(1, 600), teams=teams)
@@ -632,9 +654,10 @@ def test_pre_m27_normal_timing_digest_remains_loadable() -> None:
 
 def test_pre_m27_clock_choice_save_loads_without_restoring_runoff_action() -> None:
     fixture = Path(__file__).parent / "fixtures" / "legacy_pre_m27_clock.json"
+    legacy = tuple(pre_floor_chart(chart, yards(40)) for chart in charts())
     restored = loads_game(
         legacy_fixture_for_current_runtime(fixture),
-        lambda key: charts()[0 if key.endswith("home") else 1],
+        lambda key: legacy[0 if key.endswith("home") else 1],
     )
 
     expected = new(mode="regulation", clock=Clock(1, 600))

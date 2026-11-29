@@ -51,8 +51,11 @@ def test_special_api_reads_both_frozen_csv_tables_without_game_changes(
         assert len(table["rows"]) == 30
         for row, roll in zip(table["rows"], range(10, 40), strict=True):
             assert row["label"] == str(roll)
-            assert [(cell["label"], cell["color"]) for cell in row["cells"][:6]] == [
-                (str(base + index * 100 + roll), "green") for index in range(6)
+            expected = [str(base + index * 100 + roll) for index in range(6)]
+            expected[5] = "F - 7" if roll == 10 else "BK -7" if roll == 19 else expected[5]
+            assert [cell["label"] for cell in row["cells"][:6]] == expected
+            assert [cell["color"] for cell in row["cells"][:6]] == [
+                "red" if index == 5 and roll in {10, 19} else "green" for index in range(6)
             ]
             good = (roll + base) % 3 != 1
             assert (row["cells"][6]["label"], row["cells"][6]["color"]) == (

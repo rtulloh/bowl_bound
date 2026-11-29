@@ -9,7 +9,7 @@ from bowl_bound.coaching import CoachObservation
 from bowl_bound.coaching_audit import capture_preferences
 from bowl_bound.coaching_evaluation import ActionEstimate
 from bowl_bound.difficulty import DifficultyCoach
-from bowl_bound.models import NormalizedCell, ResultKind
+from bowl_bound.models import NormalizedCell, ResultKind, SpecialTeamsColumn
 from tests.synthetic_teams import team_chart, yards
 from tests.test_coaching import observation
 from tests.test_models import provenance
@@ -503,11 +503,27 @@ def test_late_field_goal_uses_simulated_chart_utility_not_a_fixed_range(
     assert "field_goal" in evaluated
 
 
-def test_field_goal_estimate_uses_bowl_bound_chart_range_at_longer_distance() -> None:
-    home = replace(
-        team_chart("Home"),
-        special_teams=special_chart("Home", field_goal=yards(70)).special_teams,
+def _certain_field_goal(name: str):
+    """A chart whose every field-goal row converts at any distance.
+
+    The shipped chart grammar requires one mandatory block and fumble row, so a
+    guaranteed kick needs an in-memory chart with those two rows overwritten.
+    The historical v3-v9 last-snap gate only fires on that idealised chart.
+    """
+    chart = special_chart(name, field_goal=yards(70))
+    return replace(
+        chart,
+        special_teams=tuple(
+            replace(record, cell=yards(70))
+            if record.column is SpecialTeamsColumn.FIELD_GOAL
+            else record
+            for record in chart.special_teams
+        ),
     )
+
+
+def test_field_goal_estimate_uses_bowl_bound_chart_range_at_longer_distance() -> None:
+    home = _certain_field_goal("Home")
     coach = DifficultyCoach(31, home, team_chart("Away"), "medium", version=3)
     obs = observation(
         quarter=4,
@@ -530,10 +546,7 @@ def test_field_goal_estimate_uses_bowl_bound_chart_range_at_longer_distance() ->
 def test_last_snap_takes_a_guaranteed_winning_field_goal_before_hail_mary(
     mode: str, side: str
 ) -> None:
-    reliable = replace(
-        team_chart("Reliable"),
-        special_teams=special_chart("Reliable", field_goal=yards(70)).special_teams,
-    )
+    reliable = _certain_field_goal("Reliable")
     other = team_chart("Other")
     home, away = (reliable, other) if side == "home" else (other, reliable)
     coach = DifficultyCoach(31, home, away, mode, version=9)
