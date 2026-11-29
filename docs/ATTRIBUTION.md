@@ -153,6 +153,12 @@ numeric zero rows became explicit `NG`. Those rows are gameplay defaults, not
 measured source rates; other cells and source scope are unchanged. The
 regenerated sample recipe is `sample-teams-v3`.
 
+DATA-075 later added one owner-directed `SOP` and one `BLP` to generated Option
+columns that lacked either branch, changing 170 pinned 2002/2007 teams while
+preserving source-supported branches. Those rows are gameplay defaults, not
+measured historical rates. The change did not alter defense, special-teams or
+other play columns, and it does not broaden the approvals above.
+
 The scoped distribution basis relies on SportsDataverse's
 [data-release store CC BY 4.0 declaration](https://github.com/sportsdataverse/sportsdataverse-data),
 not its software MIT license. Credit SportsDataverse/cfbfastR and the ESPN-source

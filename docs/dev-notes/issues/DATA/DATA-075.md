@@ -1,11 +1,11 @@
 ---
 id: DATA-075
 title: Generated 2002/2007 charts almost never encode Option-to-SOP/BLP branches
-status: open
+status: resolved
 priority: High
 milestone: 34b
 created-at: 2026-11-28
-resolved-at: null
+resolved-at: 2026-11-29
 closed-at: null
 tags:
 - chart-generator
@@ -14,7 +14,7 @@ tags:
 - provenance
 links: []
 commits:
-- 650ca6c
+- pending
 ---
 
 ## Description
@@ -111,3 +111,37 @@ Sprint-Out or Boot-leg branch. Add failure-oriented synthetic tests for
 measurable branch mass, a true zero, ambiguous prose, penalty/fumble
 interaction, no leakage outside Play 5, and the 0.5/216 and 1/216 quantization
 boundaries before implementing a denominator change.
+
+--- 2026-11-29 — owner-directed gameplay floor implemented ---
+
+The owner superseded the earlier no-default recommendation: every generated
+Option column must include at least one SOP and one BLP as gameplay spice.
+Additional branches are allowed when the source supports them. The floor is
+explicitly not a historical rate, and source-supported existing cells are kept.
+
+Implementation and evidence:
+
+- `tools/chartgen/option_floor.py` adds one missing branch at a time, choosing
+  only light ordinary `YARDS`/`NO_CHANGE` Play 5 rows and preserving penalties,
+  fumbles and other special results. Fresh generation records the source and
+  represented counts in an `option_floor` receipt.
+- `tools/chartgen/repair_option_branches.py` is the bounded pinned-cohort
+  migration. It changed 170 teams (55/55 in 2002 and 115/116 in 2007), 340
+  offense/provenance files and their manifest hashes. Florida, all eight 1972
+  teams and both samples were unchanged. No defense, special-teams or
+  `team.yaml` file changed.
+- The catalog audit now requires one reachable SOP and BLP in every generated
+  Option column and passes all 179 pinned teams.
+- Synthetic tests cover source-supported preservation, partial branches,
+  penalty/fumble preservation, no changes outside Play 5, manifest re-pinning
+  and filesystem idempotence.
+- The unchanged 1972 control calibration passed 448 games with no failures and
+  met all declared team-strength correlations: win pct 0.862, points for 0.929,
+  points against 0.929 (thresholds 0.70/0.80/0.80).
+- Real-engine local season smoke passed 6/6 games in each of 2002 and 2007 with
+  zero coaching fallbacks; game traces contain reachable SOP/BLP results.
+- The full reviewed-baseline chart audit remains a disclosed pre-existing
+  limitation and was not rebased. Catalog integrity, focused tests, lint and
+  upstream sharded regression are the release gates for this bounded change.
+
+The floor does not qualify historical fit or claim measured branch frequency.

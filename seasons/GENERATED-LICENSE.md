@@ -59,6 +59,13 @@ prior cohort. This is still a modeled reconstruction, not a measured 1972
 special-teams chart, and the grant above does not extend to any source
 narrative or private scan.
 
+DATA-075 then added one owner-directed `SOP` and one `BLP` gameplay row to each
+generated 2002/2007 Option column that lacked either branch. It changed 170
+generated teams, preserved all source-supported branches and did not alter
+defense, special-teams or other play columns. These rows are gameplay defaults,
+not measured historical rates, and they do not broaden the rights described
+above.
+
 Copyright 2026 rtulloh for original chart encoding, model transformations and
 original source notes, to the extent copyright applies. Those original
 contributions are offered under CC BY 4.0 with the attribution above and the

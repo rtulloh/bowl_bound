@@ -23,6 +23,7 @@ from scripts.audit_generated_charts import (
 )
 from tests.synthetic_teams import _with_legend_color, team_chart, write_team, yards
 from tests.test_models import provenance
+from tools.chartgen.option_floor import add_branch_floor
 
 
 def digest(value: object) -> str:
@@ -56,7 +57,9 @@ def _fg_floor(chart: TeamChart) -> TeamChart:
 
 def fixture(tmp_path: Path) -> tuple[Path, dict, TeamChart]:
     root = tmp_path / "candidate"
-    baseline = _fg_floor(team_chart("Synthetic Generated", season=2007, defense=0))
+    baseline, _ = add_branch_floor(
+        _fg_floor(team_chart("Synthetic Generated", season=2007, defense=0))
+    )
     key = write_team(root / "seasons", baseline)
     record = baseline_record(root, key)
     candidate = replace(
@@ -499,6 +502,34 @@ def test_catalog_audit_rejects_field_goal_floor_before_regeneration(tmp_path: Pa
     )
     repin(root)
     with pytest.raises(ChartAuditError, match="field-goal (block|fumble) floor"):
+        audit_catalog(root)
+
+
+def test_catalog_audit_rejects_option_floor_before_regeneration(tmp_path: Path) -> None:
+    from bowl_bound.team_csv import load_team, provenance_to_csv, team_to_files
+    from scripts.audit_generated_charts import audit_catalog
+
+    root, _, _ = fixture(tmp_path)
+    chart, meta = load_team(root / "seasons/2007", "synthetic-generated")
+    legacy = replace(
+        chart,
+        offense=tuple(
+            replace(row, cell=_with_legend_color(yards(1)))
+            if row.play is Play.FIVE
+            and row.cell.kind in {ResultKind.SPRINT_OUT_PASS, ResultKind.BOOTLEG_PASS}
+            else row
+            for row in chart.offense
+        ),
+    )
+    files = team_to_files(legacy, meta)
+    path = root / "seasons/2007/synthetic-generated"
+    for name, text in files.items():
+        (path / name).write_text(text)
+    (root / "seasons/2007/provenance/synthetic-generated.csv").write_text(
+        provenance_to_csv(legacy, meta)
+    )
+    repin(root)
+    with pytest.raises(ChartAuditError, match="Option SOP floor is missing"):
         audit_catalog(root)
 
 

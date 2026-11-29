@@ -248,6 +248,7 @@ def audit_catalog(root: Path) -> dict[str, Any]:
     with _candidate_snapshot(root, inputs, expectations=False, runtime=True) as snapshot:
         pins, teams = _catalog(snapshot)
         field_goal = {}
+        option_floor = {}
         for key in sorted(teams):
             season, slug = key.split("/")
             try:
@@ -255,6 +256,7 @@ def audit_catalog(root: Path) -> dict[str, Any]:
             except (ValueError, OSError) as error:
                 raise ChartAuditError(f"Generated team failed to load: {key}: {error}") from error
             field_goal[key] = _audit_field_goal_floor(chart, key)
+            option_floor[key] = _audit_option_floor(chart, key)
         result = {
             "schema_version": 1,
             "passed": True,
@@ -264,6 +266,7 @@ def audit_catalog(root: Path) -> dict[str, Any]:
             "limits": "Source, model and historical qualification are reviewed locally.",
             "source_truth_revalidated": False,
             "field_goal_floor": field_goal,
+            "option_floor": option_floor,
         }
         if pins:
             result["engine_sha256"] = _engine_identity(snapshot)
@@ -292,6 +295,16 @@ def _audit_field_goal_floor(chart: TeamChart, key: str) -> dict[str, int]:
         "fumble_rows": len(mishaps[ResultKind.FUMBLE]),
         "no_good_rows": sum(cell.cell.kind is ResultKind.NO_GOOD_FIELD_GOAL for cell in cells),
     }
+
+
+def _audit_option_floor(chart: TeamChart, key: str) -> dict[str, int]:
+    """Require one reachable SOP and BLP in every generated Option column."""
+    from tools.chartgen.option_floor import require_branch_floor
+
+    try:
+        return require_branch_floor(chart, key)
+    except ValueError as error:
+        raise ChartAuditError(str(error)) from error
 
 
 def audit_candidate(root: Path) -> dict[str, Any]:

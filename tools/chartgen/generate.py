@@ -1580,6 +1580,12 @@ def generate_team(
     chart, metadata = team_from_files(
         team_to_files(chart, metadata), provenance_to_csv(chart, metadata)
     )
+    from .option_floor import add_branch_floor, branch_counts
+
+    source_branch_counts = dict(branch_counts(chart))
+    chart, option_floor = add_branch_floor(chart)
+    option_floor["source_counts"] = source_branch_counts
+    option_floor["represented_counts"] = dict(branch_counts(chart))
     audit_report, chart_audit = _checked_audit(chart)
     distribution_audits = compare_column_distributions(audit_report, source_columns)
     for report in distribution_audits:
@@ -1661,7 +1667,7 @@ def generate_team(
         "mechanics": {
             "guaranteed_TD_cells": False,
             "B_QR_QT": True,
-            "option_SOP_BLP": any(option_rates.values()),
+            "option_SOP_BLP": True,
             "fumbles_recovery": True,
             "penalties": True,
             "OOB": "positive-only narrative incidence within matching ordinary numeric support; "
@@ -1683,6 +1689,7 @@ def generate_team(
                 "observed nominal fixed enforcement; no inferred PI spot/automatic first down"
             ),
         },
+        "option_floor": option_floor,
         "provenance_coordinates": "generated virtual evidence table; not PDF geometry",
         "limitations": [
             "OOB is a positive-evidence lower-bound model; unknown is not observed in bounds",

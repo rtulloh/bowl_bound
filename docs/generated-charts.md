@@ -90,6 +90,30 @@ Every shipped field-goal column now has a legal, explicit result in each row:
 The loader and generated-chart audit reject a numeric zero field goal and
 require the block/fumble floor, so a future generation cannot silently regress.
 
+## Option SOP/BLP floor
+
+DATA-075 adds one owner-directed Sprint Out (`SOP`) and one Boot-leg (`BLP`)
+to every generated offense Option (Play 5) column that lacks either result.
+The floor is gameplay policy, not a measured source rate. It never overwrites an
+existing penalty, fumble or other special row. Any source-supported SOP/BLP
+cells already present are preserved, and additional source-supported cells are
+allowed.
+
+`tools/chartgen/option_floor.py` applies this floor to fresh generation and
+records the policy name, source counts, changed rows and represented physical
+mass in `option_floor`. `tools/chartgen/repair_option_branches.py` is the
+bounded migration for the pinned cohorts. It changes only Play 5 cells and
+their provenance, refreshes the generated manifest pins and is filesystem
+idempotent. The generated-chart catalog audit requires at least one SOP and one
+BLP in each pinned Option column.
+
+DATA-075 changed 170 generated teams: all 55 in 2002 and 115 of 116 in 2007.
+Florida already had source-supported branches and was not rewritten. The eight
+1972 teams and the two fictional samples were also unchanged. No defense or
+special-teams chart changed; the published defense expectations were not
+rebased. The resulting SOP/BLP rows are disclosed owner-floor cells, so they do
+not establish a measured historical branch rate or qualify historical fit.
+
 The release pins exactly 464 chart files and 116 virtual-cell provenance CSVs in
 [the exact release manifest](../release/manifest.json). Each generated team has one
 derived virtual source describing its emitted cell tokens, colors and coordinates.

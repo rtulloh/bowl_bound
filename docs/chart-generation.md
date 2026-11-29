@@ -247,6 +247,30 @@ normalized source is unavailable locally. It is a transparent structural
 migration, not a fresh calibration: it preserves numeric ranges and all other
 cells and marks owner-floor rows with explicit virtual provenance.
 
+### Option SOP/BLP encoding policy
+
+The generator preserves every source-supported Option-to-Sprint-Out (`SOP`) and
+Option-to-Boot-leg (`BLP`) result already present in Play 5. When source
+evidence leaves either branch absent, `tools/chartgen/option_floor.py` adds one
+low-mass branch cell so every generated Option column can reach both legal
+Bowl Bound branches. This is an owner-directed gameplay floor, not a measured
+historical rate.
+
+The floor selects only ordinary `YARDS` or `NO_CHANGE` Option rows, preferring
+the lightest exact dice faces. It never replaces an existing penalty, fumble or
+other special result. Source-supported branches and any additional
+source-supported cells above the minimum are retained. Generation records the
+policy, source counts, changed rows and represented mass in the `option_floor`
+receipt, and `mechanics.option_SOP_BLP` reflects reachable chart cells rather
+than a receipt-only rate.
+
+`tools/chartgen/repair_option_branches.py` applies the same contract to pinned
+cohorts whose normalized source is unavailable locally. It rewrites only Play 5
+cells and provenance, refreshes manifest pins and is idempotent. The catalog
+audit rejects any generated Option column missing either branch. The migrated
+2002/2007 rows and unchanged 1972/sample/defense cells are recorded in
+[the generated-team guide](generated-charts.md#option-sopblp-floor).
+
 Successful generation is followed by independent source/coverage, statistical,
 game-panel and distribution review. The candidate receipt explicitly leaves
 historical fit unverified and publication unauthorized. Follow the

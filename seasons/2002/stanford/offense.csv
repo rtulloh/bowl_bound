@@ -1,5 +1,5 @@
 #,Line Plunge,Counter,End Reverse,Draw,Option,Screen,Sprint Out,Boot-leg,Drop Back,B,QT,Fumble,QR
-10,5,,4,5,-1,INT 3,QT,QT,BLACK,13,-1,R,7
+10,5,,4,5,BLP,INT 3,QT,QT,BLACK,13,-1,R,7
 11,2,10,,10,2,11,1,6,8,28,-4,R,10
 12,2,10,,7,3,INT -3,BLACK,BLACK,9,25,-6,R,-5
 13,8,5,12,8,4,BLACK,4,7,,44,F - 12,R,2
@@ -8,7 +8,7 @@
 16,,7,,,2,43,7,1,BLACK,25,-13,R,0
 17,-5,11,,7,5,27,BLACK,13,43,16,-1,R,3
 18,F,7,F,7,-2,11,15,BLACK,-2,29,-4,R,7
-19,4,79,,2,4,F + 5,F + 5,F + 5,F + 5,22,-9,R,0
+19,4,79,,2,SOP,F + 5,F + 5,F + 5,F + 5,22,-9,R,0
 20,41,7,5,5,6,10,10,43,INT 30,28,-1,R,11
 21,11,5,7,7,2,BLACK,BLACK,QT,3,15,-11,R,3
 22,4,-1,5,-1,2,BLACK,19,BLACK,2,21,-2,R,7

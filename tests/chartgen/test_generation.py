@@ -22,6 +22,7 @@ from tools.chartgen.generate import (
     offensive_weights,
     write_bundle,
 )
+from tools.chartgen.option_floor import branch_counts
 
 
 @contextmanager
@@ -427,10 +428,14 @@ def test_complete_bundle_roundtrip_determinism(events: list[Event]) -> None:
     assert manifest["tactical_evidence"] == "inferred-neutral"
     assert manifest["source_sha256"] == metadata.source_sha256
     assert all(c.cell.kind is not ResultKind.TOUCHDOWN for c in chart.offense)
-    # A complete bundle no longer fabricates option branches absent from PBP.
-    assert manifest["mechanics"]["option_SOP_BLP"] is False
+    # The owner-directed floor adds reachable branches without inventing a source rate.
+    assert manifest["mechanics"]["option_SOP_BLP"] is True
     assert manifest["modeled_priors"]["option_SOP_probability"] == 0
     assert manifest["modeled_priors"]["option_BLP_probability"] == 0
+    floor = manifest["option_floor"]
+    assert branch_counts(chart) == {"SOP": 1, "BLP": 1}
+    assert floor["policy"] == "owner-requested-option-sop-blp-floor-v1"
+    assert len(floor["changed"]) == 2
 
 
 def test_generation_retains_independent_semantic_audit_and_checksum(
@@ -1057,10 +1062,15 @@ def test_refinement_capacity_preflight_precedes_candidate_generation(
     assert not output.exists()
 
 
-def test_no_unobserved_option_or_scramble_branches_are_fabricated(events: list[Event]) -> None:
-    chart, _, _ = generate_team(events, "1", "Cedar Valley", 2007)
-    unsupported = {ResultKind.SPRINT_OUT_PASS, ResultKind.BOOTLEG_PASS, ResultKind.QUARTERBACK_RUN}
-    assert not any(record.cell.kind in unsupported for record in chart.offense)
+def test_option_floor_keeps_true_zeros_but_does_not_fabricate_scramble_branches(
+    events: list[Event],
+) -> None:
+    chart, _, manifest = generate_team(events, "1", "Cedar Valley", 2007)
+    assert not any(record.cell.kind is ResultKind.QUARTERBACK_RUN for record in chart.offense)
+    assert branch_counts(chart) == {"SOP": 1, "BLP": 1}
+    assert manifest["modeled_priors"]["option_SOP_probability"] == 0
+    assert manifest["modeled_priors"]["option_BLP_probability"] == 0
+    assert all(entry["reason"] == "owner-floor" for entry in manifest["option_floor"]["changed"])
 
 
 def test_completion_only_tail_cannot_enter_run_distribution(events: list[Event]) -> None:
