@@ -15,6 +15,7 @@ From the repository root, with the project's pinned Node and Python versions:
 npm --prefix frontend ci
 npm --prefix frontend run build:browser
 python -m scripts.build_browser_bundle --output frontend/dist-browser/browser
+python -m scripts.build_browser_bundle --verify-root frontend/dist-browser/browser
 python -m http.server 8124 --bind 127.0.0.1 --directory frontend/dist-browser
 ```
 
@@ -26,6 +27,15 @@ its own server:
 ```sh
 npm --prefix frontend run test:e2e:browser
 ```
+
+Any chart or engine change must also rebuild and verify the deployed bundle.
+The live game and season playtest each load their own `browser/python.zip`; a
+chart commit alone does not update either one. Rebuild with
+`--include-release-teams`, run `--verify-root`, replace both hosted
+`python.zip`/`manifest.json` pairs, and verify the deployed manifest hash.
+`--verify-root` fails when the archive or any pinned chart is stale, or when a
+generated Option column lacks SOP or BLP. A frozen browser tab or service
+worker cache can also retain the previous archive; reload after deployment.
 
 ## Save and resume
 
