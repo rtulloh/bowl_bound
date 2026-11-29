@@ -171,6 +171,12 @@ def test_all_supplemental_special_pat_recovery_and_provenance_values() -> None:
                 assert len(column_rows) == 30
                 assert {r.roll for r in column_rows} == set(range(10, 40))
                 for row in column_rows:
+                    if column is SpecialTeamsColumn.FIELD_GOAL and row.cell.kind in {
+                        ResultKind.BLOCKED_KICK,
+                        ResultKind.FUMBLE,
+                    }:
+                        assert row.cell.yards == -7
+                        continue
                     assert row.cell.kind is ResultKind.YARDS
                     assert row.cell.yards is not None and low <= row.cell.yards <= high
         assert len(team.pat_outcomes) == 30
@@ -185,7 +191,18 @@ def test_all_supplemental_special_pat_recovery_and_provenance_values() -> None:
         evidence = [c.provenance for c in cells] + [r.provenance for r in team.pat_outcomes]
         assert len(evidence) == 840
         assert all(
-            p.source_sha256 == SOURCE_HASH and p.filename == "sample-teams-v2" for p in evidence
+            p.source_sha256 == SOURCE_HASH and p.filename == "sample-teams-v3" for p in evidence
         )
         entries += len(evidence)
     assert entries == 1680
+
+
+@pytest.mark.parametrize("index", [0, 1])
+def test_samples_carry_the_owner_field_goal_mishap_floor(index: int) -> None:
+    team = sample_teams()[index]
+    field_goals = [r.cell for r in team.special_teams if r.column is SpecialTeamsColumn.FIELD_GOAL]
+    assert not any(c.kind is ResultKind.YARDS and c.yards == 0 for c in field_goals)
+    for kind in (ResultKind.BLOCKED_KICK, ResultKind.FUMBLE):
+        cells = [c for c in field_goals if c.kind is kind]
+        assert len(cells) == 1
+        assert cells[0].yards == -7

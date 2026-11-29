@@ -75,6 +75,44 @@ def test_runs_every_ci_command_in_order(repo: Path) -> None:
     assert [step.status for step in report.steps] == ["passed"] * 10
 
 
+def test_python_workers_use_loadgroup_xdist_without_changing_default(repo: Path) -> None:
+    serial = FakeRunner()
+    regression.run_regression(repo, options(), serial)
+    assert serial.calls[0][0][1:] == ("-m", "pytest", "-q")
+
+    parallel = FakeRunner()
+    regression.run_regression(repo, options(python_workers=4), parallel)
+    assert parallel.calls[0][0][1:] == (
+        "-m",
+        "pytest",
+        "-q",
+        "-n",
+        "4",
+        "--dist",
+        "loadgroup",
+    )
+    assert parallel.calls[1][0][1:] == ("-m", "ruff", "check", ".")
+
+
+@pytest.mark.parametrize("workers", [0, -1])
+def test_python_workers_must_be_positive(repo: Path, workers: int) -> None:
+    with pytest.raises(regression.RegressionConfigurationError, match="python workers"):
+        regression.run_regression(repo, options(python_workers=workers), FakeRunner())
+
+
+def test_cli_accepts_python_workers(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    seen = {}
+
+    def fake_run(root: Path, options: regression.RegressionOptions, runner: object) -> object:
+        seen["workers"] = options.python_workers
+        return regression.RegressionReport((), 0.0, 0)
+
+    monkeypatch.setattr(regression, "ROOT", repo)
+    monkeypatch.setattr(regression, "run_regression", fake_run)
+    assert regression.main(["--python-workers", "8"]) == 0
+    assert seen["workers"] == 8
+
+
 def test_stops_on_first_failure_by_default(repo: Path) -> None:
     runner = FakeRunner({"ruff check"})
     report = regression.run_regression(repo, options(), runner)

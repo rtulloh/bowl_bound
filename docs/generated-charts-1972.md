@@ -16,6 +16,11 @@ and other supplemental results, and authored event, spacing and formation
 adjustments. Modern chart reviews informed presentation and model structure.
 The charts passed the matched playtest comparison against their predecessor across all eight teams. Historical fit remains incomplete.
 Generated cell provenance records chart tokens and virtual coordinates.
+DATA-073 replaced the shared numeric field-goal rows at each team's rows 10 and
+19 with one owner-directed `BK -7` and one `F - 7`. The 1972 columns contained
+no numeric-zero field-goal rows, so this migration added no `NG` rows. These
+mishap rows are gameplay defaults, not measured 1972 block/fumble rates, and no
+other chart facts changed.
 [NCAA archive example](https://web1.ncaa.org/app_data/statsPDFArchive/MFB1/1972/521.00_H_434.00_19721007_17_16.pdf) · [Colorado season report](https://cu_ftp.sidearmsports.com/custompages/www.cubuffs.com/fls/600/football/season_stats/1972.pdf) · [Iowa State media guide](https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/isuni.sidearmsports.com/documents/2026/7/7/2026_FB_MediaGuide.pdf?timestamp=20260806083714) · [SoonerStats game log](https://soonerstats.com/football/seasons/stats-team.cfm?seasonid=1972).
 
 The roster JSON files contain factual player names, position groups and a

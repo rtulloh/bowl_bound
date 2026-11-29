@@ -34,13 +34,13 @@ from .team_csv import (
     team_to_files,
 )
 
-RECIPE = "Original fictional Bowl Bound sample-teams-v2: Cedar Valley / Harbor Tech; CC0-1.0"
+RECIPE = "Original fictional Bowl Bound sample-teams-v3: Cedar Valley / Harbor Tech; CC0-1.0"
 SOURCE_HASH = sha256(RECIPE.encode()).hexdigest()
 
 
 def _evidence(text: str, rgb_color: tuple[int, int, int] = (0, 0, 0)) -> Provenance:
     # Coordinates/page are schema-required synthetic placeholders, never PDF evidence.
-    return Provenance(SOURCE_HASH, "sample-teams-v2", 1, BoundingBox(0, 0, 1, 1), text, rgb_color)
+    return Provenance(SOURCE_HASH, "sample-teams-v3", 1, BoundingBox(0, 0, 1, 1), text, rgb_color)
 
 
 def _cell(text: str) -> NormalizedCell:
@@ -127,7 +127,12 @@ def sample_teams() -> tuple[TeamChart, TeamChart]:
                     SpecialTeamsColumn.INTERCEPTION_RETURN: (roll * 2 + index) % 28,
                     SpecialTeamsColumn.FIELD_GOAL: 25 + (roll + index * 4) % 31,
                 }
-                special.append(SpecialTeamsCell(column, roll, _cell(str(values[column]))))
+                token = str(values[column])
+                if column is SpecialTeamsColumn.FIELD_GOAL and roll == 19:
+                    token = "BK -7"
+                elif column is SpecialTeamsColumn.FIELD_GOAL and roll == 10:
+                    token = "F - 7"
+                special.append(SpecialTeamsCell(column, roll, _cell(token)))
         charts.append(
             TeamChart(
                 schema_version=1,

@@ -211,6 +211,101 @@ def _column(
     return result
 
 
+FIELD_GOAL_MISHAP_LOCATION = -7
+FIELD_GOAL_MISHAP_MINIMUM_CELLS = {"BK": 1, "F": 1}
+
+
+def _field_goal_mishap_mass(records: Sequence[Event]) -> tuple[dict[str, int], dict[str, Any]]:
+    """Return at least one row of mass per FG mishap, plus source-supported mass.
+
+    The owner-directed floor is one physical chart row for each family on every
+    chart. Qualified PBP may increase the represented mass; it cannot remove the
+    floor. Requested source rates are expressed in exact 1/216 dice units.
+    """
+    sample = [e for e in records if e.kind == "field_goal"]
+    requested: dict[str, int] = {}
+    evidence: dict[str, Any] = {}
+    for token, value in (("BK", lambda e: e.blocked), ("F", lambda e: e.fumble)):
+        known = [e for e in sample if value(e) is not None]
+        selected = [e for e in known if value(e) is True]
+        floor = FIELD_GOAL_MISHAP_MINIMUM_CELLS[token]
+        if not selected or not known:
+            requested[token] = 1
+            evidence[token] = {
+                "source": "minimum-cell-floor",
+                "known_attempts": len(known),
+                "positive_attempts": len(selected),
+                "observed_rate": None,
+                "requested_mass": 1,
+            }
+            continue
+        observed = len(selected) / len(known)
+        requested[token] = max(floor, math.ceil(Fraction(len(selected), len(known)) * 216))
+        evidence[token] = {
+            "source": "PBP-supported-above-floor",
+            "known_attempts": len(known),
+            "positive_attempts": len(selected),
+            "observed_rate": observed,
+            "requested_mass": requested[token],
+        }
+    return requested, evidence
+
+
+def _field_goal_column(
+    limits: Sequence[int],
+    mishap_mass: Mapping[str, int],
+    *,
+    seed: int,
+) -> tuple[dict[int, str], dict[str, dict[str, int]]]:
+    """Encode FG rows with the mandatory mishap mass reserved before numeric rows.
+
+    Each selected physical row contributes its exact dice mass. Light rows are
+    preferred, so a one-row floor uses an uncommon face without parking a whole
+    family on one heavy row. Requested mass need not be exactly attainable.
+    Unreachable numeric rows are explicit ``NG``, never numeric zero.
+    """
+    weights = offensive_weights()
+    ordered = sorted(weights, key=lambda row: (weights[row], row))
+    result: dict[int, str] = {}
+    represented: dict[str, dict[str, int]] = {}
+    cursor = 0
+    for token in ("BK", "F"):
+        target = mishap_mass.get(token, 0)
+        if type(target) is not int or target < 1:
+            raise ValueError("field-goal mishap mass must be a positive integer")
+        chosen: list[int] = []
+        mass = 0
+        while mass < target:
+            if cursor >= len(ordered):
+                raise ValueError("field-goal mishap mass exceeds available physical rows")
+            row = ordered[cursor]
+            cursor += 1
+            chosen.append(row)
+            mass += weights[row]
+        for row in chosen:
+            result[row] = _location_token(token, FIELD_GOAL_MISHAP_LOCATION)
+        represented[token] = {
+            "cells": len(chosen),
+            "requested_mass": target,
+            "represented_mass": mass,
+            "quantization_error": mass - target,
+            "rows": chosen,
+        }
+    remaining = {row: mass for row, mass in weights.items() if row not in result}
+    if not remaining:
+        raise ValueError("field-goal mishaps consume every numeric row")
+    numeric_rows = sorted(remaining)
+    Random(seed).shuffle(numeric_rows)
+    total = sum(remaining.values())
+    position = 0
+    for row in numeric_rows:
+        q = (position + remaining[row] / 2) / total
+        value = limits[min(len(limits) - 1, int(q * len(limits)))]
+        result[row] = str(value) if value > 0 else "NG"
+        position += remaining[row]
+    return result, represented
+
+
 def _out_of_bounds_evidence(
     records: Sequence[WeightedObservation],
 ) -> tuple[float, dict[str, Any]]:
@@ -1426,30 +1521,49 @@ def generate_team(
             sample = [e for e in located_attempts if e.kick_good is not None]
             if not sample:
                 raise ValueError("no known field_goal outcome/yardage evidence")
+            mishap_mass, mishap_evidence = _field_goal_mishap_mass(sample)
             special_evidence[column.value] = {
                 "known_outcomes": len(sample),
                 "unknown_outcomes": len(located_attempts) - len(sample),
                 "policy": (
-                    "PBP local-distance empirical curve; "
-                    "no pseudocounts or long-range extrapolation"
+                    "PBP local-distance empirical curve; minimum one-row BK/F mass; "
+                    "no numeric zero; no long-range extrapolation"
                 ),
                 "maximum_observed_kick_distance": max(e.yards for e in sample),
+                "minimum_mishap_cells": dict(FIELD_GOAL_MISHAP_MINIMUM_CELLS),
+                "block_source_evidence": mishap_evidence["BK"],
+                "fumble_source_evidence": mishap_evidence["F"],
+                "mishap_location": FIELD_GOAL_MISHAP_LOCATION,
             }
             # A per-row maximum LOS distance. Empirical success curve is constrained
             # monotone; kick distance includes 7-yard hold + 10-yard end zone.
             limits = []
             for i in range(216):
                 q = (i + 0.5) / 216
-                limit = 0
+                limit = None
                 for distance in range(17, min(70, max(e.yards for e in sample)) + 1):
                     neighborhood = [e for e in sample if abs(e.yards - distance) <= 10]
                     if not neighborhood:
                         continue
                     rate = sum(e.kick_good is True for e in neighborhood) / len(neighborhood)
                     if q <= min(1, max(0, rate + profile.field_goal_shift)):
-                        limit = max(limit, distance - 17)
-                limits.append(limit)
-            tokens = _column(limits, [], seed=_seed(seed, column.value))
+                        limit = max(limit or 0, distance - 17)
+                limits.append(limit or 0)
+            tokens, mishap_represented = _field_goal_column(
+                limits, mishap_mass, seed=_seed(seed, column.value)
+            )
+            special_evidence[column.value]["no_good_rows"] = sum(
+                token == "NG" for token in tokens.values()
+            )
+            special_evidence[column.value]["numeric_zero_rows"] = sum(
+                token == "0" for token in tokens.values()
+            )
+            special_evidence[column.value]["penalty_evidence"] = [
+                {"token": token, "rate": rate} for token, rate in penalty_rates
+            ]
+            for token in ("BK", "F"):
+                key = "block" if token == "BK" else "fumble"
+                special_evidence[column.value][f"{key}_mishap"] = mishap_represented[token]
             values = limits
         else:
             kind = {

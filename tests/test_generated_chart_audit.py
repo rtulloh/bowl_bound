@@ -31,9 +31,32 @@ def digest(value: object) -> str:
     ).hexdigest()
 
 
+def _fg_floor(chart: TeamChart) -> TeamChart:
+    """Give a synthetic chart the owner-directed block/fumble floor."""
+    records = []
+    for record in chart.special_teams:
+        if record.column.value == "field_goal" and record.roll == 19:
+            records.append(
+                replace(
+                    record,
+                    cell=_with_legend_color(replace(yards(-7), kind=ResultKind.BLOCKED_KICK)),
+                )
+            )
+        elif record.column.value == "field_goal" and record.roll == 10:
+            records.append(
+                replace(
+                    record,
+                    cell=_with_legend_color(replace(yards(-7), kind=ResultKind.FUMBLE)),
+                )
+            )
+        else:
+            records.append(record)
+    return replace(chart, special_teams=tuple(records))
+
+
 def fixture(tmp_path: Path) -> tuple[Path, dict, TeamChart]:
     root = tmp_path / "candidate"
-    baseline = team_chart("Synthetic Generated", season=2007, defense=0)
+    baseline = _fg_floor(team_chart("Synthetic Generated", season=2007, defense=0))
     key = write_team(root / "seasons", baseline)
     record = baseline_record(root, key)
     candidate = replace(
@@ -450,3 +473,57 @@ def test_catalog_audit_runs_without_private_expectations(tmp_path: Path) -> None
     path.write_bytes(path.read_bytes() + b"invalid")
     with pytest.raises(ChartAuditError, match="Stale generated catalog pin"):
         audit_catalog(root)
+
+
+def test_catalog_audit_rejects_field_goal_floor_before_regeneration(tmp_path: Path) -> None:
+    from bowl_bound.team_csv import load_team, provenance_to_csv, team_to_files
+    from scripts.audit_generated_charts import audit_catalog
+
+    root, _, _ = fixture(tmp_path)
+    chart, meta = load_team(root / "seasons/2007", "synthetic-generated")
+    legacy = replace(
+        chart,
+        special_teams=tuple(
+            replace(row, cell=_with_legend_color(yards(18)))
+            if row.column.value == "field_goal"
+            else row
+            for row in chart.special_teams
+        ),
+    )
+    files = team_to_files(legacy, meta)
+    path = root / "seasons/2007/synthetic-generated"
+    for name, text in files.items():
+        (path / name).write_text(text)
+    (root / "seasons/2007/provenance/synthetic-generated.csv").write_text(
+        provenance_to_csv(legacy, meta)
+    )
+    repin(root)
+    with pytest.raises(ChartAuditError, match="field-goal (block|fumble) floor"):
+        audit_catalog(root)
+
+
+def test_field_goal_migration_preserves_the_reviewed_defense_baseline() -> None:
+    import subprocess
+
+    source = Path(__file__).resolve().parents[1]
+    expected = json.loads((source / "release/generated-chart-audit.json").read_text())
+    reviewed = json.loads(
+        subprocess.check_output(
+            ["git", "show", "HEAD:release/generated-chart-audit.json"], cwd=source
+        )
+    )
+    checked = 0
+    for season, cohort in expected["cohorts"].items():
+        for key, record in cohort["teams"].items():
+            for field in (
+                "run_semantics_sha256",
+                "fixed_pass_semantics_sha256",
+                "call_family_mass",
+                "formation_int_mass",
+                "anchor_mass",
+            ):
+                assert record[field] == reviewed["cohorts"][season]["teams"][key][field], (
+                    f"{key}: {field}"
+                )
+            checked += 1
+    assert checked == 171

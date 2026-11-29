@@ -245,12 +245,14 @@ def audit_catalog(root: Path) -> dict[str, Any]:
     inputs = _FrozenInputs()
     with _candidate_snapshot(root, inputs, expectations=False, runtime=True) as snapshot:
         pins, teams = _catalog(snapshot)
+        field_goal = {}
         for key in sorted(teams):
             season, slug = key.split("/")
             try:
-                load_team(snapshot / "seasons" / season, slug)
+                chart, _ = load_team(snapshot / "seasons" / season, slug)
             except (ValueError, OSError) as error:
                 raise ChartAuditError(f"Generated team failed to load: {key}: {error}") from error
+            field_goal[key] = _audit_field_goal_floor(chart, key)
         result = {
             "schema_version": 1,
             "passed": True,
@@ -259,12 +261,35 @@ def audit_catalog(root: Path) -> dict[str, Any]:
             "scope": "Pinned chart and provenance integrity and runtime loading",
             "limits": "Source, model and historical qualification are reviewed locally.",
             "source_truth_revalidated": False,
+            "field_goal_floor": field_goal,
         }
         if pins:
             result["engine_sha256"] = _engine_identity(snapshot)
             result["auditor_sha256"] = _sha(inputs.read(Path(__file__).resolve()))
         inputs.check()
         return result
+
+
+def _audit_field_goal_floor(chart: TeamChart, key: str) -> dict[str, int]:
+    """Require the owner-directed FG column contract on every shipped chart."""
+    cells = [row for row in chart.special_teams if row.column.value == "field_goal"]
+    if any(cell.cell.kind is ResultKind.YARDS and cell.cell.yards == 0 for cell in cells):
+        raise ChartAuditError(f"Field-goal numeric zero: {key}")
+    mishaps = {
+        kind: [cell for cell in cells if cell.cell.kind is kind]
+        for kind in (ResultKind.BLOCKED_KICK, ResultKind.FUMBLE)
+    }
+    for kind, label in ((ResultKind.BLOCKED_KICK, "block"), (ResultKind.FUMBLE, "fumble")):
+        if not mishaps[kind]:
+            raise ChartAuditError(f"Field-goal {label} floor is missing: {key}")
+        if any(cell.cell.yards != -7 for cell in mishaps[kind]):
+            raise ChartAuditError(f"Field-goal {label} location must be -7: {key}")
+    return {
+        "numeric_zero_rows": 0,
+        "block_rows": len(mishaps[ResultKind.BLOCKED_KICK]),
+        "fumble_rows": len(mishaps[ResultKind.FUMBLE]),
+        "no_good_rows": sum(cell.cell.kind is ResultKind.NO_GOOD_FIELD_GOAL for cell in cells),
+    }
 
 
 def audit_candidate(root: Path) -> dict[str, Any]:

@@ -29,6 +29,11 @@ and a final pass/fail/skipped table. It stops at the first failure by default;
 use `--keep-going` to collect all failures. `--report PATH` writes a JSON
 summary, and `--skip-frontend`, `--skip-e2e`, `--skip-chart-audit`,
 `--skip-python` and `--no-install` provide intentional partial runs.
+`--python-workers N` runs only the Python-test step under xdist with
+`--dist=loadgroup`, preserving the shared-state groups. It is an opt-in local
+speedup; the default stays serial and the hosted GitHub workflow remains the
+authoritative full gate. On the current M5 development host, the full Python
+suite measured about 29 minutes serial and about 5-6 minutes at 6-10 workers.
 
 Dependency vulnerability auditing runs separately in
 `.github/workflows/dependency-audit.yml` (**Dependency audit**). It retains the

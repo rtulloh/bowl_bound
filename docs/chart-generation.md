@@ -226,6 +226,27 @@ cohort. The 2002/2007 execution wrapper therefore has a distinct identity,
 It records the original algorithm as its parent and does not claim a new
 historical fit or reuse the old cohort's approval.
 
+### Field-goal encoding policy
+
+The generator no longer lets an unreachable distance row keep the initializer
+`0`. A field-goal row is either a positive numeric range justified by the
+observed/local-distance curve or explicit `NG`. Zero is rejected by the CSV
+loader and by the generated-chart audit.
+
+Every field-goal column reserves one physical row of mass for `BK` and one for
+`F`, encoded at `-7` so the existing recovery resolver gets a realistic spot.
+The floor is owner-directed gameplay, not source evidence, and does not claim a
+measured block or fumble rate. When PBP records the family, the observed rate
+becomes exact 1/216 dice mass; the generator adds rows only while represented
+mass is below that request and prefers light dice rows. The receipt records
+both the source evidence and the requested/represented mass and error. Existing
+source penalty or mishap rows are not traded away to satisfy the floor.
+
+`tools/chartgen/repair_field_goals.py` applies the same contract to cohorts whose
+normalized source is unavailable locally. It is a transparent structural
+migration, not a fresh calibration: it preserves numeric ranges and all other
+cells and marks owner-floor rows with explicit virtual provenance.
+
 Successful generation is followed by independent source/coverage, statistical,
 game-panel and distribution review. The candidate receipt explicitly leaves
 historical fit unverified and publication unauthorized. Follow the

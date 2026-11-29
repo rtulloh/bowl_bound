@@ -16,7 +16,7 @@ special_teams,kickoff_return,,10,1,0,0,1,1,29,0,255,0
 special_teams,punt,,10,1,0,0,1,1,40,0,255,0
 special_teams,punt_return,,10,1,0,0,1,1,9,0,255,0
 special_teams,interception_return,,10,1,0,0,1,1,21,0,255,0
-special_teams,field_goal,,10,1,0,0,1,1,39,0,255,0
+special_teams,field_goal,,10,1,0,0,1,1,F - 7,255,0,0
 pat,pat,,10,1,0,0,1,1,NG,255,0,0
 offense,1,,11,1,0,0,1,1,5,0,255,0
 offense,2,,11,1,0,0,1,1,7,0,255,0
@@ -187,7 +187,7 @@ special_teams,kickoff_return,,19,1,0,0,1,1,22,0,255,0
 special_teams,punt,,19,1,0,0,1,1,49,0,255,0
 special_teams,punt_return,,19,1,0,0,1,1,-2,255,0,0
 special_teams,interception_return,,19,1,0,0,1,1,11,0,255,0
-special_teams,field_goal,,19,1,0,0,1,1,48,0,255,0
+special_teams,field_goal,,19,1,0,0,1,1,BK -7,255,0,0
 pat,pat,,19,1,0,0,1,1,G,255,255,255
 offense,1,,20,1,0,0,1,1,5,0,255,0
 offense,2,,20,1,0,0,1,1,7,0,255,0

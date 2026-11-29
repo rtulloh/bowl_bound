@@ -39,6 +39,13 @@ Placement is enforced: NG only in the field-goal column, FG/KO redirects only in
 punt column, and SOP/BLP only in offensive play 5. Other kind-versus-column legality
 is checked by normalization and import validation in later milestones.
 
+A field-goal column may use `NG` for a row that cannot convert a legitimate kick.
+It must not use a numeric zero: zero is not a distance, and it would become an
+unconditional miss. Generated releases also require at least one `BK` and one
+`F` at location `-7` per field-goal column (DATA-073); the loader and release
+catalog audit enforce both rules. A migration may load a legacy numeric zero only
+through the explicit, non-runtime repair-tool flag.
+
 Schema conventions for later normalization (not parsing done here): the legend's T0
 is the same value as X and maps to the X variable, keeping the original token in
 provenance. A printed fixed 5-yard penalty (DEF 5/OFF 5) is `FIXED` with yards=5, while

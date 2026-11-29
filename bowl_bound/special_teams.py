@@ -48,6 +48,7 @@ class SpecialTeamsOutcome(str, Enum):
     PUNT_FAIR_CATCH = "punt_fair_catch"
     PUNT_DEAD = "punt_dead"
     RETURN_TOUCHDOWN = "return_touchdown"
+    BLOCKED_KICK_RETURN = "blocked_kick_return"
     SAFETY = "safety"
     RECOVERY = "kick_recovery"
     PENALTY = "kick_penalty_accepted"
@@ -483,6 +484,7 @@ class SpecialTeamsPlay:
         *,
         snap_state: FieldState | None = None,
         miscellaneous: bool = False,
+        blocked: bool = False,
     ) -> SpecialTeamsResolution:
         state = start.state
         possession = state.possession
@@ -521,7 +523,9 @@ class SpecialTeamsPlay:
                 )
             return self._score(possession.other, 2, SpecialTeamsOutcome.SAFETY)
         outcome = (
-            SpecialTeamsOutcome.KICKOFF_RETURN
+            SpecialTeamsOutcome.BLOCKED_KICK_RETURN
+            if blocked
+            else SpecialTeamsOutcome.KICKOFF_RETURN
             if self.action == "kickoff"
             else SpecialTeamsOutcome.PUNT_RETURN
         )
@@ -623,7 +627,12 @@ class SpecialTeamsPlay:
             not retained and (blocked or roll.total in {37, 38, 39})
         )
         if allowed:
-            return self._misc_return(receiver, landing, scrimmage if retained else None)
+            return self._misc_return(
+                receiver,
+                landing,
+                scrimmage if retained else None,
+                blocked=blocked,
+            )
         if retained and scrimmage is not None:
             transition = apply_gain(scrimmage, scrimmage.yards_to_goal - spot)
             return self._finish(SpecialTeamsOutcome.RECOVERY, transition.state)
@@ -655,6 +664,8 @@ class SpecialTeamsPlay:
         possession: Possession,
         landing: int,
         snap_state: FieldState | None = None,
+        *,
+        blocked: bool = False,
     ) -> SpecialTeamsResolution:
         start = ReturnStart(
             start_drive(possession, min(MAX_FIELD_SPOT, landing)), ReturnOrigin(landing)
@@ -662,7 +673,13 @@ class SpecialTeamsPlay:
         return self._column(
             start.state,
             SpecialTeamsColumn.INTERCEPTION_RETURN,
-            lambda cell: self._return_cell(start, cell, snap_state=snap_state, miscellaneous=True),
+            lambda cell: self._return_cell(
+                start,
+                cell,
+                snap_state=snap_state,
+                miscellaneous=True,
+                blocked=blocked,
+            ),
             return_start=start,
         )
 

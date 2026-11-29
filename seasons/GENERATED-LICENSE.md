@@ -39,6 +39,13 @@ statistical estimates use factual ESPN core API events and reviewed official
 gamebook corrections. Roster files contain factual names and explicit positions;
 each pair identifies its season-specific sources and coverage limits.
 
+DATA-073 refreshed the pinned 1972, 2002 and 2007 field-goal columns and the
+fictional samples. Every column gained one owner-directed `BK -7` and one
+`F - 7` gameplay row; in the 2002, 2007 and sample columns, explicit `NG`
+replaced numeric zero, while 1972 had no numeric-zero field-goal rows. This is
+a model/gameplay change, not new source expression, a measured block/fumble rate
+or broader rights.
+
 Copyright 2026 rtulloh for original chart encoding, model transformations and
 original source notes, to the extent copyright applies. Those original
 contributions are offered under CC BY 4.0 with the attribution above and the

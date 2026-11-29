@@ -662,8 +662,8 @@
       "schema_version": 3,
       "source_review": {
         "baseline_catalog_sha256": "58af2ae6d4b787d48c2ec9b15e623a447b948504ae38af456e8a47b1c5904b66",
-        "baseline_expectations_sha256": "abe550752650d82b39b5774e2a7eb4daebbb95a207e9920fb7e7b03de73b9682",
-        "candidate_sha256": "61b0fd925f2f08b1f972e6b4e30be5a7bd67313026ccdb44fdfb81e9acfa486d",
+        "baseline_expectations_sha256": "075282980831de0a538fe52ff19be01e1fa5d566876a4fcc18c4df30a8cfcc8b",
+        "candidate_sha256": "8e159d29466e95a6d37cc3df2d1467655459e05d4e5529c920401ecc240cda6c",
         "normalized_source_sha256": "ab7dd283c6536d14e5ed1e52c3b6d06ca8aed8b64bf8d49d46440a4dbb3f1b09",
         "oob_review_sha256": "c259a8d8e525b5b9eb0cb60229b82598fff9164089be074e060a751a4476682f",
         "source_review_sha256": "4582f545c2c4222fb0b6020394ad8748d837bc226fa0990f8988114c774f45e8"
@@ -717,7 +717,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "c756c9ccd1c57f6a5392df70776ad0b01b8346d286318459270c111bbebea1b7",
+          "nondefensive_semantics_sha256": "e2cf1162a7a9d39afb6f618bb7bd12a3fcc2865c483b71e7df45fc65e1fa0fe9",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2002/arizona": {
@@ -768,7 +768,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "a97fe662a92c5db2a9f0830143f870c48a448324ec04b2268ffd9f441c21beb4",
+          "nondefensive_semantics_sha256": "e9d10f0260164b62b8db3822e0eb4e0f12d43b386b34516e512b991507431df3",
           "run_semantics_sha256": "281f9d04e30d689d45713072f3d0570d9fe55895df0467d38d8924c457b5c637"
         },
         "2002/arizona-state": {
@@ -819,7 +819,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "65c0554b367f658cb9a46428664919215ed538a1557c6558015f191a94664c05",
+          "nondefensive_semantics_sha256": "23347b1fe0cd171e221fa3cc0d81291f84e3b60fadeb773a00629703a3b296c8",
           "run_semantics_sha256": "e08c1c2cee626c6cea27b3f45e7ff07ba10dca18a0098fef5b13560a391700e1"
         },
         "2002/arkansas": {
@@ -870,7 +870,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "9d51261010cd84197ae809c847eb330c7b4a13ea781faf77546bd3dbe49a1ad8",
+          "nondefensive_semantics_sha256": "c9d338f7d64f66147ab33331021116bec75143ef61004c880f6aed1ed5182e8d",
           "run_semantics_sha256": "afd88fd25668a879b93e013c81df92dfc0291e5dd22a3f17b0c7c267fb3ad470"
         },
         "2002/auburn": {
@@ -921,7 +921,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "187af80c01e27964d92f63c5704c446115de252d1da4898c8f539198cc9489aa",
+          "nondefensive_semantics_sha256": "74a03b314994c9d831aefb16ee34e6fc7e3fdf8369eb711be1a68c68b7d50a7c",
           "run_semantics_sha256": "281f9d04e30d689d45713072f3d0570d9fe55895df0467d38d8924c457b5c637"
         },
         "2002/baylor": {
@@ -972,7 +972,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "5ffea7d37f1cf68c244c844140409e653e68e85e3c519e10502d4785fd827ed0",
+          "nondefensive_semantics_sha256": "61d4d704e99bfc94e0795543028485c7fe6c67496096d115301ef2dea02f6428",
           "run_semantics_sha256": "4b88a1cd38baa2801b9fe70f74a1e57a6ba4f6cfe7da827cb4a3e197461d9027"
         },
         "2002/boston-college": {
@@ -1023,7 +1023,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "1f4f39d28cceecca50d51273df424e5ec16bb73db2b0061223641048992e85e4",
+          "nondefensive_semantics_sha256": "5bfaab7c758fee1a90610713af98ff622f5fd69c9621e1e0009d069c98484bcd",
           "run_semantics_sha256": "704bdc98bbba2015b473b539a6ea6c5a4244a29fdec1cf5646db14e50d8e9f67"
         },
         "2002/california": {
@@ -1074,7 +1074,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6eddfa00d5e56a6a3ce73a64100e071c8d7a05f5c51bbb4dcfd8c96a684766ed",
+          "nondefensive_semantics_sha256": "fbea1006c759703dd3d5f366afc3ca4335dcf26dd0ea0c0add8ecac3298882e6",
           "run_semantics_sha256": "e08c1c2cee626c6cea27b3f45e7ff07ba10dca18a0098fef5b13560a391700e1"
         },
         "2002/colorado": {
@@ -1125,7 +1125,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "e68779d59176f9d76e465928b1adcbf090275f987a4cb3a8d15fa3e779d875e1",
+          "nondefensive_semantics_sha256": "3fcac8aaa2d59a0fa53fe8fbaa10c327292f14f0a8fbf47b4dcbf0b3ffd3af75",
           "run_semantics_sha256": "48051bd6b0a6c8a56b0d1bc385dfcf4beecc8266fccb784eab38f9b394f3c7e1"
         },
         "2002/duke": {
@@ -1176,7 +1176,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "81334433ad3a1bbbef48d197ad51f10a8b6547bb2394ae3e8f35c898dfba01a1",
+          "nondefensive_semantics_sha256": "b9634e750237b0b9c185a52a7caa4bc224c66c1db66c34dec705857d0ee3be18",
           "run_semantics_sha256": "e08c1c2cee626c6cea27b3f45e7ff07ba10dca18a0098fef5b13560a391700e1"
         },
         "2002/florida": {
@@ -1227,7 +1227,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "89e3b6866c1e15fbd41006e37590d555711c3be4e8bd599b8702dcc8983362d5",
+          "nondefensive_semantics_sha256": "cee939604324ddd33d5c8b79632feab59fc7bc4795b6b5f218e22ce444c35ff9",
           "run_semantics_sha256": "841e829618539070a2429a62ccc379db232701b8f8b69074ffe16cfab503a394"
         },
         "2002/georgia": {
@@ -1278,7 +1278,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "ab66465bd736cce0ded39c9548bd4ae63a5ff18264b5510658d3fa94dd370527",
+          "nondefensive_semantics_sha256": "7b5659df3a399b2929b6d5ff29bcd87f989934e70b4fe08e05f22750e57d6f26",
           "run_semantics_sha256": "553f292fee93331cb62c3ded333addc366b799e956c259eee908cad7cc942ef1"
         },
         "2002/georgia-tech": {
@@ -1329,7 +1329,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "7fea62b550c2f074ceff32d94c8ed50a196fb5542a1fadaeba187f4515f41772",
+          "nondefensive_semantics_sha256": "0d65d355da79a90bed13d26070e9b27a76a9cc5392918ac1afb44e9e25137534",
           "run_semantics_sha256": "7890e54c4d6bbcc66e8d719e6151cbad658565012e4ca8f1fc97a123d09b8d2d"
         },
         "2002/illinois": {
@@ -1380,7 +1380,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "659c9f5e4081f304ebd66cd10b9a87d4fe132713ecf238781f8ef0e9dd555f45",
+          "nondefensive_semantics_sha256": "f1cf324b13badc7b289940d185785d03c08cf28b6cada441c82da3f7635547d8",
           "run_semantics_sha256": "48051bd6b0a6c8a56b0d1bc385dfcf4beecc8266fccb784eab38f9b394f3c7e1"
         },
         "2002/indiana": {
@@ -1431,7 +1431,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "487aa764a3e7ddd27ad00b038ff765e87a9c27c29906310b05252f2a0cc9d7bd",
+          "nondefensive_semantics_sha256": "807571c946baa9b07540ea3c5d41226b6074e7a4a139c7866ce641f71555bf7f",
           "run_semantics_sha256": "cce192adc9b6b5fb7e4898ba6c185593b9940fc5239531bf82068cc5ae3cabb2"
         },
         "2002/iowa": {
@@ -1482,7 +1482,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "4eb95f455616848439b3881860713870884cdf8bea09d48b64feaad87934a84a",
+          "nondefensive_semantics_sha256": "fec3388f1ef541fd68df3395de939b4ddcffc1af0215f1969ba001b77341ac85",
           "run_semantics_sha256": "372f304ce2f795a756546d9e9da6b40cb5c5c2bd689ac5be2316192e698fab24"
         },
         "2002/iowa-state": {
@@ -1533,7 +1533,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "ccc50b45406c920f414300107e7395998d759866ed826121527eef92de878d79",
+          "nondefensive_semantics_sha256": "e411b6c7e5cfd74a240fb222d165115deb9f98a27acaa1d3d2b49b70f17f98a2",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2002/kansas": {
@@ -1584,7 +1584,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "61fce313fb566b4878d74c2a57f6ab441c6ccfd0a7403ec63463617f688a3d09",
+          "nondefensive_semantics_sha256": "7f2944627f034209505ebac72ba959e4664835d3ff0c177d439be3cb7dfdbf42",
           "run_semantics_sha256": "86e1d8bc85e84e738af34c98f14202e45329e8d8a0ae8fa4c22ddd6885ccaa8c"
         },
         "2002/kansas-state": {
@@ -1635,7 +1635,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "52ff3de94991792689922c6d38a8a2f04b7e16641d179da518a9e38715190cb8",
+          "nondefensive_semantics_sha256": "3bc510c93fa6a8a0f4890b656a382fc76a8987703cabde54dff48239fbdc2b09",
           "run_semantics_sha256": "58257af46d850645429ffccd8fb64baea8133b1f6d1ed487b148efa1e063864d"
         },
         "2002/kentucky": {
@@ -1686,7 +1686,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "e4d1c1bf2b069add8886fdc608daaf8ed0e90a2817f37e53eea9f62e93a2fc42",
+          "nondefensive_semantics_sha256": "f3bd58f632ccdefdb755578f617e807e8c9e29688c7067b30efc4199aec57943",
           "run_semantics_sha256": "704bdc98bbba2015b473b539a6ea6c5a4244a29fdec1cf5646db14e50d8e9f67"
         },
         "2002/lsu": {
@@ -1737,7 +1737,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6ae0597a93f5e684bfe936c8aeabbe24b68477912c4134f09d263fb7a8a176ca",
+          "nondefensive_semantics_sha256": "2c47e71e70157513e2b2ab1dd320afe199118de9ef69aa4dd035d8b5c1622ed2",
           "run_semantics_sha256": "7890e54c4d6bbcc66e8d719e6151cbad658565012e4ca8f1fc97a123d09b8d2d"
         },
         "2002/miami": {
@@ -1788,7 +1788,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "29e1525e5d288a550e1c5f4ddcbb4c0be633330aca0a604dfaede53c8894ccfd",
+          "nondefensive_semantics_sha256": "99a715ea5fb2891a09787977de4afb8b220bbecd478c63374507d6da02d40bc5",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2002/michigan": {
@@ -1839,7 +1839,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "ca1398f59f0f21f8dfd1c016feab2761a3566360f1da15f5aa99201326899d5f",
+          "nondefensive_semantics_sha256": "97075482eb9640b38923b2c06768c5989b5ee86daebc1ab576ab9a5b107e000a",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2002/michigan-state": {
@@ -1890,7 +1890,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "2bdf050832b068056317fe00958c4bf7891fca2444d25c8676c13d9678841167",
+          "nondefensive_semantics_sha256": "c3016ec46b2e6f55ee72978424f81ec76026662b4fedd5a0fd60b1ba0a1b66fb",
           "run_semantics_sha256": "c95f6f201c35484bef0533f0b313b936a34261c6105a07eeed863fde181db8e0"
         },
         "2002/minnesota": {
@@ -1941,7 +1941,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "2a401077014c8e125b063dc598b7fb96d6808c776395e2b979ad4c250aaf94fd",
+          "nondefensive_semantics_sha256": "74e1af642c452681c7a758d90c8a325e21b95445f4ff3133f88a8d41b19f7cf0",
           "run_semantics_sha256": "48051bd6b0a6c8a56b0d1bc385dfcf4beecc8266fccb784eab38f9b394f3c7e1"
         },
         "2002/mississippi-state": {
@@ -1992,7 +1992,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6f683b7117d45abfed134fcd0c8bc20241321d5427a6ec57045d07b8a3c05eaf",
+          "nondefensive_semantics_sha256": "0db77ccafa4b179ddd80c027b1b64f64a64b2987765667d951c0d79493c75ced",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2002/missouri": {
@@ -2043,7 +2043,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6231cb940d04b47dc3b385f4c5fdcaa511e0d1edb51654e7ce9e0f4494e16f6c",
+          "nondefensive_semantics_sha256": "d0dbbc22a090dea9d1acca6024d7981fb696dedaea91351a9b92ccf590eae51a",
           "run_semantics_sha256": "0956404573328343cb85cbe55d66d8af9815e2f28fe6f0474aa8581953ae3464"
         },
         "2002/nc-state": {
@@ -2094,7 +2094,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "f0d40597b34f3db683ec5e1f5f4ed4a8695eadcb4e31dd77ba4a10faf22fb8a8",
+          "nondefensive_semantics_sha256": "578b6cc46da9878701fdb7212b556d6332d7638b25c4f261cb3c32caa95358a6",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2002/nebraska": {
@@ -2145,7 +2145,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "ac123c151e89294900c78e67812eaa0937f6e9354bdd86317d1885903fc876ff",
+          "nondefensive_semantics_sha256": "3c5349e962189576f7821f53e64e192621ecd44ac8372cacd9f324336c19acf8",
           "run_semantics_sha256": "7890e54c4d6bbcc66e8d719e6151cbad658565012e4ca8f1fc97a123d09b8d2d"
         },
         "2002/northwestern": {
@@ -2196,7 +2196,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "0ccadca0f5a155f3c79b8719b77fc54678f0f467240676487834f70f75466bc4",
+          "nondefensive_semantics_sha256": "b55f5010772d7fbe5176bcd32a1513e7bd7da32af4a22e15529d471b20249560",
           "run_semantics_sha256": "8cdc8e4b0d4e3d54dd1f0ae9d58cf5cc3b9c83f868d8756bb2d2992118bc2748"
         },
         "2002/notre-dame": {
@@ -2247,7 +2247,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "048f5c8321061a932602555286d3934fe65c8e41b57121c14241c90e8d8acb5f",
+          "nondefensive_semantics_sha256": "de3d7d0c890a3d41913247f48ca6187ed8a016cc7683fe125aabd0f993e392d7",
           "run_semantics_sha256": "cd67d6aa0b1abaa217e080cfa6ed60862c3dad735580cee5a7366b681f1b79c9"
         },
         "2002/ohio-state": {
@@ -2298,7 +2298,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "8cb3ad433834306b32d02cebe834589f8ddb5ba71ccc70452e9ef283d44ea959",
+          "nondefensive_semantics_sha256": "c53838076bd3ac2bda5719facb9a3069c743945ac7483d42d3ce124a3e7a184a",
           "run_semantics_sha256": "8ed407dbbbaac191f1cd4ae47745e0678a0108a9e40ac6ef5bc07d727011f50e"
         },
         "2002/oklahoma": {
@@ -2349,7 +2349,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "463572ffb6d494d0cfcd122f229812cda3da300cbc9a3553866c27ee1e2a27c9",
+          "nondefensive_semantics_sha256": "6a45006d3e2f74eecb17770429f436a142b138864567d4df27816dc124247992",
           "run_semantics_sha256": "53c7484e5308813e7a0201db55df16fc3f9484f6c5bbf893fc9f9b6fe639ac5e"
         },
         "2002/oklahoma-state": {
@@ -2400,7 +2400,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "124dd28b2637dcfe9e0867b0198651d010effc4c189cbd33d6a3e27caab58c4d",
+          "nondefensive_semantics_sha256": "556b44bf1ef15534c5efe769e661dffebbbf38d3be2086a681fa9e28633b36ac",
           "run_semantics_sha256": "43f552e5ad36e3af5e78904acbd48bac33aee3e19deb169ea2b2ccdd30b9063a"
         },
         "2002/ole-miss": {
@@ -2451,7 +2451,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "8e09f0f88629029c21acf13839c25c6f1bcec3d703cda6a332f223059ec79ac0",
+          "nondefensive_semantics_sha256": "162d83d9411bd3064446783f2bfd35f442babe2e711487ad50d89435c663dbfd",
           "run_semantics_sha256": "281f9d04e30d689d45713072f3d0570d9fe55895df0467d38d8924c457b5c637"
         },
         "2002/oregon": {
@@ -2502,7 +2502,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "c6c59065fc8c724fd8b965b845310c09fb4386d5c852ac1d686bf4aec34df2ff",
+          "nondefensive_semantics_sha256": "84d4cc3a14122d42975a1ea1539adcc43b0c7167616415ffb3ec3187dc305700",
           "run_semantics_sha256": "38065878697de6a33119bcdeb8384fa7f2188b7fa91f5293b726cb319c7f5672"
         },
         "2002/oregon-state": {
@@ -2553,7 +2553,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "cbdc7d49d7f0bf67da473c810b04341f4b77a88e4c60c79c2d8a9cb1165c727b",
+          "nondefensive_semantics_sha256": "4db3948d0205ace5e25f7d03a1132a023ef9cf26c8535fbba5cf4cc2a91dcfc8",
           "run_semantics_sha256": "8ed407dbbbaac191f1cd4ae47745e0678a0108a9e40ac6ef5bc07d727011f50e"
         },
         "2002/penn-state": {
@@ -2604,7 +2604,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "10c291f116242d5751ca7bd79e03e5b7a8d3c6385febbad2f3618ca0008b8d7d",
+          "nondefensive_semantics_sha256": "2131e16b9966264fc2be1cc377d54cfdf887bed56e1b8e6937e601f28f4f6ae1",
           "run_semantics_sha256": "c8fd09010977812cf45a2d23581dcd50a52bc4803ce886825cf780abfcdde632"
         },
         "2002/pittsburgh": {
@@ -2655,7 +2655,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "9889818791b904124ca096a0adc287a88eb741cf2a1891616a5bdbe384dbd86a",
+          "nondefensive_semantics_sha256": "17bb8f842dd6c1565996f63d9e26123585b369326923745c8a1149b8cbe12364",
           "run_semantics_sha256": "5c381826506c5552e5290b69550128064a5c29655807b3ee208e28f30d3dba1f"
         },
         "2002/purdue": {
@@ -2706,7 +2706,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "ceeb4aa6daf5cf8758c189419bda24fc60f5495ddf2ab37d399c3f2e7329f019",
+          "nondefensive_semantics_sha256": "a8b4b6d99393741e58ccce62c75bba61340e8aecf772864fb4773fff7bdbffa3",
           "run_semantics_sha256": "afd88fd25668a879b93e013c81df92dfc0291e5dd22a3f17b0c7c267fb3ad470"
         },
         "2002/rutgers": {
@@ -2757,7 +2757,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "b093daba89c2d5a37e2b47b1839a2946bbe7b0f44d361c6968339deeb7181a18",
+          "nondefensive_semantics_sha256": "18ccc0ada9fc1c4f3adc353630d1b006993a104b2d69ae94fffd7eb7a80e2040",
           "run_semantics_sha256": "64dabe315643b7ff778779de8950b1f2e23863a8bc96bca502ade2f136070653"
         },
         "2002/stanford": {
@@ -2808,7 +2808,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "d435ac10953b860e2c6b1f45d979902f79091106eb7b25b4d6dcdc5c0474905a",
+          "nondefensive_semantics_sha256": "3e03942c1d6f254765f243eaeecbfc0cb979490ba35e5869bfe03e5bda8f7b13",
           "run_semantics_sha256": "be16678b9ddb6d5ffcf49efdab6d8748bf5a3e125c121ef36180b2d02eedc847"
         },
         "2002/temple": {
@@ -2859,7 +2859,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "89cd2e03b7c154da3885057c42f129e3a82fc28672a34b8ecd2de00ee69c1d58",
+          "nondefensive_semantics_sha256": "00f1314003bb3157e3e4d221a591cec5b2d96cff0c1177cdf92df84f8a2a4ed4",
           "run_semantics_sha256": "ad851813b8676e6aa178fd8fcb2ed7bdece1e3c6a49599572dc674e26cb5fc00"
         },
         "2002/tennessee": {
@@ -2910,7 +2910,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "53bcf75dfe5cb6036631cb68701a433d89be8d51c624be8e5af3f85796fc5796",
+          "nondefensive_semantics_sha256": "938a334afe263459d3e778aa8ac889009fca0608752596fba3ad2668540d55f5",
           "run_semantics_sha256": "553f292fee93331cb62c3ded333addc366b799e956c259eee908cad7cc942ef1"
         },
         "2002/texas": {
@@ -2961,7 +2961,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "55af6078cb9d991f37c124f2750975da21175c28227cf0356ac85e56c29c3bd8",
+          "nondefensive_semantics_sha256": "008c7862d6a8a0405abced76fc8842dd7d96368e78dc54a95e882596c5d0d4d6",
           "run_semantics_sha256": "48051bd6b0a6c8a56b0d1bc385dfcf4beecc8266fccb784eab38f9b394f3c7e1"
         },
         "2002/texas-a-m": {
@@ -3012,7 +3012,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6655a7f634c7e9ae2082a2cafa9efebba70200962648023104d59dbe8a4381a7",
+          "nondefensive_semantics_sha256": "94e4d496d3b111574efd452353d2e6a2d0dda629b6f40020affe827222709b14",
           "run_semantics_sha256": "e08c1c2cee626c6cea27b3f45e7ff07ba10dca18a0098fef5b13560a391700e1"
         },
         "2002/texas-tech": {
@@ -3063,7 +3063,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "8dc51cdc22dc6e6a557318cca71854d331463f9bfe82aea992a79bed098a6f8a",
+          "nondefensive_semantics_sha256": "2254cc48d998ffd546aa8f23e5107761bc9ad89ce515c122b634552c22d54079",
           "run_semantics_sha256": "b5ab5e3129ded1f7a5aba44a8e11f01a051ce0ee3116f0e520f5a28094033263"
         },
         "2002/ucla": {
@@ -3114,7 +3114,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "885819e54a8b296617a37d1cfba4e1a5f4db98969156e329206601ec759d900b",
+          "nondefensive_semantics_sha256": "ca0bf1c08c246f21ad00dc13c5324439888ddb6ab8d4dcce23d5c7e7cf52a54d",
           "run_semantics_sha256": "48051bd6b0a6c8a56b0d1bc385dfcf4beecc8266fccb784eab38f9b394f3c7e1"
         },
         "2002/usc": {
@@ -3165,7 +3165,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "3009a35c8c1128caa611b8dde2c662bbbd60e69475717e4649883a559a2e18b8",
+          "nondefensive_semantics_sha256": "32df7efe4877170a691a6f11558dfedaf3eaaa25682e635f546a7a0fb94f4701",
           "run_semantics_sha256": "44c801df710e4b57eb6d331ab7ce8bb14f440b746289d5a9b2afeb3331688c29"
         },
         "2002/vanderbilt": {
@@ -3216,7 +3216,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "f6fa68c5bcdffbaaff334ac09f79e37474afca89ee605d914fca57c4f567ab0d",
+          "nondefensive_semantics_sha256": "69de5a141b4002addada504d3aba917d912b7ff6d83478a01dc26ff9347ec919",
           "run_semantics_sha256": "48051bd6b0a6c8a56b0d1bc385dfcf4beecc8266fccb784eab38f9b394f3c7e1"
         },
         "2002/virginia-tech": {
@@ -3267,7 +3267,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "e5c409b352587a5f41e402adedd8b9eef2ed9a4416e180f94ba7c049f3ad6b18",
+          "nondefensive_semantics_sha256": "e83817b363c1305dcd28ceddc506a0667db84f7fd498227e5090ce0518667cd5",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2002/washington": {
@@ -3318,7 +3318,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "e2d6b0aecb0824bf80f1467a7662510713d9a6fde6d5b07eedb665a1b51456d2",
+          "nondefensive_semantics_sha256": "430f8fe6cb0893e7d3751364bff26f3faf5f90c3491a45fc96ba9332953795e8",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2002/washington-state": {
@@ -3369,7 +3369,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "5d27c0ca3fa125d413a48879656c519d7d8395d2d643f9c3d0e761d8704a73b2",
+          "nondefensive_semantics_sha256": "c4acf9705619a3ac45a94079dbf3598d61485dcd8007ef61ea300e638ed3c686",
           "run_semantics_sha256": "43f552e5ad36e3af5e78904acbd48bac33aee3e19deb169ea2b2ccdd30b9063a"
         },
         "2002/west-virginia": {
@@ -3420,7 +3420,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "a26cdb593ec00de9344554e65312d67a5f9f69c9f9bce7ac6eb7e81421c9aefa",
+          "nondefensive_semantics_sha256": "a79a3393cf56846d714385f0196a292f659f354c6358901004cb374b00efa73a",
           "run_semantics_sha256": "afd88fd25668a879b93e013c81df92dfc0291e5dd22a3f17b0c7c267fb3ad470"
         },
         "2002/wisconsin": {
@@ -3471,7 +3471,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "15a654c84adcac03938eaf9c831f12e9ca264e3c61e7f74021bc82899d037ee9",
+          "nondefensive_semantics_sha256": "e4532dde0409e37f0a0d6340a7885281bbeae4a1f426af7ff889e4e625802e35",
           "run_semantics_sha256": "eb888784d583ccd2bee94e06cf75605bd5c3d08e0795d5831c5ec081e0789f17"
         }
       }
@@ -4748,8 +4748,8 @@
       "schema_version": 3,
       "source_review": {
         "baseline_catalog_sha256": "f8ded2d86f3c9128d7e7ff3d0b5e4791ee3e0a7684beaffa1a82e7cde985141c",
-        "baseline_expectations_sha256": "006a0b7e8a757ba7b0c2fb8f182e3f3118b5f4e69b2274d41f8ba9f9dcd483dc",
-        "candidate_sha256": "910d16750a5f2baf2d42d44b95829bce35ee0ef4a05a57d555281525af6b7061",
+        "baseline_expectations_sha256": "cf773ab59c27cd73eb73d2dd6ac20368235612e756c49a2fdf4d36591e25f679",
+        "candidate_sha256": "62717c9e1a9e5a2e5c2ab55807b25409ab22d33192d361ddbe8485b95a744a7f",
         "normalized_source_sha256": "516f698222dd82bbfb3048ceeb40a9978acfc74e03276153ede34af630e3bc98",
         "oob_review_sha256": "43506b946ecbdb6dd00e69a88d78f172ecbf4434a99e166c8e4979a63edce09f",
         "source_review_sha256": "d2c286144763109ce8386770cfa36fdb17580048aaeebf48747ede2509753423"
@@ -4803,7 +4803,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "9d2c2198a459c1dcc16bae4f3febc3d3c8ba8bd88fd80a38c33325fe87829eac",
+          "nondefensive_semantics_sha256": "282a08a54622e5f18cfe17c5c99ee0ebe10a03ee82bf03d5af4057f8b7e83906",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2007/akron": {
@@ -4854,7 +4854,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "d1c0bf8b8fc75d107d6e877ece21398960e2fa02e4ffd84121326fc0cc62618e",
+          "nondefensive_semantics_sha256": "cc50c8f36e6346efe619772ca3cd2de6ddfdbbacd0d995c1595a884c6e534426",
           "run_semantics_sha256": "c1477e289972490fd8c45af2e06663c51de8499b9f6251541b3ea0999269ec6c"
         },
         "2007/alabama": {
@@ -4905,7 +4905,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "46e036ae12896a94f1768afeb1c80303ce1a791b700ace34e0483102c2cce6c2",
+          "nondefensive_semantics_sha256": "6f0c1e7d3167b2a7f24799b86de7d77286d128febf30b85c079210221d7bae0c",
           "run_semantics_sha256": "44c801df710e4b57eb6d331ab7ce8bb14f440b746289d5a9b2afeb3331688c29"
         },
         "2007/arizona": {
@@ -4956,7 +4956,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "8d91581f8f344d3868bc7d669678adce236b47617c256e542a766fb7242b56c4",
+          "nondefensive_semantics_sha256": "d5cdb683ef230f5481c9ff938146f806885d9d18b18ac1d9ce6b82c2205f1885",
           "run_semantics_sha256": "e08c1c2cee626c6cea27b3f45e7ff07ba10dca18a0098fef5b13560a391700e1"
         },
         "2007/arizona-state": {
@@ -5007,7 +5007,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "3242eabede13a990f537d844be77537fc36e1edfd23395a02fded6dbd42209ba",
+          "nondefensive_semantics_sha256": "ac5d8f13b63c39f9af9ab1d33738f7a3201b8b148015da76eb0792933d0c1660",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2007/arkansas": {
@@ -5058,7 +5058,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "ad5536a2a001cc95452663448d8d9195494177f107e8bd16ac9673f59a583c36",
+          "nondefensive_semantics_sha256": "fb74ebf061adbda9bcf9b79a2cd76cbca6c2c5ccda8a35572773f73abc50eba6",
           "run_semantics_sha256": "704bdc98bbba2015b473b539a6ea6c5a4244a29fdec1cf5646db14e50d8e9f67"
         },
         "2007/arkansas-state": {
@@ -5109,7 +5109,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "2ed37a3ad495e09d5197482ed517386ac1f12b8c3b0a02791bbcb81907dfa678",
+          "nondefensive_semantics_sha256": "72a150fc582d7420675774a91e57b6bb9e1a99890c3dc1e0b62b7484aa6de845",
           "run_semantics_sha256": "704bdc98bbba2015b473b539a6ea6c5a4244a29fdec1cf5646db14e50d8e9f67"
         },
         "2007/army": {
@@ -5160,7 +5160,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "15fdb30ff30557ce453d3d8496d30d1c85ece11bac250515802af615b78db587",
+          "nondefensive_semantics_sha256": "3e125bdfe2e2bd17215e64d78c2bc81519c6f19db7a8d2a55ef18df2adbfcf8d",
           "run_semantics_sha256": "48051bd6b0a6c8a56b0d1bc385dfcf4beecc8266fccb784eab38f9b394f3c7e1"
         },
         "2007/auburn": {
@@ -5211,7 +5211,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "7beb9d5fb924b171c40dd4d3be00c9ea67c5af230f27f358b8f3c975b8dad59d",
+          "nondefensive_semantics_sha256": "03abd7b8649a986ce0a01baf870a42faceb48b3e989d163597eec641be450514",
           "run_semantics_sha256": "a0ba3657ee9c9dfb4f3356ab721de7654a8369643c89ccd8530d3cf793603523"
         },
         "2007/ball-state": {
@@ -5262,7 +5262,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "2e10f33b8d6248677aa57c23c710a104e76240e79ab2c0e5b27e270454e72786",
+          "nondefensive_semantics_sha256": "9f8d14be659068c9bf4415424ea10bdb7b80f9836d43696ef85b1da81a5b6f9d",
           "run_semantics_sha256": "82ad37014e82d8f029b9cc38c9854b45d551bed115d703d2ebd56791232f86ec"
         },
         "2007/baylor": {
@@ -5313,7 +5313,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "1df8883cf62c1278e0cd6f029dce4a7600767963c6eeeb3b8cd56f15f8177b81",
+          "nondefensive_semantics_sha256": "683f3ca98f2cdde1e595a1bd471b6b49c90e4de02f57c7025108aa2eab90839c",
           "run_semantics_sha256": "281f9d04e30d689d45713072f3d0570d9fe55895df0467d38d8924c457b5c637"
         },
         "2007/boise-state": {
@@ -5364,7 +5364,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "413a7d1465a6beeaf6c7f62c7eca5011899ca032c12b7063861dfd64474746a3",
+          "nondefensive_semantics_sha256": "5e508cf6c08bf1e909ec7475010628e126e47586621d59009a982b062e7ced60",
           "run_semantics_sha256": "281f9d04e30d689d45713072f3d0570d9fe55895df0467d38d8924c457b5c637"
         },
         "2007/boston-college": {
@@ -5415,7 +5415,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "3ccc52e4465e2bee5121be7429e5dd03ad9727eca110c2f7de485606b45763a8",
+          "nondefensive_semantics_sha256": "770aff45c3c06304dde115e0722a945db59a19b9fdb60b410da0f8f80b952454",
           "run_semantics_sha256": "8ed407dbbbaac191f1cd4ae47745e0678a0108a9e40ac6ef5bc07d727011f50e"
         },
         "2007/bowling-green": {
@@ -5466,7 +5466,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "4a1b56d09b8de5a81b2260bc7d8759c017c318aea245bdadb3c2a8bace3b51c1",
+          "nondefensive_semantics_sha256": "215cec6d2821d35f81d03c5d51ddf17ca1fce7f1ef8274e28ca51978b28587d8",
           "run_semantics_sha256": "6ae3a3c23ae01837f3fee208389e7319dd77e599b6fd5ff0f68373880b170058"
         },
         "2007/byu": {
@@ -5517,7 +5517,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "c9f46b5d2d669f31ef69a6c44f64ae4f538c0cfeff02c9de4c5379d122b47e18",
+          "nondefensive_semantics_sha256": "7c739da14f34edc855fd1ec86a2e866e35ee9d2991d9bcf87173aa31a412fa85",
           "run_semantics_sha256": "a0ba3657ee9c9dfb4f3356ab721de7654a8369643c89ccd8530d3cf793603523"
         },
         "2007/california": {
@@ -5568,7 +5568,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "c191e1c9feb84a1cc9a4bd6cb060806af4a2f502616f3459fbb2ef9514a10be9",
+          "nondefensive_semantics_sha256": "17ce54b47d39b76dae6a9fa18620956e5e84ac42f389f86a08ef89f81fa5513f",
           "run_semantics_sha256": "e08c1c2cee626c6cea27b3f45e7ff07ba10dca18a0098fef5b13560a391700e1"
         },
         "2007/central-michigan": {
@@ -5619,7 +5619,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "a85fbd38caafc3abea3291c8bfc82b9affead041fe7c5483ea47d1317fb16948",
+          "nondefensive_semantics_sha256": "f6fd5a9733681be5c82412cf1fd1f5bbd07c081260d3ce5a0ce6ab0efc850282",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2007/cincinnati": {
@@ -5670,7 +5670,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "c5e2036dee93d8e3955fc0c5f632f56d14564724a9718af6224d319491994e5d",
+          "nondefensive_semantics_sha256": "835a375edafb4d9f76657026e68b876c018b6884633bc785ac5a988191bdcca2",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2007/clemson": {
@@ -5721,7 +5721,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "568f17055c5480b1c44b4b83bc762ac52053de013460950bbdeb0b3fba70e1fb",
+          "nondefensive_semantics_sha256": "8d1b01d13f4f1cde701f4ac69c4e0b67eb1032636a26186f4ec61870887fb914",
           "run_semantics_sha256": "e08c1c2cee626c6cea27b3f45e7ff07ba10dca18a0098fef5b13560a391700e1"
         },
         "2007/colorado": {
@@ -5772,7 +5772,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "caa7d4c0b76674df9f165efa05efcb87863f69d9085acd983a9ccdd49a20d21d",
+          "nondefensive_semantics_sha256": "ff890676588e96d4a0672832124679b1e6e0ae3e55085b30aa7ca6d2787ff689",
           "run_semantics_sha256": "281f9d04e30d689d45713072f3d0570d9fe55895df0467d38d8924c457b5c637"
         },
         "2007/colorado-state": {
@@ -5823,7 +5823,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "80fbd52788b51ffa1ffbd9c1c699681e4d49a19d88fa6d0804ffa6e296b437ea",
+          "nondefensive_semantics_sha256": "65d40a83d34a33618ed55ee23dcabac016281e32a0a8026cedd527cfc0acd2d3",
           "run_semantics_sha256": "82ad37014e82d8f029b9cc38c9854b45d551bed115d703d2ebd56791232f86ec"
         },
         "2007/duke": {
@@ -5874,7 +5874,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "81d634d76ee43fbb8acd72319221cf15f84b323db8e7180fe1dfacf226563e28",
+          "nondefensive_semantics_sha256": "a02b5b81745c476dd7ed6c9a1cb57847f2d9f16150346b7fdb34bac3a2d1dbbe",
           "run_semantics_sha256": "b5ab5e3129ded1f7a5aba44a8e11f01a051ce0ee3116f0e520f5a28094033263"
         },
         "2007/east-carolina": {
@@ -5925,7 +5925,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "8df08f3f4a7d1b6cd78d0e993614f79e2baa8bd21ff3413906c929d06999798c",
+          "nondefensive_semantics_sha256": "fdfe4dc8bdee4fd5aa3d9d743aba7fa0b20cf320df28757533c6903fe764504d",
           "run_semantics_sha256": "d3addc09a7bbefd0bb009516d00c89be238cbfb3c9ac63cd149061b4ce8edd70"
         },
         "2007/eastern-michigan": {
@@ -5976,7 +5976,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "5baa46a8e39e03ed2ef8026f62d2af81ac69e94fa77d0271e84e70d97a75bbc0",
+          "nondefensive_semantics_sha256": "877a9e84b38e9d5a3d7317e891dbb8df4233ac0522eb53dbef832e3f7f1f3649",
           "run_semantics_sha256": "04e8f785b74a3c2fa7231d282c680f6aba6d13cc3c4400e4d8de11f66287fe00"
         },
         "2007/florida": {
@@ -6027,7 +6027,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "744031d732cd937e71bc303185fc297ebb29a538203be33cae2843362648ac5e",
+          "nondefensive_semantics_sha256": "5de4a3a089d5105119f7d3d3ea43d493667a3cbd95d42fe82a6b93d7fc182059",
           "run_semantics_sha256": "afd88fd25668a879b93e013c81df92dfc0291e5dd22a3f17b0c7c267fb3ad470"
         },
         "2007/florida-atlantic": {
@@ -6078,7 +6078,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "1e3686942af3e0a82fe6a5cb2baacc955521f09b85014ce3d3725613d7524062",
+          "nondefensive_semantics_sha256": "cbd03cd61bfd52ff216960e48a1ebb38c7e2d1b5992ed8d2460d96521d8f3a94",
           "run_semantics_sha256": "2b65c2b3351ede12708f75ad2592a5d4bc14f810645e7077f888415a06a48e4f"
         },
         "2007/florida-international": {
@@ -6129,7 +6129,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "a79ec7ab34dbfdd678cbb862af45f75b206f24fa56f64ae3b70c86ef11e497df",
+          "nondefensive_semantics_sha256": "a23caccf1caf8eaa4876098d3aba316692b80c8d625af7e04d40b2fbd55d341d",
           "run_semantics_sha256": "64dabe315643b7ff778779de8950b1f2e23863a8bc96bca502ade2f136070653"
         },
         "2007/florida-state": {
@@ -6180,7 +6180,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "3a49f1a3e5460fcde721aed4d3d389ebeea2863ab1faf19fcb1c8ce91b131ef7",
+          "nondefensive_semantics_sha256": "1f709fe272ba6a01c332387ddc4904566070e2fc778e2841d0ed0aefd303e3b2",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2007/fresno-state": {
@@ -6231,7 +6231,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "ba2bcb6b3a540640e3dcfc33cfaf92c573ec4dad35bed4d792c826403a569817",
+          "nondefensive_semantics_sha256": "f6f6e62bb0f9cf3060eeee011943735910d5d8e26b113947267afe473c910b6f",
           "run_semantics_sha256": "3a14f0fe8e82ff3cbfedf1bd5a6b040ce19617d9cddc8981b589893ac58073a6"
         },
         "2007/georgia": {
@@ -6282,7 +6282,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "18c7a3e22e5aaf29f6225f7f29d72be26a375bfc4aae3fafd85c325c0a5e9363",
+          "nondefensive_semantics_sha256": "50f94ebf0604bc9f4289cde6abdee34785f34c9cae8215e32fe8aeb9e7201402",
           "run_semantics_sha256": "8ed9811ad1e2ecd2d1c644f5dc26c8904444726243b71e2aa68c371ddc8355ad"
         },
         "2007/georgia-tech": {
@@ -6333,7 +6333,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "e9ffbfe9d01462c331134824c28feb9945b85fd37cb52d25bed33f17bc3c3380",
+          "nondefensive_semantics_sha256": "75ddaf5fd5eb55fbf92ace70621cbc46b9ae866d63288f0f2efbe27fff49230b",
           "run_semantics_sha256": "281f9d04e30d689d45713072f3d0570d9fe55895df0467d38d8924c457b5c637"
         },
         "2007/hawai-i": {
@@ -6384,7 +6384,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "99e7c516cd36ece5f06ec292c7368a9393982f161934b3f1a3294852fe135a67",
+          "nondefensive_semantics_sha256": "09bd212128436dd62cc25a9538af146132d1b73c67b4ff7cad0ea48e5eaacdb2",
           "run_semantics_sha256": "841e829618539070a2429a62ccc379db232701b8f8b69074ffe16cfab503a394"
         },
         "2007/houston": {
@@ -6435,7 +6435,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "79e2681eab43da78dc8cec366a068f5eb54d5f321fd968ea87fd959e3eae2490",
+          "nondefensive_semantics_sha256": "85224a76c63a18ba79af19dfeef7f3c4321fa2c402e4482189076f0e6319541b",
           "run_semantics_sha256": "281f9d04e30d689d45713072f3d0570d9fe55895df0467d38d8924c457b5c637"
         },
         "2007/idaho": {
@@ -6486,7 +6486,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "3d5cf5afa05527fddeb8523f1707c85a7871ff7f45672e594a8a07836a6d4826",
+          "nondefensive_semantics_sha256": "c4d06133fa22af63d9ed856929abdce764c5e1e9ae929bbaa0f3bbd3dfbd3e8d",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2007/illinois": {
@@ -6537,7 +6537,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6b70aca29cbbb43619f7d9c1e357a2dc7400a02138d65886566e01122d33ec4c",
+          "nondefensive_semantics_sha256": "3eba16f7f986164de68a3df2bc632325343b283b780ef5cf1ccbcbd86be1dd7d",
           "run_semantics_sha256": "704bdc98bbba2015b473b539a6ea6c5a4244a29fdec1cf5646db14e50d8e9f67"
         },
         "2007/indiana": {
@@ -6588,7 +6588,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "fdd47361074c0cc29a9d62ff8fa40606cd290182e42665fac8a32f92d45be86b",
+          "nondefensive_semantics_sha256": "04dd67e0a206a51d33097cbcb3af85a880ff8dbb3daa634bc17c52b4cfccaf48",
           "run_semantics_sha256": "d3addc09a7bbefd0bb009516d00c89be238cbfb3c9ac63cd149061b4ce8edd70"
         },
         "2007/iowa": {
@@ -6639,7 +6639,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "77734bccfb7567d095918735b9477612c623ec52ccdb94e2b166689daccde6f4",
+          "nondefensive_semantics_sha256": "f6d01c77bacde5e8e559150f9a86bbc4e64512ea593e5035c1ca682b219df34c",
           "run_semantics_sha256": "afd88fd25668a879b93e013c81df92dfc0291e5dd22a3f17b0c7c267fb3ad470"
         },
         "2007/iowa-state": {
@@ -6690,7 +6690,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "273e552e95b58ef09cc54100643ab82d9738c6be13fbd64fa3d8075929b5a2eb",
+          "nondefensive_semantics_sha256": "aa12a56699415969a47eae5f6be6c0fe318fa0066c30d33818e519030f268c5b",
           "run_semantics_sha256": "e08c1c2cee626c6cea27b3f45e7ff07ba10dca18a0098fef5b13560a391700e1"
         },
         "2007/kansas": {
@@ -6741,7 +6741,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6a697fe3a5509aae86ad941822bd060c442f32d89691ba621d967c45a0889cac",
+          "nondefensive_semantics_sha256": "f31b93a85c0e968dd89005ffab27b84243f271eaeb73f8eccb47a67ff756970b",
           "run_semantics_sha256": "cd67d6aa0b1abaa217e080cfa6ed60862c3dad735580cee5a7366b681f1b79c9"
         },
         "2007/kansas-state": {
@@ -6792,7 +6792,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "bd3dcf3a108b520ebb369e2cb38f5814370f971a6f9de9f77b7fda5300583188",
+          "nondefensive_semantics_sha256": "a914a065fa57a91bd09853d624323c335f0a80b11f1f173d02d2658feacb89df",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2007/kent-state": {
@@ -6843,7 +6843,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "7c81bd7f741f870e672a30e8caa151ad015d4aba5a9b6bc328bc13a102ec4eb5",
+          "nondefensive_semantics_sha256": "832f5be5a20876ffc4c07932b7dd55bae8f90f35055a3e3bcfff636428f22f6c",
           "run_semantics_sha256": "2b65c2b3351ede12708f75ad2592a5d4bc14f810645e7077f888415a06a48e4f"
         },
         "2007/kentucky": {
@@ -6894,7 +6894,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6072fdc507af61e819b10d3b7dcd04f67fbff4839ac0979baa36c957c999bad5",
+          "nondefensive_semantics_sha256": "fdd8915a70eb907061c07c9c8c4f8eaa8c30f1a8c4b7c2320a686214d2fdafb1",
           "run_semantics_sha256": "15398c94a0d9dd85830676b0f7b1411c28e99e70e1a3650545fb71db94b09ead"
         },
         "2007/louisiana": {
@@ -6945,7 +6945,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "41ca4c80e715e47f1ddb9252a1c79c6fe380437cb936916cf30829f7c129af56",
+          "nondefensive_semantics_sha256": "1c4a589e962b59e47cb638d910400c856b97814b40bc9e7e523ff2dad26ba1ed",
           "run_semantics_sha256": "b5ab5e3129ded1f7a5aba44a8e11f01a051ce0ee3116f0e520f5a28094033263"
         },
         "2007/louisiana-tech": {
@@ -6996,7 +6996,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "cdcf9428b47320be49289e4a1c91216a908dc3b2e6ea4a2bf7da4793c98d82db",
+          "nondefensive_semantics_sha256": "7785aa7e8344fa67b138533d961c61f1cb10c0c41c79937f28f544440f58a188",
           "run_semantics_sha256": "c1477e289972490fd8c45af2e06663c51de8499b9f6251541b3ea0999269ec6c"
         },
         "2007/louisville": {
@@ -7047,7 +7047,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "72e255924cfb1b12150aa6ceb1a05d7f67349066b74765cdcab02614750f5b7f",
+          "nondefensive_semantics_sha256": "f0e5ca0d3e316c2fc10c2fad0c11e444e081494bb4ba7d01608109bc99a2df42",
           "run_semantics_sha256": "48051bd6b0a6c8a56b0d1bc385dfcf4beecc8266fccb784eab38f9b394f3c7e1"
         },
         "2007/lsu": {
@@ -7098,7 +7098,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "15017160b623ca514177220a7621f34816a673a52fe5985962cc31298a4c3bbc",
+          "nondefensive_semantics_sha256": "27c5ee5954eb1ad0d6cc876a1aecfa49cefff8d7ebb1a22eccdc5a5cf7e8e190",
           "run_semantics_sha256": "a0ba3657ee9c9dfb4f3356ab721de7654a8369643c89ccd8530d3cf793603523"
         },
         "2007/marshall": {
@@ -7149,7 +7149,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "3ccf092b07586ec201b0223a10439568e5048507c1a89f65d2d317af65783a1a",
+          "nondefensive_semantics_sha256": "988f992bc8e065266a5da929d4e8dc4a32e7626fb6de04d4a8ecdea2190e9421",
           "run_semantics_sha256": "82ad37014e82d8f029b9cc38c9854b45d551bed115d703d2ebd56791232f86ec"
         },
         "2007/maryland": {
@@ -7200,7 +7200,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "b84dcf03fd08043f593feda4b2eca65699aede534943e134cfc0c593bbacc3b3",
+          "nondefensive_semantics_sha256": "fdb59b13b01277afc29df0d524cef59c46f79081f5485d6386e9f729504a597e",
           "run_semantics_sha256": "1128ac26dac09e25684d70aacd420979c641fcca7616ed2e61618c6bcc92ff6f"
         },
         "2007/memphis": {
@@ -7251,7 +7251,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "d8a49b4f4ffe488cb0cdbcc75a7aa95fad5812309fe5ce7fdea90a253f7df246",
+          "nondefensive_semantics_sha256": "858ef6cb391d89b25c380ace9059bdf530a5ab676cd23f541e4a88c4729b2cdd",
           "run_semantics_sha256": "bec6dd0196748618714398e211ebbf1578e5d0132d87b8cd3ed91795cbdf79c9"
         },
         "2007/miami": {
@@ -7302,7 +7302,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "80f4082d44ebfe8e88c2d6ef9937968755324819586cd5264d8b28fbbcccb84c",
+          "nondefensive_semantics_sha256": "f4274574ecd5052f00df3a0f5b68c593375af761eb768d196b438e2aaa8f8775",
           "run_semantics_sha256": "8ed9811ad1e2ecd2d1c644f5dc26c8904444726243b71e2aa68c371ddc8355ad"
         },
         "2007/miami-oh": {
@@ -7353,7 +7353,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "7b54cf497881e232400d4de72e15de95c8c0a9d57d6679731c489a6802febb2b",
+          "nondefensive_semantics_sha256": "cc499578f98c664fcc43520daf741496d2781f8c4cad9146957480c53e3df0b1",
           "run_semantics_sha256": "c95f6f201c35484bef0533f0b313b936a34261c6105a07eeed863fde181db8e0"
         },
         "2007/michigan": {
@@ -7404,7 +7404,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "1b3018d4214bb380eca8f5199aaff6e65c0d2eb9fbf0b16628c3b662112439ad",
+          "nondefensive_semantics_sha256": "b5b0a3bdb2d95dac9f44c61059758b8dd4777510c7e7c0ab41159d838523a27f",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2007/michigan-state": {
@@ -7455,7 +7455,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "957080be486628643cc8879bcfccdf5342a52cecf6616c4dcae60994024f7e26",
+          "nondefensive_semantics_sha256": "d4f62da1ef983e2e29c8b49c9cd6402dcd25cb1ff8509963d6c9af1dabaabb8e",
           "run_semantics_sha256": "1128ac26dac09e25684d70aacd420979c641fcca7616ed2e61618c6bcc92ff6f"
         },
         "2007/middle-tennessee": {
@@ -7506,7 +7506,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "072a22931a276901f22e50c68be3a225738448f98286131d5c7f372cad3f810d",
+          "nondefensive_semantics_sha256": "a56fc5b485c63e55187721c33938cb0894e3c5ad08c5872e28333295a9b976c2",
           "run_semantics_sha256": "2323e90fd44f43971a4f70a364d82b4b2a1e7ac014df26213f955a4163541b91"
         },
         "2007/minnesota": {
@@ -7557,7 +7557,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6aaeac7873b3fc1b9bb25b1c7bf461fe88fdc0e02036271d53adeb8de1453e5e",
+          "nondefensive_semantics_sha256": "f3e5c14598fa5de56063acfd137a169aad6eb95212eeca7f2ec8cc3f6f12eed8",
           "run_semantics_sha256": "cce192adc9b6b5fb7e4898ba6c185593b9940fc5239531bf82068cc5ae3cabb2"
         },
         "2007/mississippi-state": {
@@ -7608,7 +7608,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "bf6b7f998192d379ff8668d0aa4b3daf53c72386332691b839352708100c25e3",
+          "nondefensive_semantics_sha256": "34a6e706b92468b85b9dc6691da18c0171f91e1236c2b1648fbb5219c29f7f26",
           "run_semantics_sha256": "e08c1c2cee626c6cea27b3f45e7ff07ba10dca18a0098fef5b13560a391700e1"
         },
         "2007/missouri": {
@@ -7659,7 +7659,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "72235aeebbb4907e6a64871362723c097073f8b6b1f601f78c60ca2732e7417a",
+          "nondefensive_semantics_sha256": "e1acd533750bcfd2b7b5233f9fba18359a63ae8d8e4222b7700b9655518a8cf3",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2007/navy": {
@@ -7710,7 +7710,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "42d05bc958dfa3c6b33418adbea870e68cc84376457e7a9416bffd282893b8d3",
+          "nondefensive_semantics_sha256": "7e3f3d1ca0b8a4132ca9207e523f6745121f689e26b9deed0d2da4e19a854f6c",
           "run_semantics_sha256": "2b65c2b3351ede12708f75ad2592a5d4bc14f810645e7077f888415a06a48e4f"
         },
         "2007/nc-state": {
@@ -7761,7 +7761,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "f8fa4b0fd2b4ec5cb81818bf9761d5220b8e1e7b5c0cb83d3174b77a5426296f",
+          "nondefensive_semantics_sha256": "d93cf761707340c2487b5936b7be070b248293c123cff8fb417494a23373f980",
           "run_semantics_sha256": "15398c94a0d9dd85830676b0f7b1411c28e99e70e1a3650545fb71db94b09ead"
         },
         "2007/nebraska": {
@@ -7812,7 +7812,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "1c48fbe6ed392bfdf16625147bc448254c75f8bbb20a58bb848fe63d67a1ab3a",
+          "nondefensive_semantics_sha256": "997d7162cbfa9baa757313419bced1876bc4a22ae74f533ca5075b260f7cd904",
           "run_semantics_sha256": "64dabe315643b7ff778779de8950b1f2e23863a8bc96bca502ade2f136070653"
         },
         "2007/nevada": {
@@ -7863,7 +7863,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "c1fac38965fbc5aee68a1d4221a0460ee8f7700081573fe6c359563e9756d581",
+          "nondefensive_semantics_sha256": "d27d28ca4d6004120f0dc276a568901bce737074927bc128a6012c8df66a03fc",
           "run_semantics_sha256": "bec6dd0196748618714398e211ebbf1578e5d0132d87b8cd3ed91795cbdf79c9"
         },
         "2007/new-mexico": {
@@ -7914,7 +7914,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "ab17e7066b6c302b8a668173b74dc314210e63eaf97857c50dd99355f5dc62ff",
+          "nondefensive_semantics_sha256": "a816b37df29522559e10efec41b1c9aa2a6f159d22cf64e51f3e2348dcc8c3ce",
           "run_semantics_sha256": "cd67d6aa0b1abaa217e080cfa6ed60862c3dad735580cee5a7366b681f1b79c9"
         },
         "2007/new-mexico-state": {
@@ -7965,7 +7965,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6d4bfb409e33655c726a4c9067f65657cc90d21a34c804c7900a09c869328233",
+          "nondefensive_semantics_sha256": "941100fee48a03919ee52f4274364017e8fb6827cacdfc5c6a00f4d4069dd5f2",
           "run_semantics_sha256": "64dabe315643b7ff778779de8950b1f2e23863a8bc96bca502ade2f136070653"
         },
         "2007/north-carolina": {
@@ -8016,7 +8016,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "b6b7660671c44604246a6dcb8641d5c6faff730ad02af9dd19f93a227c369868",
+          "nondefensive_semantics_sha256": "a93c28a9337e9090bb82f822de5046a063523ee2fd17d9eef37aa7b204028464",
           "run_semantics_sha256": "0956404573328343cb85cbe55d66d8af9815e2f28fe6f0474aa8581953ae3464"
         },
         "2007/north-texas": {
@@ -8067,7 +8067,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "1105c22ad06cc7fc7851e310f3ca15438e523a3aee485f033b23657f0f30be0e",
+          "nondefensive_semantics_sha256": "739a5acaf3181fb62128260e493eb78c548d05e6dcc6b308fc4f07a51ffa5c84",
           "run_semantics_sha256": "8165503083cdb9fdae6f7803ca3d5ce13426e5fea82a887eab424087e85719d0"
         },
         "2007/northern-illinois": {
@@ -8118,7 +8118,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "4ab572c8051a4df5a9bb990e4c952a04989a9e3db75e23a72205096f7f78b8d5",
+          "nondefensive_semantics_sha256": "ad5f0cf2797976f883abfbcf3ef2a19e7eaad7c5664d383f7242db41fa7bb46e",
           "run_semantics_sha256": "6ae3a3c23ae01837f3fee208389e7319dd77e599b6fd5ff0f68373880b170058"
         },
         "2007/northwestern": {
@@ -8169,7 +8169,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "dc18d840005bb10ad0cb6729f23a793c2b34a45eda3b8748f6fefa83da54c321",
+          "nondefensive_semantics_sha256": "c2fdb89ad8f08aba46d0c60262ce6ced7f2e5b70b1e453726bef59247b46bb39",
           "run_semantics_sha256": "1128ac26dac09e25684d70aacd420979c641fcca7616ed2e61618c6bcc92ff6f"
         },
         "2007/notre-dame": {
@@ -8220,7 +8220,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "5631da4eed909b4df38898ac468e890371358ef0884f0b3e3cbeed8fbb170326",
+          "nondefensive_semantics_sha256": "894c20edfe612417b9bced9332c149da3f5ec4b19263169a832e1b980abb3285",
           "run_semantics_sha256": "d3addc09a7bbefd0bb009516d00c89be238cbfb3c9ac63cd149061b4ce8edd70"
         },
         "2007/ohio": {
@@ -8271,7 +8271,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6cf07ad73d8b2d8256bccc779d0509a6473dc25f169f3be78a0d9e560f76b4a9",
+          "nondefensive_semantics_sha256": "3fee4bd909bcb190696cfb2030eef3247d253da75425426c711a3a7cc6fe7e7f",
           "run_semantics_sha256": "15398c94a0d9dd85830676b0f7b1411c28e99e70e1a3650545fb71db94b09ead"
         },
         "2007/ohio-state": {
@@ -8322,7 +8322,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "4a33998a29373ef64b8015e3926c1d77c1353b0a38b5033845fb1c803012a6f4",
+          "nondefensive_semantics_sha256": "ffc7d135e4e8fb595deb8e1f0745926bded373819f9e2267a7fdbf55e6fc92c0",
           "run_semantics_sha256": "8d0de5a5d2f276b6cc7a2dd5bb22b0898d266027ce6dbdb664ad02b04c16ba5d"
         },
         "2007/oklahoma": {
@@ -8373,7 +8373,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "470efee19f34602fc6ea623d2a4289f41bfecd69f2739b2d92b57ca2935176c4",
+          "nondefensive_semantics_sha256": "aec1a28061f525bcfc122b558063e619d6c8fa07cfdfc353993a7378e1f03ee6",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2007/oklahoma-state": {
@@ -8424,7 +8424,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "c89ab3539cbfa5660156a7ebb9a770bce81e1a0f507be4112a9f0eed19d3307d",
+          "nondefensive_semantics_sha256": "5b847f5d4cd38859ad6928e4fe9e0a30c5c62d139b5b9665722cf51c32a2d723",
           "run_semantics_sha256": "704bdc98bbba2015b473b539a6ea6c5a4244a29fdec1cf5646db14e50d8e9f67"
         },
         "2007/ole-miss": {
@@ -8475,7 +8475,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6f112e314ca8e1291bf0465c6150aeb3d7ad2eea88cf58e697fa8926efd49404",
+          "nondefensive_semantics_sha256": "c93b5690f0d91723d405acc8d284821d4f6c73636ba555f24f88acbea85dacce",
           "run_semantics_sha256": "15398c94a0d9dd85830676b0f7b1411c28e99e70e1a3650545fb71db94b09ead"
         },
         "2007/oregon": {
@@ -8526,7 +8526,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "7e3f6b9816a641b8ba26194d3b97bdd703ec3c3ad1232279545df2d4cbade433",
+          "nondefensive_semantics_sha256": "6b63c45f2b9b38e2861ed9e845b6e5d77dd19ba83680ecbf3372e0ef0c69f59e",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2007/oregon-state": {
@@ -8577,7 +8577,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "17613cb82e889488eb335795a0a0bf8a52be5542c50e7016c0a33bc5f0752009",
+          "nondefensive_semantics_sha256": "96ebea0670af5997fe4f872eb7c005a89429bdbc73335b127719490f8e761043",
           "run_semantics_sha256": "2b1f888c135143ffd7074b9d05d0af9c35c8e41dac79c09f53180ec4e1b7aaef"
         },
         "2007/penn-state": {
@@ -8628,7 +8628,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "85e9c683154710737033cbdd31f01053cdd005556f33a9c3035231ee7ccbfb67",
+          "nondefensive_semantics_sha256": "1c4bc225926f86eaa9c5b46659af5083e5b90cc2313b5488117cba8d65613247",
           "run_semantics_sha256": "065b59fa1e49b245a36e206c6aafdfd5976b0e2e35271177c25d42ca6b5912f8"
         },
         "2007/pittsburgh": {
@@ -8679,7 +8679,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "33b30724e8a1fd6a06067ee8f3e25ef712c303824ea8886c6aa0870a8f007dc8",
+          "nondefensive_semantics_sha256": "07ed9c4024df7ad59f23b67cfb051bd3bea1001a6634db8108171ae8bb64e857",
           "run_semantics_sha256": "3d077845c99c27508cd1c8dd1fa2b063f708854e1ec2956efe8e325bd20414c2"
         },
         "2007/purdue": {
@@ -8730,7 +8730,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "d2e605381471c5ec49d64109ef4e69c5407abe179a3438007ea372fced244ab2",
+          "nondefensive_semantics_sha256": "5e2d026c483ee89b83dab0a07ec69f2e5bb267668c8b4cfed97c9e8c20701e15",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2007/rice": {
@@ -8781,7 +8781,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "304d0432633391e1ab4034e67c77f5b7d991cdc41ccff3a67e0e1b5df3502786",
+          "nondefensive_semantics_sha256": "c0b6261ac99ebb8ebcd0d405ac844554d042d2db1b8d32244e809e4d8df63690",
           "run_semantics_sha256": "2323e90fd44f43971a4f70a364d82b4b2a1e7ac014df26213f955a4163541b91"
         },
         "2007/rutgers": {
@@ -8832,7 +8832,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "923a0e0433149307e755c1cfc6c1133fc0480cca9dd3a6135583424c6f0b8b91",
+          "nondefensive_semantics_sha256": "9731cbc532851577f2ae091e8ff40917e5dc36f83d34a97b96539edf558b8c28",
           "run_semantics_sha256": "15398c94a0d9dd85830676b0f7b1411c28e99e70e1a3650545fb71db94b09ead"
         },
         "2007/san-diego-state": {
@@ -8883,7 +8883,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "13a5c39cf6f8ecf3e2eb720c0454ec3c424e5338e02171e7d14e25175a87af10",
+          "nondefensive_semantics_sha256": "abcfe14c7a7f0cf997c271e20f70f1942c1a6ddae200f18fde2eb72efcc29165",
           "run_semantics_sha256": "04e8f785b74a3c2fa7231d282c680f6aba6d13cc3c4400e4d8de11f66287fe00"
         },
         "2007/san-jose-state": {
@@ -8934,7 +8934,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "071e96abda7d6f015d2584d61296133b22b4df11ad9f29dac0f6ace3ac5b06a2",
+          "nondefensive_semantics_sha256": "f30d07781065aa95ea0fd6be60232326ddde6fafa0b903ea34e0fa120c629fd2",
           "run_semantics_sha256": "48051bd6b0a6c8a56b0d1bc385dfcf4beecc8266fccb784eab38f9b394f3c7e1"
         },
         "2007/smu": {
@@ -8985,7 +8985,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "74e0058078849479b0791e4a3232a3422c93a80bc7181ce0d717969cd1bfb298",
+          "nondefensive_semantics_sha256": "88991a7937b451b484e631bc1e94b2d7eba9227733a38bd638d13ea130360eaa",
           "run_semantics_sha256": "82ad37014e82d8f029b9cc38c9854b45d551bed115d703d2ebd56791232f86ec"
         },
         "2007/south-carolina": {
@@ -9036,7 +9036,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "071797f7809708f89a874b4123abd775b4aa6897bd7ddfbd83fa3fc16272365d",
+          "nondefensive_semantics_sha256": "ad7c40b7e06f9206d0ac9da2c6d2221c27bed70fe5b0faae097889cabf55f7cf",
           "run_semantics_sha256": "c95f6f201c35484bef0533f0b313b936a34261c6105a07eeed863fde181db8e0"
         },
         "2007/south-florida": {
@@ -9087,7 +9087,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "9ffd43cfebc72b012d98a753cd7e4240e3aa6964a7b54260b87165ad4f710561",
+          "nondefensive_semantics_sha256": "10a808459f98230c65533931dc94e66a8406e7b1df5bc8c11e9b0b6584775359",
           "run_semantics_sha256": "8ed9811ad1e2ecd2d1c644f5dc26c8904444726243b71e2aa68c371ddc8355ad"
         },
         "2007/southern-miss": {
@@ -9138,7 +9138,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "762fbaa9473aa2b5be795e607d56988e9ded07660f52adc9a55fa1dacafaf3ab",
+          "nondefensive_semantics_sha256": "6431705b0973ec2caea2de13e17358bebc4ef3f7fbd2f240c35305dc1f16b220",
           "run_semantics_sha256": "281f9d04e30d689d45713072f3d0570d9fe55895df0467d38d8924c457b5c637"
         },
         "2007/stanford": {
@@ -9189,7 +9189,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "2a81885bccb2d45f3e644896aabf648c6c26b413b6d2e10b4c08cd903351a497",
+          "nondefensive_semantics_sha256": "6892751a8e2523067cd428c23f54c0ec244aeb82393725ce44e1e7ee17af7667",
           "run_semantics_sha256": "c1477e289972490fd8c45af2e06663c51de8499b9f6251541b3ea0999269ec6c"
         },
         "2007/syracuse": {
@@ -9240,7 +9240,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "df009974ba806e5affc0ce8c0aa650d34d349f1f165ca03041499b0da6ad13e1",
+          "nondefensive_semantics_sha256": "e9df95b27f45c4ba0a7c64891d6cd9a4c273d7d20539e89d7fc01c784e3c6a56",
           "run_semantics_sha256": "ab442d9acabfa797241ca6203d1eeb7a9c1b14fa7ed7627afe7beb6312a123b7"
         },
         "2007/tcu": {
@@ -9291,7 +9291,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "aff657cd0005d512d06971b6cb7c4482256edd5fe550bef90bfa1c04c3411820",
+          "nondefensive_semantics_sha256": "16afc649732a96f57c2f2e38b4f30ea78ad836950cd2f9e8df0abf6a6b920d24",
           "run_semantics_sha256": "afd88fd25668a879b93e013c81df92dfc0291e5dd22a3f17b0c7c267fb3ad470"
         },
         "2007/temple": {
@@ -9342,7 +9342,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "f6c4c94766e0b6b2b3ea298b61b3219edf0d6969981ab4b08bdc7565718577fd",
+          "nondefensive_semantics_sha256": "3f8d1f0f62f7cc57829e8324dc56aa5ab6ce9a00dbc8c1bb13449e137c2d013f",
           "run_semantics_sha256": "15398c94a0d9dd85830676b0f7b1411c28e99e70e1a3650545fb71db94b09ead"
         },
         "2007/tennessee": {
@@ -9393,7 +9393,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "b0057f56c9d3c38a0d537b88fb913cbcfadced7a3b50da98f761436246c87943",
+          "nondefensive_semantics_sha256": "57ceb681b614195c6cb6e1c742d8250ee50c7f61678168bf877e42a6dc816308",
           "run_semantics_sha256": "c9b659fd7df147ecb651e4aca4efe8fc55f8f07b2578ac743ec6eaa044de7afb"
         },
         "2007/texas": {
@@ -9444,7 +9444,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "fc5abadaba56dd4d362eef6c895d0ee4d6a223a1a802174e87065d468de2f1ee",
+          "nondefensive_semantics_sha256": "49e922d3ea304a8f322d303fb5e3a4d687833ac0073a5e68717c3be5d854598b",
           "run_semantics_sha256": "cd67d6aa0b1abaa217e080cfa6ed60862c3dad735580cee5a7366b681f1b79c9"
         },
         "2007/texas-a-m": {
@@ -9495,7 +9495,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "999e2c74e009cf718e38f68864689cc387ab46ee2a29b82aa3557154d9ca716c",
+          "nondefensive_semantics_sha256": "52c3023369a6a519ab4759aa859403f7f42c36ffb123bd2c3428176a6ce4e95c",
           "run_semantics_sha256": "281f9d04e30d689d45713072f3d0570d9fe55895df0467d38d8924c457b5c637"
         },
         "2007/texas-tech": {
@@ -9546,7 +9546,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "3012fd6dfd07f1f6bae37632d54b24eaaec631c4f9521472608eee3b82a46f29",
+          "nondefensive_semantics_sha256": "491ed954576690230ba7e5d13db37c4af479d8badde37832100c86282f51a749",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2007/toledo": {
@@ -9597,7 +9597,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "eba516235374f0c8be8f95f9852de77b439528ea8c13b46238e6c910d8c099d8",
+          "nondefensive_semantics_sha256": "3582ee92abcff6f4ba53da39b94fc72a312196953413db659f6cdbe087c225d9",
           "run_semantics_sha256": "64dabe315643b7ff778779de8950b1f2e23863a8bc96bca502ade2f136070653"
         },
         "2007/troy": {
@@ -9648,7 +9648,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "c8c1514d4b53dacaa2c092af41c603c1b8ddab0def3a1c62177d5217d9bce2a4",
+          "nondefensive_semantics_sha256": "22a0de41bbce0829e75fe32309f626e3e5a6f78f331cd01e9b02282f682531c1",
           "run_semantics_sha256": "8d0e31ab6c7e846964e6479aab5e4954299c11db0b0f76a7c895e7f674c91d69"
         },
         "2007/tulane": {
@@ -9699,7 +9699,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "22e193a5135e9a0174e37dc2773bd20670be5553e63ab677e9afaa30cceab50a",
+          "nondefensive_semantics_sha256": "2b646a664683f1d0678d514c07b7fa8e433e5d750277bfcba287c47bb7ac7608",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2007/tulsa": {
@@ -9750,7 +9750,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "0cdd17c51876aac26deb4ac8d0b484e6498a4f97b37b536741f7e952e666e259",
+          "nondefensive_semantics_sha256": "a12ffd1981d3e4cdab9ed51f6ff681b76c3dac40a814f7e718baf38c0f7b2b30",
           "run_semantics_sha256": "8d0e31ab6c7e846964e6479aab5e4954299c11db0b0f76a7c895e7f674c91d69"
         },
         "2007/ucf": {
@@ -9801,7 +9801,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "81945b4c1f516a2dab1df63bb940b2bb717fe2679271d2a8f484a0e1b3614b70",
+          "nondefensive_semantics_sha256": "ab8422005df6145795b7547367a587cf4840facadbcb8ead48e8b539438e81c7",
           "run_semantics_sha256": "6326e030babb36e53e29adc0861191da48ba3b758b0e86ff33d440a72ffa8f3d"
         },
         "2007/ucla": {
@@ -9852,7 +9852,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "306e3c8024f60108245b5a7242f9805cc1c865bcdc96079f02c025f9a5e1cc5d",
+          "nondefensive_semantics_sha256": "21f4dde48980a7379e452ae057d986b63e01d225ee1c5a367c9542d4104e4cfe",
           "run_semantics_sha256": "cd67d6aa0b1abaa217e080cfa6ed60862c3dad735580cee5a7366b681f1b79c9"
         },
         "2007/uconn": {
@@ -9903,7 +9903,7 @@
             "E": 4,
             "F": 4
           },
-          "nondefensive_semantics_sha256": "93365d75581f9ae60a2545cda49405bc89fba102d34715580acaa8466b64a329",
+          "nondefensive_semantics_sha256": "bbf2dca6c3ff2f4dfb750a7beb4d927cea7a09e0cb53278012c5a5b61959784f",
           "run_semantics_sha256": "dfe115fbda67a9dd816cb9b836331514f721fb4be3227c74d3dbce8dc764cbde"
         },
         "2007/ul-monroe": {
@@ -9954,7 +9954,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "7753f92b6340dfdac53fa93bac1f8fa388b50b8aae7062ef0484cbf6f3356bbb",
+          "nondefensive_semantics_sha256": "e1acfae03e620faacec6096ce113beeac0df0caf31e4748a5e329b6aba11aaf6",
           "run_semantics_sha256": "15398c94a0d9dd85830676b0f7b1411c28e99e70e1a3650545fb71db94b09ead"
         },
         "2007/unlv": {
@@ -10005,7 +10005,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "852c1d904559f9ff30294da3455d5dc7342692f2c9d3e1338a17916d4470d27a",
+          "nondefensive_semantics_sha256": "776143500ce0d9c7a91f1eaf2fa4b15e792dbc586d596244f374fe9e5e61f8ab",
           "run_semantics_sha256": "64dabe315643b7ff778779de8950b1f2e23863a8bc96bca502ade2f136070653"
         },
         "2007/usc": {
@@ -10056,7 +10056,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "77868332ae02622178681c80e2476fc9fbde6b9cf07dea0efe3f9aa561097275",
+          "nondefensive_semantics_sha256": "4610aed3d37edea7fcdd0780146e90155562996a8f46e02e1ef8eeaf89cfa5ae",
           "run_semantics_sha256": "97fdfbba4ec0a72513921862c49090291b92db56385c68793a21cf9680f922a0"
         },
         "2007/utah": {
@@ -10107,7 +10107,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "255d1501745308be6171b3187a06ba511da80f5b2b140785733e21f4384f0585",
+          "nondefensive_semantics_sha256": "9a2e5c7c3d751925f12106cdfef0bed3df45c549c4625428ba04d7fd270e1b43",
           "run_semantics_sha256": "15398c94a0d9dd85830676b0f7b1411c28e99e70e1a3650545fb71db94b09ead"
         },
         "2007/utah-state": {
@@ -10158,7 +10158,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "00065ea93abd96b4c6c3d31f25970ab6bbc33206b6fbd471d75404ea184a1f78",
+          "nondefensive_semantics_sha256": "1f21d7b92a254fc608542f76949be5fdc777c672700e8282b68db3d8c75fa1aa",
           "run_semantics_sha256": "8d0e31ab6c7e846964e6479aab5e4954299c11db0b0f76a7c895e7f674c91d69"
         },
         "2007/vanderbilt": {
@@ -10209,7 +10209,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "d4627a945eb3e38713b09633176dd49c2aaaabc85003ecfbfeb0354595939e01",
+          "nondefensive_semantics_sha256": "0ba99767afa72cdffc18477d600c47acd2ed2e6d7a628206bd325175dd2c6bae",
           "run_semantics_sha256": "ab442d9acabfa797241ca6203d1eeb7a9c1b14fa7ed7627afe7beb6312a123b7"
         },
         "2007/virginia": {
@@ -10260,7 +10260,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "4fb8e8eef19e2b3ec9d1845ca0670e1c777198bb0e110fba705d6c1474fe835f",
+          "nondefensive_semantics_sha256": "55f2d29aae50fb4d0a04481a10c993ccc2618d3ee56c5639e9ae645ddbaca0c9",
           "run_semantics_sha256": "8ed9811ad1e2ecd2d1c644f5dc26c8904444726243b71e2aa68c371ddc8355ad"
         },
         "2007/virginia-tech": {
@@ -10311,7 +10311,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "583f695c79fa704e56bdfe1b1cc9396459a8c3285833a53f0da7e89292a0bb88",
+          "nondefensive_semantics_sha256": "d694e40c407e99c0340eceac79a09ac5a89e27098ed22df05431b445f21c921e",
           "run_semantics_sha256": "5c381826506c5552e5290b69550128064a5c29655807b3ee208e28f30d3dba1f"
         },
         "2007/wake-forest": {
@@ -10362,7 +10362,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "dc88659f42523717c0afe155566698ce28f9f17a00d9b8e7b1ec130bf41cf4bb",
+          "nondefensive_semantics_sha256": "305348d170eeef31662466af5d4c889d7271fa0f12e205a4df640443a986928c",
           "run_semantics_sha256": "065b59fa1e49b245a36e206c6aafdfd5976b0e2e35271177c25d42ca6b5912f8"
         },
         "2007/washington": {
@@ -10413,7 +10413,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "3c9a580aebb6edd53abc4b5f5a0d83ce4afc20c2c57f6373ed6ab9b7b2c11b03",
+          "nondefensive_semantics_sha256": "b6fbfaeff6675d898543b4bd905300542fe83522ebcfe3e083a5480eab4a6019",
           "run_semantics_sha256": "04e8f785b74a3c2fa7231d282c680f6aba6d13cc3c4400e4d8de11f66287fe00"
         },
         "2007/washington-state": {
@@ -10464,7 +10464,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "aca25535cfb702e62bce508bd5ab4e0bdc3b122b0f01f5ad03f09ba2058f04f7",
+          "nondefensive_semantics_sha256": "1c7f969759d1de6d7192742acbec8c8675d227e783c517a31c900b2f198f23cd",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2007/west-virginia": {
@@ -10515,7 +10515,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "4c78447eee23f9ea003fa1ebfb419b9112d878d6b39ef4405dcf4e3eabc2c61b",
+          "nondefensive_semantics_sha256": "4b9a1c7109f12e4a10aa2fe23fba82567d379c07febd6b6d430941feeb55ffac",
           "run_semantics_sha256": "66c3309585eb7e447d8363b01d85553a6de46353109c4e8549b6a7c59ca3aec4"
         },
         "2007/western-michigan": {
@@ -10566,7 +10566,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "a6bf4a3bc9c195bc155dbd174115ad33045805dcb198aa8f78ab83b82c8326c0",
+          "nondefensive_semantics_sha256": "ec5faafc683505d7f9b5b89086223a98997731432b21fa4e3e88277dc15adb97",
           "run_semantics_sha256": "c1477e289972490fd8c45af2e06663c51de8499b9f6251541b3ea0999269ec6c"
         },
         "2007/wisconsin": {
@@ -10617,7 +10617,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "b93250aaefc83d7a4ae4cf9211b30931f88d5e7dbaf42b596141768a635879f7",
+          "nondefensive_semantics_sha256": "bc404201da2d3fb43b9b65843f39a833ec00cdab2d118326857181c264657741",
           "run_semantics_sha256": "281f9d04e30d689d45713072f3d0570d9fe55895df0467d38d8924c457b5c637"
         },
         "2007/wyoming": {
@@ -10668,7 +10668,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "df8157be5173c3950e5cfbda0d504b5f1dc4a22e2fa356deac208e61c23b0f8f",
+          "nondefensive_semantics_sha256": "13309c78aec6a99be08ef8e24579589db59378c957c87220688fb378478c0cfc",
           "run_semantics_sha256": "afd88fd25668a879b93e013c81df92dfc0291e5dd22a3f17b0c7c267fb3ad470"
         }
       }

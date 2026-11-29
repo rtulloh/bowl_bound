@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from bowl_bound.models import Play, ResultKind, TeamChart
+from bowl_bound.models import Play, ResultKind, SpecialTeamsColumn, TeamChart
 from bowl_bound.team_csv import load_team, provenance_to_csv, team_from_files, team_to_files
 from tools.chartgen.evidence import Event
 from tools.chartgen.generate import (
@@ -1337,11 +1337,10 @@ def test_field_goal_observations_do_not_gain_unobserved_pseudocount_misses(
 
     source = [replace(e, kick_good=True) if e.kind == "field_goal" else e for e in events]
     chart, _, _ = generate_team(source, "1", "Cedar Valley", 2007)
-    ranges = [
-        r.cell.yards for r in chart.special_teams if r.column is SpecialTeamsColumn.FIELD_GOAL
-    ]
+    fg = [r.cell for r in chart.special_teams if r.column is SpecialTeamsColumn.FIELD_GOAL]
     # Observed kick distance 35 = LOS 18. Finite rows may not add failures here.
-    assert all(distance is not None and distance >= 18 for distance in ranges)
+    numeric = [cell.yards for cell in fg if cell.kind is ResultKind.YARDS]
+    assert numeric and all(distance is not None and distance >= 18 for distance in numeric)
 
 
 def test_missing_field_goal_outcomes_are_not_misses(events: list[Event]) -> None:
@@ -1916,3 +1915,241 @@ def test_actual_engine_coordinate_probes_freeze_opponents_and_only_combine_local
     # The last writer always sees the other complete snapshot.
     if other.exists():
         assert snapshot.read_bytes() == other.read_bytes()
+
+
+def test_field_goal_unreachable_rows_generate_as_explicit_ng(events: list[Event]) -> None:
+    source = [
+        replace(e, kick_good=e.event_id.endswith("-0"))
+        if e.kind == "field_goal" and e.team == "1"
+        else e
+        for e in events
+    ]
+    chart, _, manifest = generate_team(source, "1", "Cedar Valley", 2007, seed=19)
+    fg = [r.cell for r in chart.special_teams if r.column is SpecialTeamsColumn.FIELD_GOAL]
+    assert any(c.kind is ResultKind.NO_GOOD_FIELD_GOAL for c in fg)
+    assert not any(c.kind is ResultKind.YARDS and c.yards == 0 for c in fg)
+    evidence = manifest["special_evidence"]["field_goal"]
+    assert evidence["no_good_rows"] > 0
+    assert evidence["numeric_zero_rows"] == 0
+
+
+def test_field_goal_every_chart_has_one_block_and_one_fumble_cell(
+    events: list[Event],
+) -> None:
+    source = [replace(e, blocked=None) if e.kind == "field_goal" else e for e in events]
+    chart, _, manifest = generate_team(source, "1", "Cedar Valley", 2007, seed=19)
+    fg = [r for r in chart.special_teams if r.column is SpecialTeamsColumn.FIELD_GOAL]
+    blocks = [r for r in fg if r.cell.kind is ResultKind.BLOCKED_KICK]
+    fumbles = [r for r in fg if r.cell.kind is ResultKind.FUMBLE]
+    assert len(blocks) == 1
+    assert len(fumbles) == 1
+    assert {r.cell.yards for r in blocks + fumbles} == {-7}
+    evidence = manifest["special_evidence"]["field_goal"]
+    assert evidence["minimum_mishap_cells"] == {"BK": 1, "F": 1}
+    assert evidence["block_source_evidence"]["source"] == "minimum-cell-floor"
+    assert evidence["fumble_source_evidence"]["source"] == "minimum-cell-floor"
+    assert evidence["block_mishap"]["requested_mass"] == 1
+    assert evidence["fumble_mishap"]["requested_mass"] == 1
+    assert evidence["block_mishap"]["quantization_error"] >= 0
+    assert evidence["fumble_mishap"]["quantization_error"] >= 0
+
+
+@pytest.mark.parametrize("kind", [ResultKind.BLOCKED_KICK, ResultKind.FUMBLE])
+def test_field_goal_source_support_can_add_mishap_cells(
+    events: list[Event], kind: ResultKind
+) -> None:
+    selected = [e for e in events if not (e.team == "1" and e.kind == "field_goal")]
+    blocked = kind is ResultKind.BLOCKED_KICK
+    fumble = kind is ResultKind.FUMBLE
+    selected.extend(
+        Event(
+            2007,
+            "fg-sample",
+            f"fg-positive-{i}",
+            "1",
+            "2",
+            "Cedar Valley",
+            "Harbor Tech",
+            "field_goal",
+            35,
+            kick_good=False,
+            blocked=blocked,
+            fumble=fumble,
+            fumble_team="1" if fumble else None,
+        )
+        for i in range(2)
+    )
+    selected.extend(
+        Event(
+            2007,
+            "fg-sample",
+            f"fg-miss-{i}",
+            "1",
+            "2",
+            "Cedar Valley",
+            "Harbor Tech",
+            "field_goal",
+            35,
+            kick_good=False,
+            blocked=False,
+            fumble=False,
+        )
+        for i in range(38)
+    )
+    selected.extend(
+        Event(
+            2007,
+            "fg-sample",
+            f"fg-good-{i}",
+            "1",
+            "2",
+            "Cedar Valley",
+            "Harbor Tech",
+            "field_goal",
+            35,
+            kick_good=True,
+            blocked=False,
+            fumble=False,
+        )
+        for i in range(60)
+    )
+    chart, _, manifest = generate_team(selected, "1", "Cedar Valley", 2007, seed=19)
+    fg = [r for r in chart.special_teams if r.column is SpecialTeamsColumn.FIELD_GOAL]
+    count = sum(r.cell.kind is kind for r in fg)
+    assert count >= 1
+    evidence = manifest["special_evidence"]["field_goal"]
+    key = "block" if blocked else "fumble"
+    source = evidence[f"{key}_source_evidence"]
+    assert source["source"] == "PBP-supported-above-floor"
+    assert source["known_attempts"] == 100
+    assert source["positive_attempts"] == 2
+    assert source["observed_rate"] == pytest.approx(0.02)
+    assert source["requested_mass"] == 5
+    mishap = evidence[f"{key}_mishap"]
+    assert mishap["requested_mass"] == 5
+    assert mishap["represented_mass"] >= 5
+    assert mishap["quantization_error"] == mishap["represented_mass"] - 5
+    assert mishap["cells"] >= 1
+
+
+def test_field_goal_mishap_mass_uses_observed_rate_not_attempt_count(
+    events: list[Event],
+) -> None:
+    selected = [e for e in events if not (e.team == "1" and e.kind == "field_goal")]
+    selected.extend(
+        Event(
+            2007,
+            "fg-sample",
+            f"fg-positive-{i}",
+            "1",
+            "2",
+            "Cedar Valley",
+            "Harbor Tech",
+            "field_goal",
+            35,
+            kick_good=False,
+            blocked=True,
+            fumble=False,
+        )
+        for i in range(40)
+    )
+    selected.extend(
+        Event(
+            2007,
+            "fg-sample",
+            f"fg-miss-{i}",
+            "1",
+            "2",
+            "Cedar Valley",
+            "Harbor Tech",
+            "field_goal",
+            35,
+            kick_good=False,
+            blocked=False,
+            fumble=False,
+        )
+        for i in range(60)
+    )
+    chart, _, manifest = generate_team(selected, "1", "Cedar Valley", 2007, seed=19)
+    fg = [r.cell for r in chart.special_teams if r.column is SpecialTeamsColumn.FIELD_GOAL]
+    weight = offensive_weights()
+    rows = [
+        r.roll
+        for r in chart.special_teams
+        if r.column is SpecialTeamsColumn.FIELD_GOAL and r.cell.kind is ResultKind.BLOCKED_KICK
+    ]
+    assert len(rows) > 1
+    assert sum(weight[row] for row in rows) >= 87
+    assert sum(cell.kind is ResultKind.BLOCKED_KICK for cell in fg) == len(rows)
+    evidence = manifest["special_evidence"]["field_goal"]
+    assert evidence["block_source_evidence"]["requested_mass"] == 87
+    assert evidence["block_mishap"]["represented_mass"] >= 87
+
+
+def test_field_goal_penalties_do_not_replace_minimum_mishap_cells(events: list[Event]) -> None:
+    source = [
+        replace(e, blocked=None, penalty=True, penalty_side="defense", penalty_yards=5)
+        if e.kind == "field_goal" and e.team == "1"
+        else e
+        for e in events
+    ]
+    chart, _, manifest = generate_team(source, "1", "Cedar Valley", 2007, seed=19)
+    fg = [r.cell for r in chart.special_teams if r.column is SpecialTeamsColumn.FIELD_GOAL]
+    assert sum(c.kind is ResultKind.BLOCKED_KICK for c in fg) == 1
+    assert sum(c.kind is ResultKind.FUMBLE for c in fg) == 1
+    assert manifest["special_evidence"]["field_goal"]["penalty_evidence"]
+
+
+def test_field_goal_mishap_cells_prefer_light_rows(events: list[Event]) -> None:
+    source = [replace(e, blocked=None) if e.kind == "field_goal" else e for e in events]
+    chart, _, _ = generate_team(source, "1", "Cedar Valley", 2007, seed=19)
+    weights = offensive_weights()
+    fg = [r for r in chart.special_teams if r.column is SpecialTeamsColumn.FIELD_GOAL]
+    mishap_rows = [
+        r.roll for r in fg if r.cell.kind in {ResultKind.BLOCKED_KICK, ResultKind.FUMBLE}
+    ]
+    assert len(mishap_rows) == 2
+    assert all(weights[row] <= 12 for row in mishap_rows)
+
+
+@pytest.mark.parametrize("kind", [ResultKind.BLOCKED_KICK, ResultKind.FUMBLE])
+def test_generated_field_goal_mishap_resolves_to_a_legal_recovery(
+    events: list[Event], kind: ResultKind
+) -> None:
+    from bowl_bound.dice import OffensiveRoll, ScriptedDice
+    from bowl_bound.game_state import FieldState, Possession
+    from bowl_bound.special_teams import SpecialTeamsOutcome, SpecialTeamsPlay
+
+    source = [replace(e, blocked=None) if e.kind == "field_goal" else e for e in events]
+    chart, _, _ = generate_team(source, "1", "Cedar Valley", 2007, seed=19)
+    receiving = generate_team(source, "2", "Harbor Tech", 2007, seed=19)[0]
+    weights = offensive_weights()
+    row = min(
+        (
+            record.roll
+            for record in chart.special_teams
+            if record.column is SpecialTeamsColumn.FIELD_GOAL and record.cell.kind is kind
+        ),
+        key=lambda value: weights[value],
+    )
+    faces = next(
+        (black, white_one, white_two)
+        for black in range(1, 4)
+        for white_one in range(5)
+        for white_two in range(6)
+        if 10 * black + white_one + white_two == row
+    )
+    play = SpecialTeamsPlay(
+        "field_goal",
+        FieldState(Possession.HOME, 75, 4, 10),
+        chart,
+        receiving,
+        ScriptedDice([OffensiveRoll(*faces), OffensiveRoll(1, 0, 0)]),
+        home_season=2007,
+    )
+    result = play.begin()
+    assert result.outcome is SpecialTeamsOutcome.RECOVERY
+    assert result.points == (0, 0)
+    assert any(entry.section == "field_goal" for entry in result.trace)
+    assert any(entry.section.endswith("recovery") for entry in result.trace)
+    assert result.state is not None and result.state.possession is Possession.AWAY

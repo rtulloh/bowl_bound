@@ -35,12 +35,13 @@ from bowl_bound.models import (
     Play,
     Priority,
     ResultKind,
+    SpecialTeamsColumn,
     SupplementalColumn,
     TeamChart,
 )
 from bowl_bound.save_game import SavedGame, dumps_game, loads_game
 from bowl_bound.session import PlaySession, SessionPhase
-from tests.synthetic_teams import team_chart, yards
+from tests.synthetic_teams import _with_legend_color, team_chart, yards
 from tests.test_models import provenance
 
 
@@ -117,7 +118,17 @@ def charts(
             replace(row, cell=NormalizedCell(ResultKind.NO_CHANGE, provenance()))
             for row in away.defense
         ),
-        special_teams=tuple(replace(row, cell=yards(0)) for row in away.special_teams),
+        special_teams=tuple(
+            replace(
+                row,
+                cell=_with_legend_color(
+                    yards(0)
+                    if row.column is not SpecialTeamsColumn.FIELD_GOAL
+                    else NormalizedCell(ResultKind.NO_GOOD_FIELD_GOAL, provenance())
+                ),
+            )
+            for row in away.special_teams
+        ),
     )
     return home, away
 

@@ -367,6 +367,24 @@ def test_offense_dispatch_uses_the_engine_kick_path_for_a_punt() -> None:
     assert game.executed == ("home", "kick", "punt")
 
 
+def test_summary_reports_a_zero_field_goal_audit_when_none_are_attempted() -> None:
+    summary = _summary([])
+
+    assert summary["field_goals"] == {
+        "attempts": 0,
+        "outcomes": {
+            "good": 0,
+            "missed": 0,
+            "recovery": 0,
+            "mishap_return": 0,
+            "other": 0,
+        },
+        "cells": {"BK": 0, "F": 0, "NG": 0, "numeric": 0, "other": 0},
+        "mishap_attempts": 0,
+    }
+    assert summary["field_goals_by_team"] == {}
+
+
 def test_summary_groups_coaching_calls_and_standings_by_team_id() -> None:
     result = {
         "status": "passed",
@@ -442,6 +460,70 @@ def test_local_runner_writes_seeded_synthetic_games_under_private_data(
     assert summary["games"] == summary["passed"] == 2
     assert len(list(run_dir.glob("game-*.json"))) == 2
     assert (run_dir / "summary.json").is_file()
+
+
+def test_selection_limits_the_schedule_without_weakening_validation(tmp_path, monkeypatch) -> None:
+    seasons = tmp_path / "seasons"
+    write_team(seasons, team_chart("Synthetic Home", season=2007))
+    write_team(seasons, team_chart("Synthetic Away", season=2007))
+    write_team(seasons, team_chart("Unreadable Third", season=2007))
+    monkeypatch.chdir(tmp_path)
+    seen = []
+
+    def simulated(spec, _charts):
+        seen.append((spec.season, spec.away_id, spec.home_id))
+        return {
+            "status": "passed",
+            "spec": {
+                "season": spec.season,
+                "number": spec.number,
+                "away_id": spec.away_id,
+                "home_id": spec.home_id,
+                "seed": spec.seed,
+            },
+            "teams": {"home": spec.home_id, "away": spec.away_id},
+            "final": {"home_score": 7, "away_score": 3},
+            "coaching_calls": [],
+            "engine_log": [],
+        }
+
+    monkeypatch.setattr("scripts.run_local_season._play_one", simulated)
+    run_local_season(
+        seasons,
+        games_per_team=2,
+        master_seed=42,
+        output_root=tmp_path / "private-data" / "audits",
+        seasons_selected={2007},
+        teams_selected={"2007/synthetic-home", "2007/synthetic-away"},
+    )
+    assert {team for _, away, home in seen for team in (away, home)} == {
+        "2007/synthetic-home",
+        "2007/synthetic-away",
+    }
+
+
+def test_selection_rejects_unknown_or_cross_season_teams(tmp_path, monkeypatch) -> None:
+    seasons = tmp_path / "seasons"
+    write_team(seasons, team_chart("Synthetic Home", season=2007))
+    write_team(seasons, team_chart("Synthetic Away", season=2007))
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ValueError, match="not discoverable"):
+        run_local_season(
+            seasons,
+            games_per_team=2,
+            master_seed=42,
+            output_root=tmp_path / "private-data" / "audits",
+            teams_selected={"2007/missing"},
+        )
+    with pytest.raises(ValueError, match="one selected season"):
+        run_local_season(
+            seasons,
+            games_per_team=2,
+            master_seed=42,
+            output_root=tmp_path / "private-data" / "audits",
+            teams_selected={"2007/synthetic-home", "2007/synthetic-away"},
+            seasons_selected={2007, 2008},
+        )
 
 
 def test_output_path_outside_private_data_is_rejected(tmp_path, monkeypatch) -> None:
@@ -610,3 +692,76 @@ def test_overtime_boundary_evidence_cannot_hide_a_disconnected_report(problem: s
 
 def replace_namespace(value: SimpleNamespace, **changes: object) -> SimpleNamespace:
     return SimpleNamespace(**(vars(value) | changes))
+
+
+def test_summary_accounts_for_field_goal_cells_and_mishaps_by_kicking_team() -> None:
+    result = {
+        "status": "passed",
+        "teams": {"home": "2007/home", "away": "2007/away"},
+        "final": {"home_score": 9, "away_score": 7},
+        "coaching_calls": [],
+        "engine_log": [
+            _field_goal_report("home", "field_goal_good", ("45",)),
+            _field_goal_report("away", "field_goal_missed", ("NG",)),
+            _field_goal_report("home", "kick_recovery", ("BK -7",)),
+            _field_goal_report("away", "kick_recovery", ("F - 7",)),
+            _field_goal_report("home", "blocked_kick_return", ("BK -7",)),
+            _field_goal_report("home", "kick_penalty_accepted", ("DEF 5", "52")),
+            {
+                "outcome": "punt_return",
+                "state_before": {"possession": "home"},
+                "trace": [
+                    {"section": "punt", "team": "Home", "cell": "F - 7"},
+                    {"section": "fumble_recovery", "team": "Home", "cell": "recovery"},
+                ],
+            },
+        ],
+    }
+
+    summary = _summary([result])
+
+    assert summary["field_goals"] == {
+        "attempts": 6,
+        "outcomes": {
+            "good": 1,
+            "missed": 1,
+            "recovery": 2,
+            "mishap_return": 1,
+            "other": 1,
+        },
+        "cells": {"BK": 2, "F": 1, "NG": 1, "numeric": 2, "other": 0},
+        "mishap_attempts": 3,
+    }
+    assert summary["field_goals_by_team"]["2007/home"] == {
+        "attempts": 4,
+        "good": 1,
+        "missed": 0,
+        "recovery": 1,
+        "mishap_return": 1,
+        "other": 1,
+        "BK": 2,
+        "F": 0,
+        "NG": 0,
+        "numeric": 2,
+    }
+    assert summary["field_goals_by_team"]["2007/away"] == {
+        "attempts": 2,
+        "good": 0,
+        "missed": 1,
+        "recovery": 1,
+        "mishap_return": 0,
+        "other": 0,
+        "BK": 0,
+        "F": 1,
+        "NG": 1,
+        "numeric": 0,
+    }
+
+
+def _field_goal_report(side: str, outcome: str, cells: tuple[str, ...]) -> dict:
+    trace = [{"section": "field_goal", "team": side, "cell": cell} for cell in cells]
+    if cells[-1].startswith("BK"):
+        trace.append({"section": "blocked_kick_recovery", "team": side, "cell": "recovery"})
+    elif cells[-1].startswith("F"):
+        trace.append({"section": "fumble_recovery", "team": side, "cell": "recovery"})
+    return {"outcome": outcome, "state_before": {"possession": side}, "trace": trace}

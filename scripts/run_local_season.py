@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 from collections import Counter, defaultdict
@@ -717,6 +718,97 @@ def _play_one(
     }
 
 
+def _field_goal_cell_kind(cell: object) -> str:
+    """Classify one field-goal chart cell for audit coverage counts."""
+    if type(cell) is not str:
+        return "other"
+    if cell.startswith("BK"):
+        return "BK"
+    if cell.startswith("F"):
+        return "F"
+    if cell == "NG":
+        return "NG"
+    if re.fullmatch(r"[\(\[]?-?\d+[\)\]]?\*?", cell):
+        return "numeric"
+    return "other"
+
+
+def _field_goal_attempt(report: dict[str, Any]) -> tuple[str, str] | None:
+    """Return the kicking side and final scouted FG cell, or ``None``."""
+    scouted = [
+        entry
+        for entry in report.get("trace", ())
+        if isinstance(entry, dict) and entry.get("section") == "field_goal"
+    ]
+    side = report.get("state_before", {}).get("possession")
+    if not scouted or side not in {"home", "away"}:
+        return None
+    return side, cast(str, scouted[-1].get("cell"))
+
+
+def _field_goal_summary(results: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize FG chart coverage without turning it into a balance claim."""
+    outcomes = Counter({"good": 0, "missed": 0, "recovery": 0, "mishap_return": 0, "other": 0})
+    cells: Counter[str] = Counter({"BK": 0, "F": 0, "NG": 0, "numeric": 0, "other": 0})
+    by_team: dict[str, Counter[str]] = defaultdict(
+        lambda: Counter(
+            {
+                "attempts": 0,
+                "good": 0,
+                "missed": 0,
+                "recovery": 0,
+                "mishap_return": 0,
+                "other": 0,
+                "BK": 0,
+                "F": 0,
+                "NG": 0,
+                "numeric": 0,
+            }
+        )
+    )
+    outcome_labels = {
+        "field_goal_good": "good",
+        "field_goal_missed": "missed",
+        "kick_recovery": "recovery",
+        "blocked_kick_return": "mishap_return",
+    }
+    for result in results:
+        if result["status"] != "passed":
+            continue
+        for report in result.get("engine_log", ()):
+            attempt = _field_goal_attempt(report)
+            if attempt is None:
+                continue
+            side, cell = attempt
+            outcome = outcome_labels.get(cast(str, report.get("outcome")), "other")
+            kind = _field_goal_cell_kind(cell)
+            if (
+                outcome == "other"
+                and kind in {"BK", "F"}
+                and report.get("outcome")
+                in {
+                    "return_touchdown",
+                    "punt_return",
+                }
+            ):
+                outcome = "mishap_return"
+            outcomes[outcome] += 1
+            cells[kind] += 1
+            team = result["teams"].get(side)
+            if team is not None:
+                by_team[team]["attempts"] += 1
+                by_team[team][outcome] += 1
+                by_team[team][kind] += 1
+    attempts = sum(outcomes.values())
+    return {
+        "attempts": attempts,
+        "outcomes": dict(outcomes),
+        "cells": dict(cells),
+        "mishap_attempts": cells["BK"] + cells["F"],
+        "by_team": {team: dict(counts) for team, counts in sorted(by_team.items())},
+    }
+
+
 def _summary(results: list[dict[str, Any]]) -> dict[str, Any]:
     standings: dict[str, dict[str, int]] = defaultdict(
         lambda: {"wins": 0, "losses": 0, "ties": 0, "points_for": 0, "points_against": 0}
@@ -757,11 +849,14 @@ def _summary(results: list[dict[str, Any]]) -> dict[str, Any]:
             key = (call["team_id"], call["role"], obs["down"], distance_band)
             calls[key][call["choice"]] += 1
             fallbacks[key] += bool(call.get("fallback", False))
+    field_goals = _field_goal_summary(results)
     return {
         "games": len(results),
         "passed": sum(result["status"] == "passed" for result in results),
         "failed": sum(result["status"] != "passed" for result in results),
         "fallbacks": sum(fallbacks.values()),
+        "field_goals": {key: value for key, value in field_goals.items() if key != "by_team"},
+        "field_goals_by_team": field_goals["by_team"],
         "standings": {team: standings[team] for team in sorted(standings)},
         "coaching_calls": [
             {
@@ -809,12 +904,36 @@ def run_local_season(
     master_seed: int = DEFAULT_MASTER_SEED,
     output_root: Path = DEFAULT_OUTPUT,
     progress: Callable[[int, int, dict[str, Any]], None] | None = None,
+    seasons_selected: set[int] | None = None,
+    teams_selected: set[str] | None = None,
 ) -> tuple[Path, dict[str, Any]]:
-    """Play every readable same-season team group and write private full-game logs."""
+    """Play readable same-season team groups and write private full-game logs.
+
+    ``seasons_selected``/``teams_selected`` narrow the cohort explicitly so an
+    audit can exclude a private or unreadable local team. The ordinary full run
+    remains fail-closed when any discovered bundle cannot be loaded.
+    """
     catalog = TeamCatalog(seasons_root)
-    entries = catalog.teams()
+    discovered = catalog.teams()
     if catalog.problems:
         raise ValueError("one or more local team bundles could not be loaded")
+    if seasons_selected is not None and not seasons_selected:
+        raise ValueError("at least one season must be selected")
+    selected = [
+        entry
+        for entry in discovered
+        if (seasons_selected is None or entry.season in seasons_selected)
+        and (teams_selected is None or entry.key in teams_selected)
+    ]
+    if teams_selected is not None:
+        known = {entry.key for entry in discovered}
+        missing = sorted(teams_selected - known)
+        if missing:
+            raise ValueError(f"selected teams are not discoverable: {missing[0]}")
+        seasons = {key.split("/")[0] for key in teams_selected}
+        if seasons_selected is not None and seasons != {str(season) for season in seasons_selected}:
+            raise ValueError("selected teams must belong to the one selected season")
+    entries = tuple(selected)
     groups: dict[int, list[TeamEntry]] = defaultdict(list)
     for entry in entries:
         groups[entry.season].append(entry)
@@ -858,6 +977,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--games-per-team", type=int, default=DEFAULT_GAMES_PER_TEAM)
     parser.add_argument("--seed", type=int, default=DEFAULT_MASTER_SEED)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument(
+        "--season",
+        type=int,
+        action="append",
+        help="limit to one season (repeatable); default is every readable season",
+    )
+    parser.add_argument(
+        "--team",
+        action="append",
+        help="limit to an exact season/slug team ID (repeatable); implies its season",
+    )
     args = parser.parse_args(argv)
 
     def show_progress(index: int, total: int, result: dict[str, Any]) -> None:
@@ -877,6 +1007,8 @@ def main(argv: list[str] | None = None) -> int:
             master_seed=args.seed,
             output_root=args.output,
             progress=show_progress,
+            seasons_selected=set(args.season) if args.season else None,
+            teams_selected=set(args.team) if args.team else None,
         )
     except (OSError, ValueError) as error:
         print(f"Local season audit failed: {error}", file=sys.stderr)
@@ -884,6 +1016,12 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"Local season audit: {summary['passed']}/{summary['games']} games passed; "
         f"{summary['failed']} failed. Private logs: {run_dir}"
+    )
+    goals = summary["field_goals"]
+    print(
+        f"  FG attempts: {goals['attempts']} | BK {goals['cells']['BK']} | "
+        f"F {goals['cells']['F']} | NG {goals['cells']['NG']} | "
+        f"numeric {goals['cells']['numeric']} | other {goals['cells']['other']}"
     )
     for result in summary["standings"]:
         record = summary["standings"][result]

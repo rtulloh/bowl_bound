@@ -12,6 +12,8 @@ from bowl_bound.models import (
     PenaltyTeam,
     Play,
     ResultKind,
+    SpecialTeamsCell,
+    SpecialTeamsColumn,
     SupplementalCell,
     TeamChart,
 )
@@ -83,6 +85,18 @@ def team_chart(
     plays = plays or {}
     if pat_good is not None:
         chart = with_pat_result(chart, pat_good)
+    special_teams = tuple(
+        SpecialTeamsCell(
+            record.column,
+            record.roll,
+            _with_legend_color(replace(yards(-7), kind=ResultKind.FUMBLE))
+            if record.column is SpecialTeamsColumn.FIELD_GOAL and record.roll == 10
+            else _with_legend_color(replace(yards(-7), kind=ResultKind.BLOCKED_KICK))
+            if record.column is SpecialTeamsColumn.FIELD_GOAL and record.roll == 19
+            else record.cell,
+        )
+        for record in chart.special_teams
+    )
     return replace(
         chart,
         name=name,
@@ -101,6 +115,7 @@ def team_chart(
         defense=tuple(
             DefensiveCell(r.defense, r.play, r.roll, yards(defense)) for r in chart.defense
         ),
+        special_teams=special_teams,
         pat_outcomes=chart.pat_outcomes,
     )
 

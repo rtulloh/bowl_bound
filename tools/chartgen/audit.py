@@ -244,13 +244,20 @@ def _inventory(
         ] += mass
         if cell.kind in {ResultKind.YARDS, ResultKind.NO_CHANGE}:
             gains[cell.yards if cell.yards is not None else 0] += mass
-        elif (
+        if (
             cell.kind in {ResultKind.FUMBLE, ResultKind.INTERCEPTION, ResultKind.BLOCKED_KICK}
             and cell.yards is not None
         ):
             locations[cell.kind.value][cell.yards] += mass
         oob_mass += mass if cell.out_of_bounds else 0
         reason = _placement_issue(section, column, cell)
+        if (
+            section == "special_teams"
+            and column == "field_goal"
+            and cell.kind is ResultKind.YARDS
+            and cell.yards == 0
+        ):
+            reason = "field-goal numeric zero"
         if color is None:
             reason = "unrecognized provenance color"
         elif cell.chart_color is not None and cell.chart_color is not color:
@@ -266,6 +273,35 @@ def _inventory(
                     "reason": reason,
                 }
             )
+    if section == "special_teams" and column == "field_goal":
+        present = {cell.kind for _, cell in cells}
+        for kind, reason in (
+            (ResultKind.BLOCKED_KICK, "field-goal block floor is missing"),
+            (ResultKind.FUMBLE, "field-goal fumble floor is missing"),
+        ):
+            if kind not in present:
+                issues.append(
+                    {
+                        "section": section,
+                        "column": column,
+                        "formation": formation,
+                        "row": None,
+                        "kind": kind.value,
+                        "reason": reason,
+                    }
+                )
+        for row, cell in cells:
+            if cell.kind in {ResultKind.BLOCKED_KICK, ResultKind.FUMBLE} and cell.yards != -7:
+                issues.append(
+                    {
+                        "section": section,
+                        "column": column,
+                        "formation": formation,
+                        "row": row,
+                        "kind": cell.kind.value,
+                        "reason": "field-goal mishap location must be -7",
+                    }
+                )
     return {
         "section": section,
         "column": column,

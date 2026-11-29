@@ -147,6 +147,12 @@ and 116 generated virtual-cell provenance CSVs are individually pinned in
 outputs and factual team identifiers, not source play narratives or private PDF
 chart copies. Original fictional samples remain CC0 and retain their two rosters.
 
+DATA-073 later rewrote only the field-goal column of these pinned files. Each
+column gained one owner-directed `BK -7` and one `F - 7`; in the 2002/2007 files,
+numeric zero rows became explicit `NG`. Those rows are gameplay defaults, not
+measured source rates; other cells and source scope are unchanged. The
+regenerated sample recipe is `sample-teams-v3`.
+
 The scoped distribution basis relies on SportsDataverse's
 [data-release store CC BY 4.0 declaration](https://github.com/sportsdataverse/sportsdataverse-data),
 not its software MIT license. Credit SportsDataverse/cfbfastR and the ESPN-source
@@ -169,7 +175,8 @@ committing them and pushing all pending changes upstream. This supplies current
 approval for exactly the 55-team calibrated 2002 cohort, not unrelated imports.
 `release/manifest.json` individually pins its 275 generated chart/provenance
 files and the 110 reviewed roster/source-note files previously approved under
-DATA-067. All 580 published 2007 generated-file pins remain unchanged.
+DATA-067. The same DATA-073 field-goal migration refreshed the 2002 pin hashes,
+but changed no other chart facts; it did not broaden this approval.
 
 The distribution basis is independently authored statistical transformations
 of factual event observations and factual roster names/positions, with original

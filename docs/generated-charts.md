@@ -3,7 +3,10 @@
 The v1.1.2 catalog adds [55 generated 2002 teams](#generated-2002-cohort) and
 eight generated 1972 Big Eight teams, with reviewed commentary rosters, for
 **181 playable teams** across the three seasons and original fictional samples.
-The published 2007 chart files are unchanged.
+DATA-073 replaces every released zero-range field-goal cell with an explicit
+`NG`, where the 1972 columns had none, and adds one owner-directed `BK -7` and
+one `F - 7` to every field-goal column. Those block/fumble rows are gameplay
+spice, not measured historical rates. All other chart cells are unchanged.
 
 ## Published 2007 cohort
 
@@ -54,9 +57,31 @@ declared authored priors, rather than claimed historical call-specific evidence.
 Missing locations and unidentified calls stay unknown.
 
 The update changes 789 INT catch-depth values while preserving the INT slots
-and frequencies, priorities, flags and other football facts. Supplemental,
-special-teams, PAT and recovery semantics are unchanged. The independent gate
+and frequencies, priorities, flags and other football facts. The independent gate
 checks exact finite depth allocation as well as the preserved event budgets.
+
+## Field-goal columns
+
+Every shipped field-goal column now has a legal, explicit result in each row:
+
+- A numeric range is kept only when the modeled curve can justify a positive
+  distance. Zero is never written; a row that cannot convert is explicit `NG`,
+  a known no-good result.
+- Every chart has at least one `BK -7` and one `F - 7`. This is the
+  owner-requested floor for fun, not a measured source rate. Both tokens enter
+  the ordinary block/fumble recovery resolver at a realistic location.
+- Additional block/fumble rows are allowed only when measured PBP support
+  exceeds the floor. The generator converts the observed rate to exact 1/216
+  dice mass and records the requested/represented mass, row count and
+  quantization error in its receipt. Existing source penalty cells and existing
+  source mishap rows are preserved; they are not replaced to make room.
+- `tools/chartgen/repair_field_goals.py` is the bounded migration for cohorts
+  whose normalized PBP is not in the checkout. It preserves every non-field-goal
+  cell, writes virtual owner-floor provenance, rejects an absent numeric row,
+  and refuses to guess when a team belongs to no unique manifest pin group.
+
+The loader and generated-chart audit reject a numeric zero field goal and
+require the block/fumble floor, so a future generation cannot silently regress.
 
 The release pins exactly 464 chart files and 116 virtual-cell provenance CSVs in
 [the exact release manifest](../release/manifest.json). Each generated team has one

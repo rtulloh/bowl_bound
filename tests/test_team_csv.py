@@ -55,6 +55,15 @@ def evidence(text: str = "source", rgb: tuple[int, int, int] = (0, 255, 0)) -> P
 
 def chart(name: str = "Ohio State") -> TeamChart:
     cell = NormalizedCell(ResultKind.YARDS, evidence(), yards=1, chart_color=ChartColor.GREEN)
+    blocked = NormalizedCell(
+        ResultKind.BLOCKED_KICK,
+        evidence("BK -7", (255, 0, 0)),
+        yards=-7,
+        chart_color=ChartColor.RED,
+    )
+    fumble = NormalizedCell(
+        ResultKind.FUMBLE, evidence("F - 7", (255, 0, 0)), yards=-7, chart_color=ChartColor.RED
+    )
     return TeamChart(
         1,
         name,
@@ -70,7 +79,21 @@ def chart(name: str = "Ohio State") -> TeamChart:
             for r in range(10, 40)
         ),
         tuple(DefensiveCell(d, p, r, cell) for d in Defense for p in Play for r in range(1, 6)),
-        tuple(SpecialTeamsCell(c, r, cell) for c in SpecialTeamsColumn for r in range(10, 40)),
+        tuple(
+            SpecialTeamsCell(
+                c,
+                r,
+                (
+                    blocked
+                    if c is SpecialTeamsColumn.FIELD_GOAL and r == 10
+                    else fumble
+                    if c is SpecialTeamsColumn.FIELD_GOAL and r == 11
+                    else cell
+                ),
+            )
+            for c in SpecialTeamsColumn
+            for r in range(10, 40)
+        ),
         tuple(
             PatOutcome(
                 r,
@@ -466,3 +489,90 @@ def test_load_team_refuses_a_folder_that_belongs_to_another_team(tmp_path: Path)
     _write_team(season, "miami-florida")
     with pytest.raises(TeamFormatError):
         load_team(season, "miami-florida")
+
+
+def test_loader_rejects_numeric_zero_field_goal() -> None:
+    team = chart()
+    meta = metadata()
+    files = team_to_files(team, meta)
+    lines = files["special.csv"].splitlines()
+    header = lines[0].split(",")
+    column = header.index("Field Goal")
+    row = lines[1].split(",")
+    row[column] = "0"
+    lines[1] = ",".join(row)
+    files["special.csv"] = "\n".join(lines) + "\n"
+    # Replace the provenance token so the cell grammar itself is valid.
+    provenance = provenance_to_csv(team, meta)
+    provenance = provenance.replace(
+        "special_teams,field_goal,,10,1,0.0,0.0,1.0,1.0,35,0,255,0",
+        "special_teams,field_goal,,10,1,0.0,0.0,1.0,1.0,0,0,255,0",
+    )
+    with pytest.raises(TeamFormatError, match="field-goal numeric zero"):
+        team_from_files(files, provenance)
+
+
+@pytest.mark.parametrize(
+    ("kind", "reason"),
+    [
+        (ResultKind.BLOCKED_KICK, "field-goal block floor is missing"),
+        (ResultKind.FUMBLE, "field-goal fumble floor is missing"),
+    ],
+)
+def test_loader_requires_field_goal_mishap_floor(kind: ResultKind, reason: str) -> None:
+    team = chart()
+    record = next(
+        r
+        for r in team.special_teams
+        if r.column is SpecialTeamsColumn.FIELD_GOAL and r.cell.kind is kind
+    )
+    ordinary = NormalizedCell(
+        ResultKind.YARDS, evidence("25"), yards=25, chart_color=ChartColor.GREEN
+    )
+    altered = replace(
+        team,
+        special_teams=tuple(
+            replace(r, cell=ordinary) if r is record else r for r in team.special_teams
+        ),
+    )
+    with pytest.raises(TeamFormatError, match=reason):
+        team_from_files(team_to_files(altered, metadata()), provenance_to_csv(altered, metadata()))
+
+
+def test_loader_requires_field_goal_mishap_location() -> None:
+    team = chart()
+    record = next(
+        r
+        for r in team.special_teams
+        if r.column is SpecialTeamsColumn.FIELD_GOAL and r.cell.kind is ResultKind.BLOCKED_KICK
+    )
+    altered = replace(
+        team,
+        special_teams=tuple(
+            replace(r, cell=replace(r.cell, yards=-5)) if r is record else r
+            for r in team.special_teams
+        ),
+    )
+    with pytest.raises(TeamFormatError, match="field-goal mishap location"):
+        team_from_files(team_to_files(altered, metadata()), provenance_to_csv(altered, metadata()))
+
+
+def test_loader_legacy_migration_flag_allows_missing_floor() -> None:
+    team = chart()
+    zero = NormalizedCell(ResultKind.YARDS, evidence("0"), yards=0, chart_color=ChartColor.GREEN)
+    altered = replace(
+        team,
+        special_teams=tuple(
+            replace(r, cell=zero) if r.column is SpecialTeamsColumn.FIELD_GOAL else r
+            for r in team.special_teams
+        ),
+    )
+    files = team_to_files(altered, metadata())
+    provenance = provenance_to_csv(altered, metadata())
+
+    with pytest.raises(TeamFormatError, match="field-goal numeric zero"):
+        team_from_files(files, provenance)
+    assert team_from_files(files, provenance, _allow_legacy_field_goal_zero=True) == (
+        altered,
+        metadata(),
+    )

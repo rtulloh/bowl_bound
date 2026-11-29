@@ -60,12 +60,29 @@ def test_special_teams_season_policy_rejects_unsupported_values(season: object) 
 
 def special_chart(name: str, **cells: NormalizedCell) -> object:
     chart = team_chart(name)
+    blocked = NormalizedCell(
+        ResultKind.BLOCKED_KICK,
+        replace(provenance(), original_text="BK -7", rgb_color=(255, 0, 0)),
+        yards=-7,
+    )
+    fumble = NormalizedCell(
+        ResultKind.FUMBLE,
+        replace(provenance(), original_text="F - 7", rgb_color=(255, 0, 0)),
+        yards=-7,
+    )
+
+    def cell(record: SpecialTeamsCell) -> NormalizedCell:
+        if record.column.value == "field_goal" and "field_goal" in cells:
+            if record.roll == 19:
+                return blocked
+            if record.roll == 20:
+                return fumble
+        return cells.get(record.column.value, record.cell)
+
     return replace(
         chart,
         special_teams=tuple(
-            SpecialTeamsCell(
-                record.column, record.roll, cells.get(record.column.value, record.cell)
-            )
+            SpecialTeamsCell(record.column, record.roll, cell(record))
             for record in chart.special_teams
         ),
     )
@@ -948,3 +965,21 @@ def test_field_goal_wrapper_uses_the_opponents_return_chart_after_a_block() -> N
     )
     assert result.state == FieldState(Possession.AWAY, 46, 1, 10)
     assert result.trace[-1].team_name == "R"
+
+
+def test_blocked_field_goal_uses_a_blocked_kick_return_outcome_not_punt_return() -> None:
+    receiving = special_chart("R", interception_return=yards(9))
+    result = resolve_field_goal(
+        FieldState(Possession.HOME, 40, 4, 8),
+        replace(
+            special_chart(
+                "K", field_goal=NormalizedCell(ResultKind.BLOCKED_KICK, provenance(), yards=-7)
+            ),
+            recovery_range=range(10, 27),
+        ),
+        ScriptedDice([OffensiveRoll(1, 0, 0), OffensiveRoll(3, 0, 0), OffensiveRoll(1, 1, 0)]),
+        receiving=receiving,
+    )
+
+    assert result.outcome is SpecialTeamsOutcome.BLOCKED_KICK_RETURN
+    assert result.state == FieldState(Possession.AWAY, 44, 1, 10)

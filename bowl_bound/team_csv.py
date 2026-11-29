@@ -49,6 +49,7 @@ PLACEHOLDER_TEAM_FILE_VERSION = 5
 LOCAL_PLACEHOLDER_POWER_RATING = 200.0
 PROVENANCE_DIR = "provenance"
 DEFENSE_CHART_MARKERS = frozenset({"W", "FBO", "SPBO", "XWC"})
+FIELD_GOAL_MISHAP_LOCATION = -7
 _NAMED_RESULT_KINDS = frozenset(
     kind for legend in CELL_LEGEND.values() for _, kind in legend.named_tokens
 )
@@ -550,7 +551,7 @@ def _yaml(text: str) -> dict[str, object]:
 
 
 def team_from_files(
-    files: Mapping[str, str], provenance_csv: str
+    files: Mapping[str, str], provenance_csv: str, *, _allow_legacy_field_goal_zero: bool = False
 ) -> tuple[TeamChart, TeamFileMetadata]:
     if set(files) != set(TEAM_FILES):
         raise TeamFormatError("files row 0: required file set")
@@ -729,21 +730,39 @@ def team_from_files(
             )
     sp = []
     pa = []
+    field_goal_kinds: dict[ResultKind, list[int]] = {
+        ResultKind.BLOCKED_KICK: [],
+        ResultKind.FUMBLE: [],
+    }
     for n, row in enumerate(s, 2):
         r = _num(row[0], "special.csv", n)
         if r != n + 8 or row[-1] not in {"", "NG"}:
             raise _err("special.csv", n, "invalid special row")
         for c, z in zip(_SPECIAL, row[1:7], strict=True):
-            sp.append(
-                SpecialTeamsCell(
-                    c,
-                    r,
-                    _parse_cell_at(z, prov["special_teams", c.value, "", r], "special.csv", n),
-                )
-            )
+            cell = _parse_cell_at(z, prov["special_teams", c.value, "", r], "special.csv", n)
+            if (
+                c is SpecialTeamsColumn.FIELD_GOAL
+                and cell.kind is ResultKind.YARDS
+                and cell.yards == 0
+                and not _allow_legacy_field_goal_zero
+            ):
+                raise _err("special.csv", n, "field-goal numeric zero")
+            if c is SpecialTeamsColumn.FIELD_GOAL:
+                if cell.kind in field_goal_kinds:
+                    field_goal_kinds[cell.kind].append(r)
+                if (
+                    cell.kind is ResultKind.BLOCKED_KICK or cell.kind is ResultKind.FUMBLE
+                ) and cell.yards != FIELD_GOAL_MISHAP_LOCATION:
+                    raise _err("special.csv", n, "field-goal mishap location")
+            sp.append(SpecialTeamsCell(c, r, cell))
         pat_provenance = prov["pat", "pat", "", r]
         _validate_cell_at(row[-1], pat_provenance, "special.csv", n)
         pa.append(PatOutcome(r, row[-1] == "", pat_provenance))
+    if not _allow_legacy_field_goal_zero:
+        if not field_goal_kinds[ResultKind.BLOCKED_KICK]:
+            raise _err("special.csv", 0, "field-goal block floor is missing")
+        if not field_goal_kinds[ResultKind.FUMBLE]:
+            raise _err("special.csv", 0, "field-goal fumble floor is missing")
     try:
         return TeamChart(
             1,
@@ -760,7 +779,9 @@ def team_from_files(
         raise _err("team.yaml", 0, "invalid chart") from e
 
 
-def load_team(season_dir: Path, folder_name: str) -> tuple[TeamChart, TeamFileMetadata]:
+def load_team(
+    season_dir: Path, folder_name: str, *, _allow_legacy_field_goal_zero: bool = False
+) -> tuple[TeamChart, TeamFileMetadata]:
     """Load ``<season>/<folder_name>/`` plus ``<season>/provenance/<folder_name>.csv``.
 
     ``folder_name`` is the slug from :func:`team_folder_name`; the real team name is read
@@ -783,7 +804,11 @@ def load_team(season_dir: Path, folder_name: str) -> tuple[TeamChart, TeamFileMe
         for p in paths:
             with p.open(encoding="utf-8", newline="") as handle:
                 texts.append(handle.read())
-        result = team_from_files(dict(zip(TEAM_FILES, texts[:-1], strict=True)), texts[-1])
+        result = team_from_files(
+            dict(zip(TEAM_FILES, texts[:-1], strict=True)),
+            texts[-1],
+            _allow_legacy_field_goal_zero=_allow_legacy_field_goal_zero,
+        )
     except (OSError, UnicodeError) as e:
         raise TeamFormatError("team files row 0: unreadable") from e
     if result[0].season != season or team_folder_name(result[0].name) != folder_name:

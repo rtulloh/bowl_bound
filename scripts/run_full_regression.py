@@ -44,6 +44,7 @@ class RegressionOptions:
     skip_chart_audit: bool = False
     skip_python: bool = False
     no_install: bool = False
+    python_workers: int | None = None
 
 
 @dataclass(frozen=True)
@@ -192,6 +193,8 @@ def _interpreter(options: RegressionOptions, root: Path, *, needed: bool) -> Pat
 def _validate(options: RegressionOptions, root: Path) -> Path:
     if not root.is_dir():
         raise RegressionConfigurationError(f"Repository root does not exist: {root}")
+    if options.python_workers is not None and options.python_workers < 1:
+        raise RegressionConfigurationError("python workers must be at least one")
     needs_frontend = not options.skip_frontend or not options.skip_e2e
     if needs_frontend:
         frontend = root / "frontend"
@@ -244,8 +247,11 @@ def _steps(executable: Path, temporary: Path, options: RegressionOptions) -> lis
     audit_report = temporary / "generated-chart-audit.json"
     seasons = temporary / "e2e-seasons"
     seasons.mkdir(parents=True, exist_ok=True)
+    pytest_command = [python, "-m", "pytest", "-q"]
+    if options.python_workers is not None:
+        pytest_command += ["-n", str(options.python_workers), "--dist", "loadgroup"]
     python_steps = [
-        Step("Python tests", (python, "-m", "pytest", "-q")),
+        Step("Python tests", tuple(pytest_command)),
         Step("Python lint", (python, "-m", "ruff", "check", ".")),
         Step("Python format", (python, "-m", "ruff", "format", "--check", ".")),
         Step("Python dependency check", (python, "-m", "pip", "check")),
@@ -401,6 +407,11 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--no-install", action="store_true", help="skip npm ci and Playwright install"
     )
+    parser.add_argument(
+        "--python-workers",
+        type=int,
+        help="run pytest under xdist with this many workers (CI uses -n 2 --dist=loadgroup)",
+    )
     return parser.parse_args(argv)
 
 
@@ -416,6 +427,7 @@ def main(argv: list[str] | None = None, *, runner: CommandExecutor | None = None
         skip_chart_audit=args.skip_chart_audit,
         skip_python=args.skip_python,
         no_install=args.no_install,
+        python_workers=args.python_workers,
     )
     try:
         report = run_regression(ROOT, options, runner)

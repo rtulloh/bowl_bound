@@ -174,6 +174,27 @@ def test_special_calls_name_only_established_roles_and_preserve_final_spot(
     assert ". the " not in text
 
 
+def test_blocked_field_goal_return_keeps_factual_recovery_commentary() -> None:
+    from tests.test_commentary_special import names
+
+    original = report()
+    value = replace(
+        original,
+        statistics=PlayStatistics(),
+        outcome="blocked_kick_return",
+        description="Engine blocked-kick recovery facts. Away ball at the home 44.",
+        trace=(
+            TraceEntry("field_goal", "ignored", "", None, {}, ""),
+            TraceEntry("blocked_kick_recovery", "ignored", "", None, {}, ""),
+        ),
+    )
+
+    text = narrate_report(value, names("H"), names("A"))
+
+    assert text == value.commentary == value.description
+    assert "punt" not in text.lower()
+
+
 @pytest.mark.parametrize(
     "kind,yards,outcome",
     [

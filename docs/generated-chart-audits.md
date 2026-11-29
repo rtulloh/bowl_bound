@@ -5,6 +5,12 @@ files and load every selected team through the runtime chart codec. A fresh
 catalog check runs before the longer CI regression and again on the staged
 installer inputs. It does not use private source qualification records.
 
+The catalog check enforces the DATA-073 field-goal contract on every pinned
+team: no numeric zero range, at least one `BK` and one `F`, and both mishap
+locations at `-7`. It fails closed with the team key. The semantic chart audit
+performs the same checks before a candidate can claim structural readiness; the
+generator and CSV loader reject a numeric zero as well.
+
 ```sh
 python -m scripts.audit_generated_charts --catalog-only --report private-data/release-audit/catalog.json
 ```
@@ -35,6 +41,8 @@ Neither audit consumes a prior pass report.
   preserved. Nonnumeric response changes cannot hide behind plausible means.
 - Offense, supplemental, special-teams, PAT, recovery and team metadata retain
   their accepted baseline file hashes. Existing corrected OOB facts remain pinned.
+  A reviewed field-goal migration deliberately renews only the affected special
+  and provenance hashes; it does not silently rebase any other baseline fact.
 - The actual priority resolver gives the declared directional benefits and costs
   for ordinary gain controls 4, 10 and 18. Every formation pair needs counterplay
   across offensive calls. The A anchor may retain equal pass columns; universal

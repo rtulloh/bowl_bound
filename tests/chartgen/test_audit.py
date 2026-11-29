@@ -215,3 +215,83 @@ def test_matching_but_semantically_wrong_color_requires_authoritative_codec_chec
     report = audit_chart(altered)
     assert not report["structural_ready"]
     assert any(issue["section"] == "bundle" for issue in report["semantic_issues"])
+
+
+def test_semantic_audit_rejects_numeric_zero_field_goal() -> None:
+    from tools.chartgen.audit import audit_chart
+
+    original = chart("Cedar Valley")
+    record = next(r for r in original.special_teams if r.column is SpecialTeamsColumn.FIELD_GOAL)
+    altered = replace(
+        original,
+        special_teams=tuple(
+            replace(r, cell=replace(r.cell, kind=ResultKind.YARDS, yards=0)) if r is record else r
+            for r in original.special_teams
+        ),
+    )
+    report = audit_chart(altered)
+    assert not report["structural_ready"]
+    assert any(
+        issue["column"] == "field_goal" and issue["reason"] == "field-goal numeric zero"
+        for issue in report["semantic_issues"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("kind", "reason"),
+    [
+        (ResultKind.BLOCKED_KICK, "field-goal block floor is missing"),
+        (ResultKind.FUMBLE, "field-goal fumble floor is missing"),
+    ],
+)
+def test_semantic_audit_requires_field_goal_mishap_floor(kind: ResultKind, reason: str) -> None:
+    from tools.chartgen.audit import audit_chart
+
+    original = chart("Cedar Valley")
+    altered = replace(
+        original,
+        special_teams=tuple(
+            replace(
+                r,
+                cell=replace(
+                    r.cell,
+                    kind=ResultKind.YARDS,
+                    yards=20,
+                    chart_color=ChartColor.GREEN,
+                ),
+            )
+            if r.column is SpecialTeamsColumn.FIELD_GOAL and r.cell.kind is kind
+            else r
+            for r in original.special_teams
+        ),
+    )
+    report = audit_chart(altered)
+    assert not report["structural_ready"]
+    assert any(
+        issue["column"] == "field_goal" and issue["reason"] == reason
+        for issue in report["semantic_issues"]
+    )
+
+
+def test_semantic_audit_requires_realistic_field_goal_mishap_location() -> None:
+    from tools.chartgen.audit import audit_chart
+
+    original = chart("Cedar Valley")
+    record = next(
+        r
+        for r in original.special_teams
+        if r.column is SpecialTeamsColumn.FIELD_GOAL and r.cell.kind is ResultKind.BLOCKED_KICK
+    )
+    altered = replace(
+        original,
+        special_teams=tuple(
+            replace(r, cell=replace(r.cell, yards=0)) if r is record else r
+            for r in original.special_teams
+        ),
+    )
+    report = audit_chart(altered)
+    assert not report["structural_ready"]
+    assert any(
+        issue["reason"] == "field-goal mishap location must be -7"
+        for issue in report["semantic_issues"]
+    )

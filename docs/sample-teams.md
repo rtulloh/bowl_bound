@@ -35,11 +35,18 @@ in an isolated catalog. No historical/private folder is distributed or broadly u
 
 Existing differing files or symlink destinations are refused, never overwritten.
 Identical samples may be installed repeatedly. Historical folders are untouched.
-Provenance identifies sample-teams-v2; page/coordinates are explicitly synthetic
+Provenance identifies sample-teams-v3; page/coordinates are explicitly synthetic
 schema placeholders and are not assertions that a PDF exists. The source digest
 identifies the versioned recipe, not a historical PDF. Synthetic RGB values match
 each serialized cell's legend color for strict bundle validation; they are not
 measurements from a source document.
+
+Recipe v3 gives both field-goal columns the owner-directed `BK -7` and `F - 7`
+spice rows while keeping every other special-teams value numeric. It replaces v2
+because generated chart/provenance bytes changed. Existing v2 sample saves
+cannot be replayed against v3 charts; finish with an unchanged v2 catalog or
+start a fresh v3 game. The block and fumble rates remain gameplay defaults, not
+claims about the fictional teams' measured behavior.
 
 ## Redistribution
 
@@ -73,12 +80,15 @@ Bowl Bound rules or claims of historical calibration. Safeties near the offense�
 own goal line remain possible and correct. Full Priority Chart/variable/rare-event
 coverage remains in dedicated synthetic engine tests rather than playable teams.
 
-Recipe v2 corrects v1’s indiscriminate stress-cell placement. IDs remain unchanged,
-but chart/provenance fingerprints change: **v1 sample saves cannot be replayed
-against v2 charts**. Finish with an unchanged v1 catalog or start a fresh v2 game;
-never edit save hashes to bypass validation. On 2026-10-26 the owner explicitly
-authorized replacing the fictional charts and restarting the local game. No
-historical teams or engine chart interpretations change.
+Recipe v2 corrected v1’s indiscriminate stress-cell placement, and recipe v3
+adds the field-goal mishap floor. IDs remain unchanged, but chart/provenance
+fingerprints change: **v1 chart saves cannot be replayed against v2, and v2 saves
+cannot be replayed against v3**. Finish with an unchanged earlier catalog or start
+a fresh v3 game; never edit save hashes to bypass validation. On 2026-10-26 the
+owner explicitly authorized replacing the fictional charts and restarting the
+local game, and the DATA-073 field-goal contract is the same kind of authorized
+sample-chart replacement. No historical teams or engine chart interpretations
+change.
 
 ## Release builds
 

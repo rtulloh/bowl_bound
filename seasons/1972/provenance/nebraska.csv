@@ -16,7 +16,7 @@ special_teams,kickoff_return,,10,1,0.0,0.0,1.0,1.0,28,0,255,0
 special_teams,punt,,10,1,0.0,0.0,1.0,1.0,38,0,255,0
 special_teams,punt_return,,10,1,0.0,0.0,1.0,1.0,8,0,255,0
 special_teams,interception_return,,10,1,0.0,0.0,1.0,1.0,20,0,255,0
-special_teams,field_goal,,10,1,0.0,0.0,1.0,1.0,35,0,255,0
+special_teams,field_goal,,10,10,0.0,0.0,1.0,1.0,F - 7 [owner-requested-bk-f-floor-v1],255,0,0
 pat,pat,,10,1,0.0,0.0,1.0,1.0,NG,255,0,0
 offense,1,,11,1,1.0,17.0,2.0,18.0,2,0,255,0
 offense,2,,11,1,2.0,17.0,3.0,18.0,0,0,255,0
@@ -187,7 +187,7 @@ special_teams,kickoff_return,,19,1,0.0,0.0,1.0,1.0,21,0,255,0
 special_teams,punt,,19,1,0.0,0.0,1.0,1.0,47,0,255,0
 special_teams,punt_return,,19,1,0.0,0.0,1.0,1.0,17,0,255,0
 special_teams,interception_return,,19,1,0.0,0.0,1.0,1.0,10,0,255,0
-special_teams,field_goal,,19,1,0.0,0.0,1.0,1.0,44,0,255,0
+special_teams,field_goal,,19,19,0.0,0.0,1.0,1.0,BK -7 [owner-requested-bk-f-floor-v1],255,0,0
 pat,pat,,19,1,0.0,0.0,1.0,1.0,G,255,255,255
 offense,1,,20,1,1.0,20.0,2.0,21.0,2,0,255,0
 offense,2,,20,1,2.0,20.0,3.0,21.0,0,0,255,0

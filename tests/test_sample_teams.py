@@ -24,7 +24,7 @@ def test_samples_are_complete_distinct_original_and_round_trip(tmp_path: Path) -
         assert len(restored.supplemental) == 90
         assert len(restored.special_teams) == 180
         assert "Original fictional" in meta.defense_label
-        assert all(r.cell.provenance.filename == "sample-teams-v2" for r in chart.offense)
+        assert all(r.cell.provenance.filename == "sample-teams-v3" for r in chart.offense)
         assert len({r.cell.yards for r in chart.offense}) > 8
     client = TestClient(create_app(tmp_path))
     assert [t["id"] for t in client.get("/api/teams").json()["teams"]] == sorted(ids)
