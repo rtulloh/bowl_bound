@@ -1,17 +1,19 @@
 ---
 id: DATA-078
 title: Return fumble locations use net return yards, producing impossible cells
-status: open
+status: resolved
 priority: High
 milestone: '46'
 created-at: 2026-11-29
-resolved-at: null
+resolved-at: 2026-11-30
 closed-at: null
 tags:
 - reproduced
+- resolved
 links:
 - RULE-047
-commits: []
+commits:
+- 96d17ea
 ---
 
 ## Description
