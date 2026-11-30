@@ -297,3 +297,22 @@ it('shows the final score and team statistics when the game ends', async () => {
   expect(screen.queryByTestId('football-field')).toBeNull()
   expect(screen.queryByTestId('play-area')).toBeNull()
 })
+it('keeps the committed scoring play prominent while the automatic kickoff is next', async () => {
+  api.snap.mockResolvedValue({
+    view: view({
+      score: { home: 7, away: 0 },
+      log: [report({ number: 1, outcome: 'touchdown', description: 'TOUCHDOWN, Alpha Tech!', state_after: null })],
+      scoring: [{ number: 1, play_number: 1, team: 'Alpha Tech', kind: 'touchdown', points: 6 }],
+    }),
+    report: report({ number: 2, called_play: 'Kickoff', resolved_play: 'Kickoff', description: 'Alpha Tech kickoff.' }),
+  })
+  await start()
+  fireEvent.click(screen.getByTestId('offense-play-1'))
+  fireEvent.click(screen.getByTestId('defense-play-a'))
+  const spotlight = await screen.findByTestId('scoring-spotlight')
+  expect(spotlight).toHaveTextContent('SCORE! Alpha Tech 7–0')
+  expect(spotlight).toHaveTextContent('TOUCHDOWN +6')
+  expect(spotlight).toHaveTextContent('TOUCHDOWN, Alpha Tech!')
+  expect(spotlight).not.toHaveTextContent('Alpha Tech kickoff.')
+  expect(screen.getByTestId('result-description')).toHaveTextContent('Alpha Tech kickoff.')
+})

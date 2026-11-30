@@ -149,6 +149,8 @@ for (const conversion of ['kick', 'two']) {
     }
     await expect(page.getByTestId('home-score')).toHaveText('6')
     await expect(page.getByTestId('result-panel').getByText('Touchdown', { exact: true })).toBeVisible()
+    await expect(page.getByTestId('scoring-spotlight')).toContainText('SCORE! Alpha Tech 6–0')
+    await expect(page.getByTestId('scoring-spotlight')).toContainText('TOUCHDOWN +6')
     const badge = page.getByTestId('log-entry').first().getByText('Touchdown', { exact: true })
     await expect(badge).toBeVisible()
     await expectReadable(badge)
@@ -165,6 +167,13 @@ for (const conversion of ['kick', 'two']) {
       await expect(page.getByTestId('home-score')).toHaveText('7')
     }
     await expect(page.getByTestId('scoring-event')).toHaveCount(2)
+    if (conversion === 'kick') {
+      await expect(page.getByTestId('scoring-spotlight')).toContainText('SCORE! Alpha Tech 7–0')
+      await expect(page.getByTestId('scoring-spotlight')).toContainText('TOUCHDOWN +6')
+    } else {
+      await expect(page.getByTestId('scoring-spotlight')).toContainText('SCORE! Alpha Tech 8–0')
+      await expect(page.getByTestId('scoring-spotlight')).toContainText('TWO-POINT +2')
+    }
     await expect(page.getByTestId('session-status')).toContainText('Kickoff required')
     await expect(page.getByTestId('special-play-kickoff')).toBeEnabled()
     await expect(page.getByTestId('snap')).toHaveCount(0)

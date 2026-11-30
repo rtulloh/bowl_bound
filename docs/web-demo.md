@@ -80,6 +80,15 @@ audit** preserves recorded opening/overtime rolls. Kick summaries identify teams
 landing spot/depth, return distance and resulting possession/spot. Required
 choices name the deciding team and move keyboard focus to an enabled choice.
 Play buttons expose their selected state; new plays always require fresh calls.
+A prominent scoring spotlight above the field shows the latest committed
+engine score play, its team, kind, points, total score and engine description.
+It stays visible while the conversion or automatic kickoff follows, so a
+touchdown is not hidden by the next snap; a following PAT leaves the touchdown
+headline in place, while a two-point result or another score replaces it. The
+spotlight is presentation only: it never animates, delays or alters an engine
+action, and it disappears on the Final screen, which keeps the full scoring
+ledger.
+
 High-contrast event badges emphasize existing recorded fumble recovery, interception,
 touchdown and breakaway-roll facts in the latest result and play log. A pending
 interception is labeled as a decision, not a committed turnover. A breakaway
