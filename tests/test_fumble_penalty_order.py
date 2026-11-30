@@ -24,7 +24,7 @@ from bowl_bound.save_game import (
     dumps_game,
     loads_game,
 )
-from bowl_bound.session import PlaySession
+from bowl_bound.session import PlaySession, _end_zone_ball_from_left
 from bowl_bound.team_catalog import TeamCatalog
 from tests.synthetic_teams import metadata, team_chart, yards
 from tests.test_models import provenance
@@ -197,6 +197,9 @@ def test_end_zone_recovery_choice_and_save_precede_original_penalty(decision: st
     )
     saved.snap("1", "A")
     assert [c.id for c in saved.view().pending.choices] == ["end_zone:return", "end_zone:touchback"]
+    # The recovered team (away) is two yards deep in its own (right) end zone:
+    # spot 5 - 7 = -2. The marker must follow the recovery, not stay pre-snap.
+    assert saved.view().pending.pending_ball_from_left == 102
 
     def resolve(key: str) -> TeamChart:
         return home if key.endswith("home") else away
@@ -573,3 +576,23 @@ def test_prepared_own_return_penalty_retains_stat_credit_until_original_choice(
         assert completed.state_after.yards_to_goal == 70
         assert session.view().statistics.home.rushing_attempts == 0
     assert dice.offensive() == OffensiveRoll(2, 2, 2)
+
+
+@pytest.mark.parametrize(
+    ("possession", "depth", "coordinate"),
+    [
+        (Possession.HOME, 0, 0),
+        (Possession.HOME, 3, -3),
+        (Possession.HOME, 9, -9),
+        (Possession.AWAY, 0, 100),
+        (Possession.AWAY, 3, 103),
+        (Possession.AWAY, 9, 109),
+        (Possession.HOME, -4, 0),
+        (Possession.AWAY, 25, 109),
+    ],
+)
+def test_end_zone_ball_coordinate_follows_recovery_depth(
+    possession: Possession, depth: int, coordinate: int
+) -> None:
+    """Home extends left of 0 and away extends past 100; depth clips to the end zone."""
+    assert _end_zone_ball_from_left(possession, depth) == coordinate

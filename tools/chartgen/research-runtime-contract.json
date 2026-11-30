@@ -33,7 +33,7 @@
     "bowl_bound/sample_teams.py": "709c5309b2ecf9373c91481b0302869de4b1fd6ab39a404c39d709b3cdc5fdfa",
     "bowl_bound/save_game.py": "f9ffc866bc015661294e2236aaefff2f565142215f73f4dae5296f649dd4efe2",
     "bowl_bound/scoring.py": "ecf47e45a2f78b16c3da4da43d81f6785fcd23fbf24701f10bb34aa994e042b0",
-    "bowl_bound/session.py": "3a7c0f44d13eeea91858ffb9584a0d070bb3e56c2870ec64d2a2f6181824bac3",
+          "bowl_bound/session.py": "24d0ab16ca5143a0b81159ed3b0308d71f226feaf8dfd5f419bbbd4ceafeee50",
     "bowl_bound/special_teams.py": "cc841bc9b9e798eaacb65cb3d242a7e117724687aebb05bbc062bc30bc6a2fb7",
     "bowl_bound/statistics.py": "5db622bb087363932e2b937e87842711940d914220f1055c3c2908a169e1c070",
     "bowl_bound/team_catalog.py": "c948f6d60b1e821a6f3bbe379698be30bed996c2d081982144934832051627d3",

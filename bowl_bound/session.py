@@ -1773,6 +1773,9 @@ class PlaySession:
                     PenaltyChoice("end_zone:touchback", "Take a touchback", True),
                 ),
                 chooser_side=recovery_possession.value,
+                pending_ball_from_left=_end_zone_ball_from_left(
+                    recovery_possession, turnover.end_zone_recovery.depth
+                ),
             )
             self._pending = _PendingDecision(
                 PreparedPlay(resolution),
@@ -2200,6 +2203,21 @@ class PlaySession:
             ball_from_left=ball,
             first_down_from_left=first_down,
         )
+
+
+def _end_zone_ball_from_left(possession: Possession, depth: int) -> int:
+    """Engine-owned field coordinate of a ball recovered in the end zone.
+
+    ``depth`` counts yards from the recovering team's own goal line, so the spot
+    sits inside that team's own end zone. The home goal line is at 0 and extends
+    left, while the away goal line is at 100 and extends right; the drawn field
+    clips the overflow into its end-zone bands. The presentation draws from this
+    coordinate and never rebuilds the recovery spot from the frozen pre-snap state.
+    """
+    clamped = min(max(depth, 0), MAX_END_ZONE_DEPTH)
+    if possession is Possession.HOME:
+        return -clamped
+    return GOAL_LINE + clamped
 
 
 def _actions(
