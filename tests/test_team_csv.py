@@ -576,3 +576,26 @@ def test_loader_legacy_migration_flag_allows_missing_floor() -> None:
         altered,
         metadata(),
     )
+
+
+def test_loader_requires_plausible_return_fumble_location() -> None:
+    team = chart()
+    record = next(
+        r for r in team.special_teams if r.column is SpecialTeamsColumn.PUNT_RETURN and r.roll == 12
+    )
+    impossible = NormalizedCell(
+        ResultKind.FUMBLE, evidence("F - 54", (255, 0, 0)), yards=-54, chart_color=ChartColor.RED
+    )
+    altered = replace(
+        team,
+        special_teams=tuple(
+            replace(r, cell=impossible) if r is record else r for r in team.special_teams
+        ),
+    )
+    with pytest.raises(TeamFormatError, match="return fumble location"):
+        team_from_files(team_to_files(altered, metadata()), provenance_to_csv(altered, metadata()))
+    assert team_from_files(
+        team_to_files(altered, metadata()),
+        provenance_to_csv(altered, metadata()),
+        _allow_implausible_return_fumble=True,
+    ) == (altered, metadata())

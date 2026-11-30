@@ -55,6 +55,7 @@ from .audit import ColumnEvidence, compare_column_distributions
 from .empirical import EmpiricalData, WeightedObservation, empirical_vectors, family_pool
 from .evidence import Event, summarize_events
 from .private_io import private_destination
+from .return_locations import RETURN_FUMBLE_LOCATION_POLICY, bound_return_fumble_location
 from .sparse_special import SparseSpecialSource, build_sparse_special
 
 if TYPE_CHECKING:
@@ -1835,18 +1836,16 @@ def _special_teams_from_pbp(
             known_fumble_sample = [e for e in empirical_sample if e.fumble is not None]
             fumble_probability = _return_fumble_probability(empirical_sample, profile.fumble_scale)
             requested_specials = [("F", fumble_probability)]
-            source_locations = {
-                "fumble": [
-                    (round(e.return_yards * profile.return_yards_scale), 1.0) for e in fumbles
-                ]
-            }
+            fumble_locations = [
+                bound_return_fumble_location(round(e.return_yards * profile.return_yards_scale))
+                for e in fumbles
+            ]
+            source_locations = {"fumble": [(value, 1.0) for value in fumble_locations]}
             tokens = _column(
                 values,
                 requested_specials,
                 seed=_seed(seed, column.value),
-                locations={
-                    "F": [round(e.return_yards * profile.return_yards_scale) for e in fumbles]
-                },
+                locations={"F": fumble_locations},
             )
             special_evidence[column.value] = {
                 "known_return_samples": len(sample),
@@ -1863,6 +1862,11 @@ def _special_teams_from_pbp(
                 ),
                 "return_ownership": (
                     "explicit fumbling team equals original receiving/intercepting team"
+                ),
+                "fumble_location_policy": RETURN_FUMBLE_LOCATION_POLICY,
+                "fumble_location_outliers": sum(
+                    round(e.return_yards * profile.return_yards_scale) != location
+                    for e, location in zip(fumbles, fumble_locations, strict=True)
                 ),
             }
         source_columns.append(

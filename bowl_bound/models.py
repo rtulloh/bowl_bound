@@ -7,6 +7,12 @@ from dataclasses import dataclass
 from enum import Enum, IntEnum
 from math import isfinite
 
+# A return-fumble cell encodes a signed gain from the receiver's catch point. The
+# largest legitimate backward return fumble in the reviewed 2002/2007 source is
+# about 13 yards; anything farther back is an internally inconsistent provider
+# aggregate and is rejected. The generator clamps to the same bound.
+RETURN_FUMBLE_BACKWARD_LIMIT = 13
+
 
 class Play(IntEnum):
     """The nine callable offensive play columns."""

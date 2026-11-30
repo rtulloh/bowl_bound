@@ -14,6 +14,7 @@ from pathlib import Path
 import yaml
 
 from .models import (
+    RETURN_FUMBLE_BACKWARD_LIMIT,
     BoundingBox,
     Defense,
     DefensiveCell,
@@ -50,6 +51,11 @@ LOCAL_PLACEHOLDER_POWER_RATING = 200.0
 PROVENANCE_DIR = "provenance"
 DEFENSE_CHART_MARKERS = frozenset({"W", "FBO", "SPBO", "XWC"})
 FIELD_GOAL_MISHAP_LOCATION = -7
+_RETURN_COLUMNS = (
+    SpecialTeamsColumn.KICKOFF_RETURN,
+    SpecialTeamsColumn.PUNT_RETURN,
+    SpecialTeamsColumn.INTERCEPTION_RETURN,
+)
 _NAMED_RESULT_KINDS = frozenset(
     kind for legend in CELL_LEGEND.values() for _, kind in legend.named_tokens
 )
@@ -551,7 +557,11 @@ def _yaml(text: str) -> dict[str, object]:
 
 
 def team_from_files(
-    files: Mapping[str, str], provenance_csv: str, *, _allow_legacy_field_goal_zero: bool = False
+    files: Mapping[str, str],
+    provenance_csv: str,
+    *,
+    _allow_legacy_field_goal_zero: bool = False,
+    _allow_implausible_return_fumble: bool = False,
 ) -> tuple[TeamChart, TeamFileMetadata]:
     if set(files) != set(TEAM_FILES):
         raise TeamFormatError("files row 0: required file set")
@@ -754,6 +764,14 @@ def team_from_files(
                     cell.kind is ResultKind.BLOCKED_KICK or cell.kind is ResultKind.FUMBLE
                 ) and cell.yards != FIELD_GOAL_MISHAP_LOCATION:
                     raise _err("special.csv", n, "field-goal mishap location")
+            if (
+                c in _RETURN_COLUMNS
+                and cell.kind is ResultKind.FUMBLE
+                and cell.yards is not None
+                and cell.yards < -RETURN_FUMBLE_BACKWARD_LIMIT
+                and not _allow_implausible_return_fumble
+            ):
+                raise _err("special.csv", n, "return fumble location")
             sp.append(SpecialTeamsCell(c, r, cell))
         pat_provenance = prov["pat", "pat", "", r]
         _validate_cell_at(row[-1], pat_provenance, "special.csv", n)
@@ -780,7 +798,11 @@ def team_from_files(
 
 
 def load_team(
-    season_dir: Path, folder_name: str, *, _allow_legacy_field_goal_zero: bool = False
+    season_dir: Path,
+    folder_name: str,
+    *,
+    _allow_legacy_field_goal_zero: bool = False,
+    _allow_implausible_return_fumble: bool = False,
 ) -> tuple[TeamChart, TeamFileMetadata]:
     """Load ``<season>/<folder_name>/`` plus ``<season>/provenance/<folder_name>.csv``.
 
@@ -808,6 +830,7 @@ def load_team(
             dict(zip(TEAM_FILES, texts[:-1], strict=True)),
             texts[-1],
             _allow_legacy_field_goal_zero=_allow_legacy_field_goal_zero,
+            _allow_implausible_return_fumble=_allow_implausible_return_fumble,
         )
     except (OSError, UnicodeError) as e:
         raise TeamFormatError("team files row 0: unreadable") from e

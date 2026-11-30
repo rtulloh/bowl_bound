@@ -69,7 +69,7 @@ supplemental,B,,13,2,0.0,13.0,1.0,14.0,17,0,255,0
 supplemental,QR,,13,2,1.0,13.0,2.0,14.0,3,0,255,0
 supplemental,QT,,13,2,2.0,13.0,3.0,14.0,-11,255,0,0
 special_teams,kickoff,,13,4,2.0,13.0,3.0,14.0,0,0,255,0
-special_teams,kickoff_return,,13,4,3.0,13.0,4.0,14.0,F - 32,255,0,0
+special_teams,kickoff_return,,13,4,3.0,13.0,4.0,14.0,F - 13 [return-fumble-backward-bounded-v1],255,0,0
 special_teams,punt,,13,4,4.0,13.0,5.0,14.0,55,0,255,0
 special_teams,punt_return,,13,4,5.0,13.0,6.0,14.0,56,0,255,0
 special_teams,interception_return,,13,4,1.0,13.0,2.0,14.0,0,0,255,0

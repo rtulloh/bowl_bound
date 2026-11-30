@@ -46,6 +46,17 @@ unconditional miss. Generated releases also require at least one `BK` and one
 catalog audit enforce both rules. A migration may load a legacy numeric zero only
 through the explicit, non-runtime repair-tool flag.
 
+In a kickoff-return, punt-return, or interception-return column an `F` location is
+the signed fumble spot measured from the returning team's catch point, not the
+provider's net return-yardage aggregate. When a source supplies a net return far
+behind the catch point, generation clamps the location to
+`return-fumble-backward-bounded-v1` (never farther back than 13 yards) so the engine
+cannot resolve a spurious end-zone safety. The loader rejects newly encoded return
+fumbles beyond that bound; the two already-published 2007 cells were repaired
+through the explicit, non-runtime repair-tool flag and carry the policy marker in
+provenance. A decline-to-return or fair-catch choice still starts at the catch
+point, so a deep backward location only describes where the fumble was recovered.
+
 Schema conventions for later normalization (not parsing done here): the legend's T0
 is the same value as X and maps to the X variable, keeping the original token in
 provenance. A printed fixed 5-yard penalty (DEF 5/OFF 5) is `FIXED` with yards=5, while

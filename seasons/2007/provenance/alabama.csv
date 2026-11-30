@@ -109,7 +109,7 @@ supplemental,QT,,15,2,2.0,15.0,3.0,16.0,-8,255,0,0
 special_teams,kickoff,,15,4,2.0,15.0,3.0,16.0,64,0,255,0
 special_teams,kickoff_return,,15,4,3.0,15.0,4.0,16.0,18,0,255,0
 special_teams,punt,,15,4,4.0,15.0,5.0,16.0,46,0,255,0
-special_teams,punt_return,,15,4,5.0,15.0,6.0,16.0,F - 54,255,0,0
+special_teams,punt_return,,15,4,5.0,15.0,6.0,16.0,F - 13 [return-fumble-backward-bounded-v1],255,0,0
 special_teams,interception_return,,15,4,1.0,15.0,2.0,16.0,26,0,255,0
 special_teams,field_goal,,15,4,0.0,15.0,1.0,16.0,34,0,255,0
 pat,pat,,15,5,0.0,15.0,1.0,16.0,,255,255,255
@@ -147,7 +147,7 @@ supplemental,QT,,17,2,2.0,17.0,3.0,18.0,-5,255,0,0
 special_teams,kickoff,,17,4,2.0,17.0,3.0,18.0,60,0,255,0
 special_teams,kickoff_return,,17,4,3.0,17.0,4.0,18.0,27,0,255,0
 special_teams,punt,,17,4,4.0,17.0,5.0,18.0,32,0,255,0
-special_teams,punt_return,,17,4,5.0,17.0,6.0,18.0,F - 54,255,0,0
+special_teams,punt_return,,17,4,5.0,17.0,6.0,18.0,F - 13 [return-fumble-backward-bounded-v1],255,0,0
 special_teams,interception_return,,17,4,1.0,17.0,2.0,18.0,2,0,255,0
 special_teams,field_goal,,17,4,0.0,17.0,1.0,18.0,7,0,255,0
 pat,pat,,17,5,0.0,17.0,1.0,18.0,,255,255,255

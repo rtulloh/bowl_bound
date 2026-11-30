@@ -5333,7 +5333,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "6f0c1e7d3167b2a7f24799b86de7d77286d128febf30b85c079210221d7bae0c",
+          "nondefensive_semantics_sha256": "02504f4b5d535b88fa3419519c565373e68115ca01abb0a1ff3e63a5668a5270",
           "run_semantics_sha256": "44c801df710e4b57eb6d331ab7ce8bb14f440b746289d5a9b2afeb3331688c29"
         },
         "2007/arizona": {
@@ -7220,7 +7220,7 @@
             "E": 0,
             "F": 0
           },
-          "nondefensive_semantics_sha256": "a914a065fa57a91bd09853d624323c335f0a80b11f1f173d02d2658feacb89df",
+          "nondefensive_semantics_sha256": "1f0e86ea79c65a3c4e6133f96cae58f662de75260df35146bcaf7438bbce0021",
           "run_semantics_sha256": "f1c1367cda2626851e022548993323824617cd4e17ff8243451245bb3a911aee"
         },
         "2007/kent-state": {

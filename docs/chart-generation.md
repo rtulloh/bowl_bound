@@ -83,7 +83,13 @@ fumble for the throwing team. The separate recovery row retains its source text 
 flags, with `no_play=True` marking the duplicated fitting observation; provenance
 names both event IDs and the linking policy. Original optional observations and
 unknown gross/return distances stay intact. A return-fumble sample containing
-only positives alongside unknowns fails rather than becoming a 100% rate.
+only positives alongside unknowns fails rather than becoming a 100% rate. The
+provider's signed return total is not a fumble spot: generation bounds the emitted
+`F` location to `return-fumble-backward-bounded-v1`, which never places a return
+fumble more than 13 yards behind the catch point. This prevents an inconsistent
+net-return aggregate (two exist in the reviewed 2002/2007 games) from resolving a
+spurious end-zone safety; the special-teams evidence records the policy name and
+outlier count, and the loader rejects unmarked return fumbles beyond the bound.
 Existing version-1 through version-3 normalized snapshots remain readable; re-normalize retained
 raw games to apply the new classification, or use the experiment below, which
 calls the same enrichment before fitting.

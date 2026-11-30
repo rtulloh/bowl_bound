@@ -39,3 +39,31 @@ This is a data-generation/modeling defect, not an engine rule bug: the engine co
 
 --- 2026-11-29 00:00 ---
 Created with scripts/create_issue.py. Keep evidence public-safe.
+
+--- 2026-11-30 — bounded repair and verification ---
+
+Root cause confirmed as a chart-generation/data defect, not an engine rule bug:
+the engine correctly applied recovery to the location it was given.
+
+- Generator: `tools/chartgen/generate.py` now emits return-column `F` locations
+  through `tools/chartgen/return_locations.py`, clamping to
+  `return-fumble-backward-bounded-v1` (`RETURN_FUMBLE_BACKWARD_LIMIT = 13`,
+  `bowl_bound/models.py`). Special-teams evidence records the policy name and the
+  outlier count.
+- Loader: `team_from_files`/`load_team` reject newly encoded kickoff-, punt- and
+  interception-return fumbles backwards of the bound with
+  `special.csv row N: return fumble location`; a migration-only flag allows the
+  repair tool to read the two legacy cells.
+- Bounded repair: `tools/chartgen/repair_return_fumbles.py` changed exactly three
+  cells — 2007 alabama punt-return rolls 15 and 17 (`-54 -> -13`) and 2007
+  kansas-state kickoff-return roll 13 (`-32 -> -13`). Every other chart byte and
+  every other team pin is unchanged; provenance carries the policy marker.
+- Audit: only `2007/alabama` and `2007/kansas-state` `nondefensive_semantics_sha256`
+  were updated. No unrelated defense expectations were rebased.
+- Cross-check: a scan of the reviewed 2002/2007 games found only these two
+  implausible backward return fumbles; all others are within -13, and forward
+  outliers are plausible long returns and were left intact.
+- Reviewed generator runtime re-pinned for `models.py`, `team_csv.py`,
+  `generate.py` and the new `return_locations.py`; `engine_identity()` passes.
+- Tests: new loader and repair-tool regressions plus the generator bound test;
+  `--catalog-only` catalog audit and Ruff/format checks pass.

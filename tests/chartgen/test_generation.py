@@ -23,6 +23,7 @@ from tools.chartgen.generate import (
     write_bundle,
 )
 from tools.chartgen.option_floor import branch_counts
+from tools.chartgen.return_locations import RETURN_FUMBLE_BACKWARD_LIMIT
 
 
 @contextmanager
@@ -362,6 +363,28 @@ def test_return_fumble_only_location_cannot_become_ordinary_return(events: list[
     cells = [r.cell for r in generated.special_teams if r.column.value == "punt_return"]
     assert {c.yards for c in cells if c.kind is ResultKind.YARDS} == {5}
     assert {c.yards for c in cells if c.kind is ResultKind.FUMBLE} == {99}
+
+
+def test_return_fumble_location_bounds_impossible_backward_net_returns(
+    events: list[Event],
+) -> None:
+    selected = [
+        replace(
+            e,
+            return_yards=-54 if i % 5 == 0 else 8,
+            fumble=i % 5 == 0,
+            fumble_team="1" if i % 5 == 0 else None,
+            recovery_team="1" if i % 5 == 0 else None,
+        )
+        if e.team == "2" and e.kind == "punt"
+        else e
+        for i, e in enumerate(events)
+    ]
+    generated, _, _ = generate_team(selected, "1", "Cedar Valley", 2007, seed=19)
+    cells = [r.cell for r in generated.special_teams if r.column.value == "punt_return"]
+    locations = {c.yards for c in cells if c.kind is ResultKind.FUMBLE}
+    assert locations == {-RETURN_FUMBLE_BACKWARD_LIMIT}
+    assert -54 not in locations and 54 not in locations
 
 
 def test_all_fumble_column_needs_no_fabricated_ordinary_numeric_sample() -> None:
