@@ -34,6 +34,7 @@
     "frontend/src/runtime/gameExport.js",
     "frontend/src/components/Scoreboard.jsx",
     "frontend/src/components/ScoringLedger.jsx",
+    "frontend/src/components/ScoringSpotlight.jsx",
     "frontend/src/components/TeamStatistics.jsx",
     "frontend/src/components/CatalogProblems.jsx",
     "frontend/src/components/TeamPicker.jsx"
