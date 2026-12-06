@@ -48,6 +48,17 @@ normalization, fitting, allocation, profiles or simulation context. Do not treat
 successful generation, loadability or the structural chart audit as completion,
 or defer calibration until the owner requests it.
 
+A bounded chart fix is not regeneration or recalibration. When a change touches
+only a few named teams or cells and proves every other chart byte is unchanged,
+skip full calibration and the full qualification audit: run the catalog-only
+audit, targeted loader/generator tests and per-team expectation updates for the
+touched teams only. Full calibration and the full qualification audit are
+required for cohort regeneration/recalibration or changes to source
+normalization, fitting, allocation, profiles or simulation context. See
+[release-audit scope](docs/generated-chart-audits.md#release-audit-scope).
+
+For regeneration and recalibration, the required regime is:
+
 - Measure the neutral/current baseline against source statistics. Declare the
   metrics, tolerances, sample size and bounded experiment before tuning; inspect
   both pooled and individual-team rushing, passing and other affected outcomes.

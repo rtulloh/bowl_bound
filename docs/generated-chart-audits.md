@@ -15,15 +15,30 @@ generator and CSV loader reject a numeric zero as well.
 python -m scripts.audit_generated_charts --catalog-only --report private-data/release-audit/catalog.json
 ```
 
-Run the full qualification locally when charts or their model change:
+## Release-audit scope
+
+Choose the audit by the size and nature of the change, so a bounded chart fix
+does not inherit the cost of a full-cohort re-qualification.
+
+| Change | Required audit |
+| --- | --- |
+| Docs, frontend/UI, engine rules that leave chart bytes unchanged | Catalog-only |
+| **Bounded chart fix**: a few named teams or cells, or a targeted migration/repair that preserves every other chart, with an explicit diff scope | Catalog-only `--catalog-only`, plus targeted loader/generator tests and per-team audit-expectation updates for the touched teams only |
+| **Regeneration or recalibration** that changes the cohort, or source/normalization/fitting/allocation/profile/simulation-context changes | Full qualification audit |
+
+A bounded chart fix must state the exact teams/cells touched and prove every
+other chart byte is unchanged. Updating only those teams' expectations is correct;
+rebasing unrelated teams' expectations is not a substitute for an audit.
+
+Run the full qualification audit for regeneration or recalibration:
 
 ```sh
 python -m scripts.audit_generated_charts --report private-data/release-audit/charts.json
 ```
 
-The local audit requires reviewed expectations in
+The full audit requires reviewed expectations in
 `release/generated-chart-audit.json`. Missing, stale or unsupported
-qualification fails the local audit. A build can compile and package a valid
+qualification fails the full audit. A build can compile and package a valid
 catalog while that independent historical and gameplay review is pending.
 Neither audit consumes a prior pass report.
 

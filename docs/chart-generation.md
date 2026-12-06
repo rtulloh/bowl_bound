@@ -294,6 +294,18 @@ simulation context used to qualify it. Plan and perform it in the same work;
 do not wait for a separate owner request. A successful exporter, ordinary load
 or structural audit does not establish statistical precision.
 
+A **bounded chart fix** is not regeneration or recalibration. When the change
+touches only a few named teams or cells (for example a targeted repair that
+preserves every other chart and proves the exact diff scope), do not rerun the
+full-cohort qualification: run the catalog-only audit plus targeted
+loader/generator tests, and update only the touched teams' audit expectations.
+Full calibration and the full qualification audit apply when the cohort, source
+normalization, fitting, allocation, profiles or simulation context change, or
+when many charts are regenerated. See
+[release-audit scope](generated-chart-audits.md#release-audit-scope).
+
+The following steps apply to regeneration and recalibration:
+
 1. Freeze the source and its coverage/unknown-value policies, generator and engine
    identities, coaching configuration, cohort, fixture panel and seed families.
    Declare the metrics, denominators, tolerances, sample size, finite experiment
