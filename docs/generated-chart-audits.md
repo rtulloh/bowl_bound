@@ -1,9 +1,10 @@
 # Generated-chart release audits
 
-Upstream CI and native builds validate the exact pinned chart and provenance
-files and load every selected team through the runtime chart codec. A fresh
-catalog check runs before the longer CI regression and again on the staged
-installer inputs. It does not use private source qualification records.
+Upstream CI and browser bundle staging validate the exact pinned chart and
+provenance files and load every selected team through the runtime chart codec.
+A fresh catalog check runs before the longer CI regression and again against
+the selected browser inputs. It does not use private source qualification
+records.
 
 The catalog check enforces the DATA-073 field-goal contract on every pinned
 team: no numeric zero range, at least one `BK` and one `F`, and both mishap
@@ -69,15 +70,16 @@ Neither audit consumes a prior pass report.
   primary contribution, **not** full expected yardage or turnover utility.
 - Candidate, expectation, policy, auditor and actually imported engine identities
   are recorded. The engine identity covers the exact approved runtime module
-  inventory, so source and native stages identify the same core while development
-  audit tools remain unpackaged. Every loaded project module must originate from
-  the auditor's source tree; candidate runtime selection and all core bytes must
-  match. A foreign imported engine or different candidate core is rejected.
+  inventory, so source and browser stages identify the same core while
+  development audit tools remain unpackaged. Every loaded project module must
+  originate from the auditor's source tree; candidate runtime selection and all
+  core bytes must match. A foreign imported engine or different candidate core
+  is rejected.
 
-Native builders repeat the catalog check against their staged bytes before frontend build
-and freezing. Each native inventory embeds the compact audit identity and full
-report digest. Audit expectations and detailed reports are not packaged, and the
-release asset count does not expand to include private evidence.
+Browser release preparation repeats the catalog check against the selected
+inputs before staging and verifies the resulting bundle with `--verify-root`.
+Audit expectations and detailed reports are not packaged, and the release asset
+count does not expand to include private evidence.
 
 ## Source qualification stays separate
 
@@ -150,7 +152,7 @@ checks remain separate. `optimizer_optimality_revalidated` is false and
 `source_fit` is `UNVERIFIED`.
 
 Generated evidence may be truthfully rebased to one virtual logical source per
-team. The ordinary installed loader must preserve all semantic coordinates, PAT,
+team. The ordinary team loader must preserve all semantic coordinates, PAT,
 recovery and gameplay metadata; source IDs, provenance and YAML bytes may change.
 Schema 2 therefore checks nondefensive gameplay semantically rather than requiring
 old YAML/provenance bytes. All five exported team/provenance files remain pinned.

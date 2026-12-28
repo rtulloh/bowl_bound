@@ -864,8 +864,8 @@ def _engine_identity(root: Path) -> str:
             actual = getattr(module, "__file__", None)
             if actual is None or Path(actual).resolve() != expected.resolve():
                 raise ChartAuditError("Foreign imported engine module cannot certify candidate")
-    # Development-only auditing modules are deliberately absent from native
-    # stages. Identify the same exact approved runtime core in both layouts.
+    # Development-only auditing modules are deliberately absent from browser
+    # bundles. Identify the same exact approved runtime core in every layout.
     names = _runtime_core(source)
     required = {
         "bowl_bound/__init__.py",

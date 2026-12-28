@@ -1,14 +1,17 @@
 # Bowl Bound release notes
 
-## 1.1.2 — browser-first play and optional offline downloads
+Supported play is the hosted [browser edition](https://rtulloh.github.io/bowl_bound/)
+or a [source download with CLI play](docs/installation.md). Historical release
+tags and their existing assets remain unchanged.
+
+## 1.1.2 — browser-first play and catalog updates
 
 The hosted [browser edition](https://rtulloh.github.io/bowl_bound/) is the
-recommended way to play going forward and requires no installation. Native
-downloads remain optional for offline play. The hosted catalog includes 179
-generated teams across 1972, 2002 and 2007 plus the two original fictional
-samples, for 181 playable teams. This release adds eight generated 1972 Big
-Eight teams. A locally built static browser bundle includes the full release
-catalog only when staged with `--include-release-teams`.
+recommended way to play and requires no installation. The hosted catalog
+includes 179 generated teams across 1972, 2002 and 2007 plus the two original
+fictional samples, for 181 playable teams. This release adds eight generated
+1972 Big Eight teams. A locally built static browser bundle includes the full
+release catalog only when staged with `--include-release-teams`.
 
 The browser edition adds season play. Choose a historical schedule or build a
 custom conference league, play and resume fixtures, and review standings,
@@ -21,26 +24,15 @@ remain statistical estimates with documented source and fit limits; they are not
 certified historical reproductions. The eight new 1972 teams came through the
 matched playtest comparison, and historical fit remains incomplete.
 
-The macOS app bundle declares the architecture matching its packaged payload,
-avoiding Launch Services defaulting the shell launcher to Rosetta on Apple
-Silicon. A target-native launcher retains Terminal output and Ctrl+C; the
-completed app is ad-hoc sealed and strictly verified. Manual quarantine
-instructions remain. An owner-reported Apple Silicon first-launch stall appeared
-to clear after a macOS restart; that observation is not an independent repair of
-the downloaded artifact, so first launch from a fresh browser download is
-reported separately from automated validation. Applications remain unsigned and
-not notarized. Keep earlier versions and saves when upgrading; generated chart
-changes give saves new chart identities.
+Keep earlier versions and saves when upgrading; generated chart changes give
+saves new chart identities.
 
-## 1.1.1 — macOS app disk images
+## 1.1.1 — release maintenance
 
-The primary Mac download is a DMG for Apple Silicon or Intel. Mount it,
-copy `Bowl Bound.app`, then apply the documented manual quarantine command to
-the copied app before opening it. ZIPs remain secondary portable downloads.
-The app opens Terminal and the local browser game; Ctrl+C stops the server.
-Windows downloads require agreement to the bundled runtime conditions before
-first play. These builds remain unsigned and not notarized. See
-[installation](docs/installation.md).
+This historical release focused on local browser packaging and security
+review. Current player support is the hosted browser edition or a source
+download with CLI play, as described in [installation](docs/installation.md).
+The immutable v1.1.1 tag and its historical assets remain unchanged.
 
 ## 1.1.0 — Calibrated 2002 teams and cross-season play
 
@@ -49,28 +41,25 @@ first play. These builds remain unsigned and not notarized. See
 - Adds explicit cross-season team selection using the home team's season rules.
 - Publishes the Python 3.12 chart generator and a human-run calibration recipe.
   The selected 2002 charts use the validated shared rushing scale of 1.15.
-- Retains exact catalog packaging, save/replay checks and native install validation.
+- Retains exact catalog packaging, save/replay checks and browser/source release validation.
 
 Generated charts remain statistical estimates with documented source and model
 limits; calibration does not certify historical accuracy. Existing 2007 charts
 are unchanged. Keep earlier versions and saves when upgrading: saves depend on
-their chart identities. Applications remain unsigned. The known picomatch
+their chart identities. The known picomatch
 build-tool vulnerability has a specific temporary audit waiver through December
 17, 2026; it remains unfixed. See [generated chart scope](docs/generated-charts.md),
 [calibration guidance](https://github.com/rtulloh/bowl_bound/blob/main/docs/chart-calibration.md) and
 [installation instructions](docs/installation.md).
 
-## 1.0.1 — Published-install validation
+## 1.0.1 — Release validation
 
-Adds native validation of the actual release downloads on GitHub runners:
-checksums and release identity, the complete 118-team catalog, rendered team
-selection and game startup, game/save behavior and clean shutdown. The Windows
-installer is checked separately from the portable ZIP.
+Adds automated validation of the published team catalog, browser/source release
+identity, rendered team selection, game startup, game/save behavior and clean
+shutdown.
 
 This maintenance release keeps the 1.0.0 charts, football rules, save schema and
-default port 8001. Applications remain unsigned; fresh-machine security prompts
-are separate from automated functional checks. See the
-[installation guide](docs/installation.md).
+default port 8001. See the [installation guide](docs/installation.md).
 
 ## 1.0.0 — Passing-chart corrections and simultaneous play
 
@@ -90,8 +79,8 @@ team balance or complete independent causal/clock accounting. See
 
 Football rules and save schema are unchanged. Generated charts have new content
 identities: older generated-team saves may require their original chart catalog.
-Keep backups and retain the earlier version for those games. Standalone builds
-remain unsigned; follow the [installation guide](docs/installation.md).
+Keep backups and retain the earlier version for those games. Follow the
+[installation guide](docs/installation.md).
 
 ## 0.1.0-alpha.9 — Revised generated pass defenses
 
@@ -100,7 +89,7 @@ remain unsigned; follow the [installation guide](docs/installation.md).
 - Preserves existing event budgets. Zero-budget mechanisms stay dormant; scarce
   budgets show limited contrasts instead of manufactured outcomes.
 - Adds versioned release audits for these budgets, preserved chart facts, actual
-  priority outcomes and the exact files loaded by the game and native builds.
+  priority outcomes and the exact files loaded by the game and browser bundles.
 - Retains the 116 generated 2007 teams, two fictional samples and visual chart viewer.
 
 This is an experimental community-testing release. Historical formations are
@@ -123,7 +112,7 @@ Keep save backups. Original fictional sample bundles remain unchanged.
 - Preserves the same 116 generated teams plus two fictional samples, all
   nondefensive charts, printed response allocations and corrected OOB evidence.
 - Requires a fresh exact-probability, priority-resolved tactical and preserved-
-  baseline audit in CI and staged native builds. Stored green reports cannot
+  baseline audit in CI and staged browser bundles. Stored green reports cannot
   bypass recomputation.
 
 This remains a community-testing alpha. Current paired diagnostic games average
@@ -147,7 +136,7 @@ tag and unpublished draft remain preserved; Alpha 8 carries the corrected catalo
 - Uses Running Plays / Option / Passing Plays bands, large defense formation
   letters, boxed dice totals and a separate supplemental B/QR/QT block.
 - Shows all offensive totals 10–39 and all six defensive formation groups
-  together on a desktop page; smaller windows and phones support scrolling.
+  together on a wide page; smaller windows and phones support scrolling.
 - Adds the shared Priority reference with operation definitions and the
   approved defensive Breakaway extension. Chart reading help starts closed.
 - Shows loaded kicks, returns, field goals and GOOD/NG extra points with
@@ -165,8 +154,8 @@ game after restarting the server. Browser settings may control separate windows.
 ## 0.1.0-alpha.6 — Generated 2007 teams
 
 - Adds 116 generated 2007 college teams, retaining the two original fictional
-  samples: 118 playable teams in the web and source-installed terminal games.
-- Pins every packaged chart and its generated virtual-cell provenance; native
+  samples: 118 playable teams in the web and source CLI games.
+- Pins every packaged chart and its generated virtual-cell provenance; browser
   acceptance checks the exact catalog and a snap plus save/load for every team.
 - Corrects inflated generated out-of-bounds markers and their late-half clock
   effects while preserving all non-OOB chart facts. Missing source mentions remain
@@ -185,9 +174,9 @@ included. Generated teams use generic player-role commentary.
 These charts are released for community feedback; historical calibration remains
 in progress. Older retained baseline-coaching season runs do not establish current
 Hard-AI accuracy. Recent seasons are separate work. Save schema and
-`bowl-bound-m33-v1` profile are unchanged; matching installed chart content remains
+`bowl-bound-m33-v1` profile are unchanged; matching chart content remains
 required. Keep save backups. QB Sneak ball-carrier commentary remains a known
-minor issue. Builds remain unsigned alpha software; follow the
+minor issue. This remains alpha software; follow the
 [installation guide](docs/installation.md).
 
 ## 0.1.0-alpha.5 — Fifth alpha
@@ -210,7 +199,7 @@ The existing save schema is retained; Milestone 33 uses the
 
 Known follow-up: QB Sneak commentary can name the wrong ball carrier; its
 football result is unaffected.
-Builds are unsigned alpha software. Back up saves and report reproducible issues.
+This is alpha software. Back up saves and report reproducible issues.
 
 ## 0.1.0-alpha.4 — Fourth alpha
 
@@ -222,16 +211,15 @@ Builds are unsigned alpha software. Back up saves and report reproducible issues
   prompts; fixes return scoring, penalty enforcement, and older-save compatibility.
 - Updates imported team metadata and chart validation for defense markers while
   preserving source tokens. Use the matching source checkout for the optional
-  PDF extractor; the standalone game does not import PDFs itself. See the
+  PDF extractor; the hosted browser edition does not import PDFs itself. See the
   [import guide](docs/importing-teams.md). You can find
   [a few free sample Bowl Bound charts at Mays Football](https://maysfootball.com/stuff.htm)
   to import for your personal use, subject to the source's terms.
-- Repairs standalone packaging so the required game and coaching modules are
-  included on all three platforms.
+- Preserves the required game and coaching modules for source and browser play.
 
 Advanced II defensive calls remain deferred for eventual user-selectable options.
-Historical charts and PDFs are not bundled. Builds remain unsigned alpha software;
-keep save backups and follow the [installation guide](docs/installation.md).
+Historical charts and PDFs are not bundled. This remains alpha software; keep
+save backups and follow the [installation guide](docs/installation.md).
 
 ## 0.1.0-alpha.3 — Third alpha
 
@@ -242,9 +230,7 @@ keep save backups and follow the [installation guide](docs/installation.md).
 ## 0.1.0-alpha.2 — Second alpha
 
 A follow-up prerelease of the Bowl Bound college-football strategy game for
-community testing. It includes the verified Windows x64 installer/portable build
-and portable macOS Apple Silicon and Intel builds introduced with alpha 1, plus
-the latest reviewed documentation and issue inventory.
+community testing, with the latest reviewed documentation and issue inventory.
 
 ### Changes since alpha 1
 
@@ -262,12 +248,12 @@ the latest reviewed documentation and issue inventory.
   penalties, special teams, scoring and team statistics.
 - Human-versus-computer play and local two-sided manual control.
 - Easy, Medium (default) and Hard coaching; difficulty never changes dice odds.
-- Save/resume, including pending decisions, with matching installed team charts.
+- Save/resume, including pending decisions, with matching team charts.
 - Play logs and recorded dice/chart audits, with natural engine-generated
   play-by-play shared by browser and terminal.
 - Original fictional Cedar Valley and Harbor Tech sample teams, including
   fictional rosters for illustrative commentary names, not individual-player statistics.
-- A separate source-installed terminal game and optional PDF chart extractor.
+- A source-download terminal game and optional PDF chart extractor.
 
 ### Known limitations
 
@@ -279,11 +265,8 @@ the latest reviewed documentation and issue inventory.
   unavailable. Unsupported controls stay disabled.
 - Historical charts, PDFs and rosters are not included. Importing your own teams
   requires the separate Python extractor and permission to use the source material.
-- Standalone builds are unsigned. Verify the published SHA256 files before use;
-  Windows SmartScreen or macOS Gatekeeper may require the documented local
-  approval.
-- Linux does not yet have a standalone alpha build; source installation remains
-  available.
+- Historical release tags and their assets remain unchanged. Current player
+  support is the hosted browser edition or the source download and CLI.
 
 ### Getting started and feedback
 

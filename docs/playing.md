@@ -16,15 +16,13 @@ the original fictional samples. Read the
 [generation notes and limits](generated-charts.md) before comparing team strength.
 You can optionally [import your own authorized charts](importing-teams.md) separately.
 
-The hosted browser edition is recommended for normal play. The desktop and
-source editions below run the same interface from a local server when you need
-offline play or local chart imports.
+The hosted browser edition is recommended for normal play. For terminal play,
+download the source and use the CLI as described below.
 
 ## Start a web game
 
 1. Open [Bowl Bound in your browser](https://rtulloh.github.io/bowl_bound/), the
-   recommended edition. If you chose an offline download instead, [start its
-   local game](startup.md) and leave the terminal window open.
+   recommended edition.
 2. Pick a **Season** and **Team** for each side. The sides are independent, so
    you can play across years or pick the same school from two different years.
    Changing one side's season does not clear the other. Swap exchanges both
@@ -100,12 +98,12 @@ The **Final** screen shows the final score, team statistics, and scoring summary
 Use **Show complete history** to review the plays from the completed game.
 During play, expand Team statistics and the scoring summary to inspect recorded events.
 The **Play log** scrolls within its panel and returns to the newest play after each result.
-Drag the bottom-right corner to adjust the log height in a desktop browser.
+Drag the bottom-right corner to adjust the log height in a wide browser window.
 **Show complete history** in Game Controls opens a larger view of the same log.
 CLI and web share natural engine-generated play-by-play. Commentary player
 names are illustrative labels rather than individual-player statistics.
 The included Cedar Valley and Harbor Tech samples have fictional player
-rosters; other teams use generic roles unless optional rosters are installed.
+rosters; other teams use generic roles unless optional rosters are present.
 Names never affect dice, results or player ratings. Pending decisions,
 penalties and ambiguous recoveries retain complete factual wording.
 
@@ -120,7 +118,7 @@ it keeps your selected team ready when you return to a team chart.
 Offense separates Running Plays 1–4, Option 5 and Passing Plays 6–9, with
 B/QR/QT beside the main chart on wide screens. Defense shows all six formation
 letters beside their five boxed dice totals. Special Teams includes kicks,
-returns, field goals and extra points. All 30 rows fit together on desktop windows at 1280×1000 or larger.
+returns, field goals and extra points. All 30 rows fit together in wide windows at 1280×1000 or larger.
 Smaller windows and phones allow scrolling, with headings kept visible.
 
 Expand **How to read the charts** for separate **Cell colors** and **Result codes**
@@ -144,10 +142,10 @@ game or on another display. Each view has its own team and chart controls; movin
 or resizing the window uses your browser's usual controls. The in-game dialog
 closes when a detached view opens, so play can continue. If a separate window is
 blocked, use the new-tab link or allow windows for the game. A detached chart
-belongs to the current running game's session; after a server restart, reopen it
-from your active game.
+belongs to the current game session; reopen it from your active game if the link
+has expired.
 
-In the standalone browser edition (the GitHub Pages build), a new tab runs its
+In the hosted browser edition (the GitHub Pages build), a new tab runs its
 own copy of the game engine and cannot see your running game. The game window
 passes the chart sheets to the new tab when you open them, so detached charts
 there open without loading the engine and stay readable even if the game window
@@ -160,25 +158,27 @@ press **Escape** in the in-game viewer to return to your controls.
 
 ## Save and resume
 
-Open **Game → Save game** to download JSON, including during a pending choice.
-Keep that file somewhere safe. To resume, use **Load saved game** on setup or
-**Game → Load saved game** during play. Select your desired control mode on
-setup before loading. Matching team charts must remain installed and unchanged.
-An invalid load does not replace your current game. Ordinary saves keep your
-chosen difficulty and use its current coaching improvements when loaded. The
-current CPU can preserve its intended fourth-down field goal before an expiring
-half with an offered useful timeout or hurry; it does not change Bowl Bound
-clock rules.
+In the browser, open **Game → Save game** to download JSON, including during a
+pending choice. Keep that file somewhere safe. To resume, use **Load saved game**
+on setup or **Game → Load saved game** during play. Select your desired control
+mode on setup before loading. Matching team charts must remain available and
+unchanged. An invalid load does not replace your current game. Ordinary saves
+keep your chosen difficulty and use its current coaching improvements when
+loaded. The current CPU can preserve its intended fourth-down field goal before
+an expiring half with an offered useful timeout or hurry; it does not change
+Bowl Bound clock rules.
 
-There is **no automatic save**. Browser refresh, server shutdown or starting a
-new game can lose unsaved progress. Closing the browser does not stop the server.
-Save first, then press Ctrl+C in its terminal to stop. Keep backups of saves
-before upgrading or changing team files. See [version information](versioning.md).
+There is **no automatic save**. Browser refresh, clearing site data or starting
+a new game can lose unsaved progress. Keep backups of saves before upgrading or
+changing team files. See [browser saves and seasons](web-game.md) and
+[version information](versioning.md).
 
-## Source-installed terminal game
+## Terminal play from a source download
 
-Run `python -m bowl_bound --play -d medium --compact` with your installed source
-environment. It is solitaire against the computer. Type the displayed shortcut:
+Download the source and set up Python as described in
+[source download and CLI play](installation.md), then run
+`python -m bowl_bound --play -d medium --compact`. It is solitaire against the
+computer. Type the displayed shortcut:
 1–9 for offense, A–F for defense; follow labeled choices in other phases.
 `?` expands the current legal menu, `/` shows statistics, `log` shows game logs,
 and `trace` shows recorded dice/chart evidence without advancing play.

@@ -1,4 +1,4 @@
-"""Start the local production web game from source or a standalone bundle."""
+"""Start the local production web game from a source checkout."""
 
 from __future__ import annotations
 
@@ -14,8 +14,6 @@ from typing import TYPE_CHECKING
 
 from bowl_bound import DISPLAY_VERSION
 
-from . import windows_terms
-
 if TYPE_CHECKING:
     from uvicorn import Server
 
@@ -24,8 +22,7 @@ LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 
 def resource_root() -> Path:
     """Locate read-only app resources independently of the current directory."""
-    frozen_root = getattr(sys, "_MEIPASS", None)
-    return Path(frozen_root) if frozen_root else Path(__file__).resolve().parents[1]
+    return Path(__file__).resolve().parents[1]
 
 
 def open_when_ready(server: Server, done: Event, url: str) -> None:
@@ -52,41 +49,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--no-browser", action="store_true", help="do not open a browser automatically"
     )
-    parser.add_argument("--seasons", type=Path, help="use a separately installed local team folder")
+    parser.add_argument("--seasons", type=Path, help="use a separate local team folder")
     parser.add_argument("--static", type=Path, help="use a separately built frontend")
-    parser.add_argument(
-        "--accept-windows-runtime-terms",
-        metavar="SHA256",
-        help="explicitly agree to the reviewed Windows binary terms with this exact hash",
-    )
-    parser.add_argument(
-        "--show-windows-runtime-terms",
-        action="store_true",
-        help="print the reviewed Windows binary terms and hash, then exit without accepting",
-    )
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
     if args.host not in LOCAL_HOSTS and not args.allow_remote:
         parser.error("nonlocal --host requires --allow-remote; there is no authentication")
     root = resource_root()
-    if args.show_windows_runtime_terms:
-        try:
-            print(windows_terms.reviewed_text(root))
-        except (OSError, ValueError) as error:
-            print(f"Windows runtime terms: {error}", file=sys.stderr)
-            return 1
-        print(f"SHA256: {windows_terms.TERMS_SHA256}")
-        return 0
-    if windows_terms.required() and not windows_terms.ensure_accepted(
-        root, args.accept_windows_runtime_terms
-    ):
-        return 1
     seasons, static = args.seasons or root / "seasons", args.static or root / "frontend/dist"
     if not seasons.is_dir() or not (static / "index.html").is_file():
         print(
-            "Game resources are missing. Re-extract the complete app, "
-            "or build the source frontend.",
+            "Game resources are missing. Build the source frontend and keep the checkout intact.",
             file=sys.stderr,
         )
         return 1

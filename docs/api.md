@@ -178,7 +178,7 @@ resolver, without dice or a second behavioral matrix. It is identical for both
 sides; the team tables remain the selected game's frozen loaded CSV charts.
 
 The browser also supports `/?charts=<game_id>&side=home|away&view=offense|defense|special_teams|priority`
-as a read-only standalone shell, using this same endpoint for both matchup
+as a read-only chart-view shell, using this same endpoint for both matchup
 teams. It does not mount game setup or submit commands. Unknown/expired games
 show recovery controls rather than creating a replacement match.
 

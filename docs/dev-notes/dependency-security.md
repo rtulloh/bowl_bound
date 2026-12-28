@@ -31,7 +31,7 @@ Both selected install and clean install used **--ignore-scripts**. This is the
 release-build policy unless a particular necessary script is reviewed separately.
 No blanket allowScripts entry was added. Platform-native packages installed as
 optional locked dependencies; unit/build validation succeeded without scripts.
-Other platforms still require their own clean native build/smoke evidence.
+Other platforms still require their own clean frontend build and browser smoke evidence.
 
 - npm ci --ignore-scripts:260 installed,261 audited,0 vulnerabilities.
 - Retained warning: whatwg-encoding3.1.1 deprecated under the existing jsdom
@@ -50,11 +50,11 @@ A zero audit count is not a comprehensive code or bundled-artifact security audi
 
 ## November 17 policy — advisory audit, required application regression
 
-The owner directs that npm audit should not block the native build. Keep the
+The owner directs that npm audit should not block the source/browser regression. Keep the
 full audit in the separate **Dependency audit (advisory)** workflow and retain
 its failing status and logs when vulnerabilities are found. The **Tests**
 workflow and local full-regression runner exclude this command. The exact-commit
-native verifier continues to require successful Tests, including Python coverage,
+release verifier continues to require successful Tests, including Python coverage,
 frontend unit/build, generated-chart audit and real-engine browser regression.
 Run `npm audit --prefix frontend` independently for a fresh report.
 
@@ -62,8 +62,8 @@ DEV-087 remains open for unpatched picomatch GHSA-fc5q-39xc-vjpf. The current
 13/14 high package findings propagate that advisory; they have not been fixed.
 `npm explain picomatch` identifies development paths through Vite, Vitest and
 Tailwind/Chokidar/globbing dependencies. The application imports React and its
-own components; the exact native runtime selection serves compiled static
-assets and excludes node_modules and the Node development server/toolchain.
+own components; the exact browser runtime selection serves compiled static
+browser assets and excludes node_modules and the Node development server/toolchain.
 This narrows the observed exposure to build/test tooling; it is not a claim
 that development dependencies are harmless or that every future advisory is
 acceptable. Retain clean locked installs with scripts disabled, review new

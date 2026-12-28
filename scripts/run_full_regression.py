@@ -353,7 +353,7 @@ def run_regression(
     results: list[StepResult] = []
     with tempfile.TemporaryDirectory(prefix="bowl-bound-regression-") as directory:
         # Resolve symlinked temp roots (macOS $TMPDIR -> /var -> /private/var):
-        # the browser sample installer rejects any symlinked destination path.
+        # the sample-team fixture writer rejects any symlinked destination path.
         temporary = Path(directory).resolve()
         steps = _steps(executable, temporary, options)
         for index, step in enumerate(steps, start=1):

@@ -1,6 +1,6 @@
 # Private game saves (schema 1)
 
-For browser-local checkpoints and portable browser exports, see the
+For browser-local checkpoints and browser save exports, see the
 [browser-only save controls](web-game.md#save-and-resume).
 
 
@@ -39,7 +39,7 @@ are **not embedded** in a save, and loading never imports team data from it.
 
 ## Save and resume in the terminal
 
-The [standalone CLI](cli.md) uses this same format: `save PATH` creates a new private
+The [terminal CLI](cli.md) uses this same format: `save PATH` creates a new private
 0600 file; `load PATH` validates before replacing the active game, keeping the
 terminal control mode. Resume at launch with `python -m bowl_bound --load PATH
 --human home --compact` (on one shell line). Use a new filename each time; existing

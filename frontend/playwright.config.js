@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { defineConfig } from '@playwright/test'
 
 // Resolve the real temp directory: on macOS /tmp and $TMPDIR are symlinks, and
-// the sample installer refuses symlinked destinations.
+// the sample-team fixture writer refuses symlinked destinations.
 const SEASONS = process.env.BB_E2E_SEASONS
   || join(realpathSync(tmpdir()), 'bowl-bound-e2e-seasons')
 // Workers and their Python fixture subprocesses inherit the backend destination.

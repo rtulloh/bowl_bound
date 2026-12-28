@@ -238,19 +238,6 @@ def digest(value: object) -> str:
     ).hexdigest()
 
 
-def test_budget_source_and_native_stage_audit_the_same_installed_objects(tmp_path: Path) -> None:
-    from scripts.release_package import audit_staged_charts, stage_sources
-
-    root, _, _, _, _, _ = budget_fixture(tmp_path)
-    before = audit.audit_candidate(root)
-    stage = tmp_path / "stage"
-    stage_sources(root, stage)
-    after = audit_staged_charts(root, stage)
-    assert after["model_identity"] == before["model_identity"]
-    assert after["candidate_sha256"] == before["candidate_sha256"]
-    assert after["teams"] == before["teams"]
-
-
 def test_budget_gate_does_not_certify_neutral_run_tactics(tmp_path: Path) -> None:
     root, baseline, chart, meta, expected, _ = budget_fixture(tmp_path)
     for path in (root, baseline):

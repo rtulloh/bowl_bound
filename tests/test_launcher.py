@@ -19,9 +19,9 @@ def resources(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_source_and_frozen_resource_paths_are_independent_of_cwd(tmp_path: Path) -> None:
+def test_source_resource_path_ignores_legacy_frozen_marker(tmp_path: Path) -> None:
     with patch.object(sys, "_MEIPASS", str(tmp_path), create=True):
-        assert launcher.resource_root() == tmp_path
+        assert launcher.resource_root() == Path(launcher.__file__).resolve().parents[1]
     assert launcher.resource_root() == Path(launcher.__file__).resolve().parents[1]
 
 
@@ -128,13 +128,16 @@ def test_browser_waits_for_actual_server_start_and_stops_on_exit() -> None:
 
 
 def test_start_sh_from_unrelated_directory_with_spaces(tmp_path: Path) -> None:
-    root = tmp_path / "installed game"
-    root.mkdir()
+    root = tmp_path / "source checkout with spaces"
+    python = root / ".venv/bin/python"
+    python.parent.mkdir(parents=True)
     script = Path(__file__).resolve().parents[1] / "start.sh"
     (root / "start.sh").write_bytes(script.read_bytes())
     executable = root / "Bowl-Bound"
-    executable.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    executable.write_text("#!/bin/sh\necho native executable must not run\nexit 9\n")
     executable.chmod(0o755)
+    python.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    python.chmod(0o755)
     result = subprocess.run(
         ["bash", str(root / "start.sh"), "--version", "argument with spaces"],
         cwd=tmp_path,
@@ -142,7 +145,12 @@ def test_start_sh_from_unrelated_directory_with_spaces(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
     )
-    assert result.stdout.splitlines() == ["--version", "argument with spaces"]
+    assert result.stdout.splitlines() == [
+        "-m",
+        "backend.launcher",
+        "--version",
+        "argument with spaces",
+    ]
 
 
 def test_failed_startup_returns_failure_and_does_not_open_browser(resources: Path) -> None:
@@ -176,10 +184,11 @@ def test_source_start_sh_selects_checkout_python_and_preserves_arguments(tmp_pat
     assert result.stdout.splitlines() == ["-m", "backend.launcher", "--no-browser"]
 
 
-def test_windows_starter_uses_owner_requested_executable_name() -> None:
+def test_windows_starter_runs_source_launcher_without_native_binary() -> None:
     starter = (Path(__file__).resolve().parents[1] / "start.bat").read_text(encoding="utf-8")
-    assert starter.count("BowlBound.exe") == 2
-    assert "Bowl-Bound.exe" not in starter
+    assert "BowlBound.exe" not in starter
+    assert ".venv\\Scripts\\python.exe" in starter
+    assert starter.count("-m backend.launcher") == 2
 
 
 @pytest.mark.parametrize("startup_failure", [False, True])
@@ -220,51 +229,3 @@ def test_windows_ctrl_break_is_clean_and_previous_handler_is_restored(
         else:
             assert launcher.main(["--no-browser", "--port", str(port)]) == 0
     assert handlers[sigbreak] == signal.SIG_DFL
-
-
-@pytest.mark.parametrize("args", [[], ["--no-browser"]])
-def test_windows_terms_decline_prevents_all_server_and_browser_startup(
-    resources: Path, args: list[str]
-) -> None:
-    with (
-        patch.object(launcher, "resource_root", return_value=resources),
-        patch("backend.windows_terms.required", return_value=True),
-        patch("backend.windows_terms.ensure_accepted", return_value=False) as consent,
-        patch("socket.create_server") as listener,
-        patch("uvicorn.Server") as server,
-        patch("webbrowser.open") as browser,
-    ):
-        assert launcher.main(args) == 1
-    consent.assert_called_once_with(resources, None)
-    listener.assert_not_called()
-    server.assert_not_called()
-    browser.assert_not_called()
-
-
-def test_windows_explicit_acceptance_hash_reaches_gate_before_start(resources: Path) -> None:
-    with (
-        patch.object(launcher, "resource_root", return_value=resources),
-        patch("backend.windows_terms.required", return_value=True),
-        patch("backend.windows_terms.ensure_accepted", return_value=True) as consent,
-        patch("socket.create_server"),
-        patch("uvicorn.Server"),
-    ):
-        assert launcher.main(["--no-browser", "--accept-windows-runtime-terms", "synthetic"]) == 0
-    consent.assert_called_once_with(resources, "synthetic")
-
-
-def test_show_windows_terms_does_not_start_or_accept(
-    resources: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    with (
-        patch.object(launcher, "resource_root", return_value=resources),
-        patch("backend.windows_terms.reviewed_text", return_value="Synthetic reviewed terms"),
-        patch("backend.windows_terms.ensure_accepted") as consent,
-        patch("socket.create_server") as listener,
-        patch("webbrowser.open") as browser,
-    ):
-        assert launcher.main(["--show-windows-runtime-terms"]) == 0
-    assert "Synthetic reviewed terms" in capsys.readouterr().out
-    consent.assert_not_called()
-    listener.assert_not_called()
-    browser.assert_not_called()

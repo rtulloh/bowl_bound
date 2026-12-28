@@ -2,21 +2,22 @@
 
 [Player guide](README.md) · [Installation](installation.md) · [Optional chart import](importing-teams.md)
 
-**Standalone players do not need Python, pip or Node.js.** Python is needed
-only for running from source or using the separate PDF chart extractor. The
-core/source tools require Python 3.10+; Python 3.12 is the tested local baseline.
-Use a supported Python security release and avoid changing your system Python.
+**Browser players do not need Python, pip or Node.js.** Python is needed only
+for terminal play from a source download or the separate PDF chart extractor.
+The core and source tools require Python 3.10+; Python 3.12 is the tested local
+baseline. Use a supported Python security release and avoid changing your system
+Python.
 
 ## Windows
 
 - Download from [Python for Windows](https://www.python.org/downloads/windows/).
 - Follow the official [Windows setup instructions](https://docs.python.org/3/using/windows.html).
-  Installer/install-manager options vary; install Python for your user account
-  and ensure the Python launcher/command is available. Reopen PowerShell afterward.
+  Package-manager options vary; set up Python for your user account and ensure
+  the Python launcher or command is available. Reopen PowerShell afterward.
 - Verify `py -3 --version` shows 3.10 or newer. If `py` is unavailable but
   `python --version` identifies your installed Python, substitute `python` for
   `py -3` in environment-creation commands. Avoid a Store shortcut that opens
-  an installer rather than running the interpreter.
+  the Microsoft Store instead of running the interpreter.
 
 From the Bowl Bound source checkout, create a project environment:
 
@@ -27,19 +28,19 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[pdf]"
 ```
 
-Use `.[web]` instead for source web play, or `.[web,pdf]` for both. Explicit
-interpreter paths mean activation and PowerShell execution-policy changes are
-unnecessary. If multiple Python versions are installed, select a supported one
-explicitly, for example `py -3.12 -m venv .venv`.
+Use `.[web]` instead for source web development, or `.[web,pdf]` for both.
+Explicit interpreter paths mean activation and PowerShell execution-policy
+changes are unnecessary. If multiple Python versions are installed, select a
+supported one explicitly, for example `py -3.12 -m venv .venv`.
 
 ## macOS with Homebrew
 
-- Install Homebrew using its official instructions at [brew.sh](https://brew.sh/).
+- Set up Homebrew using its official instructions at [brew.sh](https://brew.sh/).
   Review the instructions and complete its PATH setup for your machine.
 - [Homebrew Python guidance](https://docs.brew.sh/Homebrew-and-Python) explains
   versioned commands, virtual environments and managed package restrictions.
 
-Install the tested Python line and verify it:
+Set up the tested Python line and verify it:
 
 ```sh
 brew install python@3.12
@@ -57,7 +58,7 @@ Homebrew's printed caveats or use `"$(brew --prefix python@3.12)/bin/python3.12"
 Do not replace Apple's system Python, use sudo pip, or bypass an
 externally-managed-environment warning with a system-wide package override.
 
-Alternatively use the official [macOS Python installer](https://www.python.org/downloads/macos/)
+Alternatively use the official [python.org macOS download](https://www.python.org/downloads/macos/)
 and [macOS instructions](https://docs.python.org/3/using/mac.html).
 
 ## Linux
@@ -84,8 +85,8 @@ If pip is missing from an otherwise valid environment, use that environment's
 Python with `-m ensurepip --upgrade`, then `-m pip --version`. On distributions
 that disable ensurepip, install the distribution's venv/pip package and recreate
 a new environment instead. Do not download arbitrary pip bootstrap scripts or
-install Bowl Bound packages into a protected global interpreter.
+add Bowl Bound packages to a protected global interpreter.
 
 After setup, return to [extracting/importing charts](importing-teams.md) or the
-[source web installation steps](installation.md#run-from-source). Node is needed
-only for frontend source builds, not for PDF extraction or terminal play.
+[source download and CLI setup](installation.md). Node is needed only for
+frontend source builds, not for PDF extraction or terminal play.

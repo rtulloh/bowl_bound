@@ -23,14 +23,23 @@ rankings, and team statistics.
 - [Browser saves and season controls](docs/web-game.md)
 - [Player guide](docs/README.md) and [reporting bugs](docs/reporting-bugs.md)
 
-## Optional offline downloads
+## Source download and CLI play
 
-[Download the latest release](https://github.com/rtulloh/bowl_bound/releases/latest)
-for Windows, Apple Silicon, or Intel Mac if you prefer a self-contained local
-edition or need offline play after installation. The desktop edition opens the
-same browser interface from a local server. See the
-[installation guide](docs/installation.md) for offline and source setup, including
-the terminal game, and the [release notes](RELEASE_NOTES.md) for version details.
+For terminal play, download the repository source from
+[GitHub](https://github.com/rtulloh/bowl_bound) or clone it, then follow the
+[source and CLI setup](docs/installation.md). The source includes the generated
+teams and fictional samples and runs the engine directly in your terminal:
+
+```sh
+python -m pip install -e .
+python -m bowl_bound --play -d medium --compact
+```
+
+See [how to play](docs/playing.md), [Python setup](docs/python-setup.md), and the
+[release notes](RELEASE_NOTES.md) for version details.
+
+Older release tags and their historical assets remain unchanged. Current player
+support is the hosted browser edition or a source download with CLI play.
 
 ## License and support
 

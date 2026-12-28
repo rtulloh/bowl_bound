@@ -2,50 +2,49 @@
 
 [Player guide](README.md) · [Report a bug](reporting-bugs.md)
 
-- **Prefer no installation:** use the
-  [hosted browser edition](https://rtulloh.github.io/bowl_bound/). It is the
-  recommended way to play and avoids the download and first-launch steps below.
-- **Blocked or unknown publisher:** verify the release/checksum, then follow the
-  platform-specific [offline download instructions](installation.md). Do not
-  disable antivirus or organization policy. `xattr` applies only to macOS.
-- **Mac app stalls immediately after a downloaded install:** restart macOS and
-  try the copied app again. The owner reported that this cleared a v1.1.1 Apple
-  Silicon stall, but the observation is not a verified universal repair. If it
-  persists, use the hosted browser edition and report the app version, processor,
-  macOS version and any security message.
-- **Window closes immediately on Windows:** open PowerShell in the extracted
-  folder and run `.\BowlBound.exe --no-browser` so you can read the message.
-- **Browser does not open:** enter the printed local address manually. Keep the
-  server terminal open. Use `--no-browser` if automatic opening is unwanted.
-- **Port in use:** Bowl Bound defaults to 8001 and Paydirt to 8000. If 8001 is
-  occupied, run `start.bat --port 8002` on Windows (`./start.sh --port 8002` on
-  macOS/Linux), then use the new displayed URL.
-- **Missing resources/assets:** re-extract the entire standalone archive; keep
-  supporting folders with the executable. Source users must build the frontend.
-- **Python/module not found:** standalone players should use the actual platform
-  app, not a source ZIP. Source users should install dependencies with the same
-  environment interpreter used by the starter.
-- **No teams / imported team missing:** PDFs alone are not playable team files.
-  Complete the [import steps](importing-teams.md), preserve the season/team
-  folders, and start with `--seasons` pointing to the library root, not a team
-  subfolder. That option replaces the bundled library; it does not merge it.
+## Browser edition
+
+- **The game does not load or appears stuck:** reload the page. A frozen tab or
+  stale service-worker cache can retain an older browser archive after an
+  update. Clear site data only after exporting saves you want to keep.
+- **A save is missing:** open **Saved games** and check that you are using the
+  same browser profile and site origin. Clearing site data can remove browser
+  saves; use **Export game** regularly for backups.
+- **A detached chart link has no stored copy:** open **Charts** once from the
+  active game and use **Open in new tab** again. The game window replaces the
+  chart copy each time the viewer opens.
+- **A computer turn stopped:** use **Retry computer** if offered. Reloading
+  restores the last confirmed checkpoint but discards later unsaved progress.
+- **A save is rejected:** use the original unedited export with the same
+  unchanged team catalog and a compatible game version. Do not edit hashes or
+  JSON fields to bypass validation. An invalid load leaves the current game
+  unchanged.
+- **A choice is disabled:** read its explanation. Some advanced procedures are
+  intentionally unavailable. Follow the currently offered legal controls rather
+  than instructions for another game or phase.
+
+## Source download and CLI play
+
+- **Python or a module is not found:** create the virtual environment from the
+  source root and invoke its interpreter explicitly as shown in the
+  [source download and CLI setup](installation.md) and
+  [Python setup guide](python-setup.md).
+- **No teams or an imported team is missing:** confirm that you are running from
+  the complete source checkout or that `--seasons` points to the library root,
+  not a year or team subfolder. Complete the [import steps](importing-teams.md).
+  A custom library replaces the bundled catalog; it does not merge it.
 - **Unsupported season or PDF:** game profiles cover 1940–2023; the PDF extractor
   accepts only the documented digitally generated layout. Do not replace missing
   cells with zeros or force incompatible charts into the game.
-- **A choice is disabled:** read its explanation. Some advanced procedures are
-  intentionally unavailable in this alpha. Follow the currently offered legal
-  controls rather than instructions for another game or phase.
-- **Computer stopped:** use Retry computer if offered. Save first if possible,
-  note the situation, and report a repeatable failure. Repeated refreshes lose
-  unsaved progress and do not repair a game.
-- **Save rejected:** use the original unedited file with the same unchanged
-  team charts and compatible game version. Do not edit hashes or JSON fields
-  to bypass validation. Keep the file and report its error without sending
-  private charts. An invalid load leaves the current game unchanged.
-- **Update changed behavior:** keep the previous download and backups of saves;
-  try the same fictional-team situation and include both versions in a report.
+- **A save is rejected:** use the original unedited file with the same unchanged
+  team charts and compatible game version. An invalid load leaves the current
+  game unchanged.
+- **Behavior changed after an update:** keep the previous source download and
+  backups of saves; try the same fictional-team situation and include both
+  versions in a report.
 
 The game does not create persistent diagnostic log files automatically. You can
 copy terminal startup/error output, a relevant Play log excerpt, or a screenshot
 of the problem. Detailed chart traces can reveal chart values: review everything
-and prefer fictional-team reproductions. Never post your source PDFs or charts.
+and prefer fictional-team reproductions. Never send source PDFs, private charts
+or detailed chart traces without checking their contents.

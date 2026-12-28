@@ -1,6 +1,6 @@
 # Source and License Attribution
 
-Bowl Bound is a standalone project. It has **no runtime dependency** on the Paydirt
+Bowl Bound is an independent project. It has **no runtime dependency** on the Paydirt
 repository. Paydirt ideas or components may be reused selectively, but only by copying a
 small, attributed component after verifying it fits Bowl Bound (see
 [project plan](dev-notes/project-plan.md), "Decision gates").
@@ -54,7 +54,7 @@ The FastAPI adapter (`backend/`) and the engine session are new Bowl Bound code.
 The repository-local issue workflow (`docs/dev-notes/issues/README.md` and
 `scripts/build_issue_index.py`) follows Paydirt’s per-ticket front matter, generated
 index, and open/resolved/closed verification model. The Bowl Bound generator is a
-standalone implementation with required canonical-milestone ownership and metadata
+separate implementation with required canonical-milestone ownership and metadata
 validation. No Paydirt tickets, gameplay rules, or runtime code are imported.
 
 Milestone 18 save/resume follows the versioned JSON, local-team reference and browser

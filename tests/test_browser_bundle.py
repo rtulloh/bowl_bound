@@ -159,6 +159,9 @@ def _bundle_with_generated_team(
     release_path = source / "release/manifest.json"
     release = json.loads(release_path.read_text())
     release["frontend"] = ["frontend/src/App.jsx"]
+    frontend = source / "frontend/src/App.jsx"
+    frontend.parent.mkdir(parents=True, exist_ok=True)
+    frontend.write_text("Synthetic UI", encoding="utf-8")
     release["runtime"] = sorted({*release["runtime"], *generated})
     release["generated_sha256"] = {name: _sha(content) for name, content in generated.items()}
     release_path.write_text(json.dumps(release))
@@ -280,6 +283,9 @@ def test_season_preview_selects_only_pinned_teams(
         frontend=["frontend/src/App.jsx"],
         generated_sha256={name: _sha(content) for name, content in generated.items()},
     )
+    frontend = source / "frontend/src/App.jsx"
+    frontend.parent.mkdir(parents=True, exist_ok=True)
+    frontend.write_text("Synthetic UI", encoding="utf-8")
     release["runtime"] += sorted(generated)
     release_path.write_text(json.dumps(release))
     output = tmp_path / "preview"

@@ -1,6 +1,6 @@
 # AGENTS.md — Bowl Bound Development Guide
 
-This guide is adapted from Paydirt's development guidance for the standalone Bowl Bound project. It replaces Paydirt-specific NFL, Excel-import, release, and full-season requirements with Bowl Bound-specific rules, PDF-import, and privacy requirements.
+This guide is adapted from Paydirt's development guidance for the Bowl Bound project. It replaces Paydirt-specific NFL, Excel-import, release, and full-season requirements with Bowl Bound-specific rules, PDF-import, and privacy requirements.
 
 ## Project overview
 
@@ -241,18 +241,19 @@ When changing documentation links or structure, update references and verify exa
 - Preserve release tags as immutable history; increment rather than delete/reuse a tag.
 - Use synthetic demonstration teams if historical team-chart distribution rights remain unresolved.
 
-### Verify published install artifacts
+### Verify published browser and source releases
 
-After publishing a release, download its actual assets and run
-`.github/workflows/post-release-smoke.yml` on every supported native target.
-Require matching published asset digests, the released source manifest's exact
-team catalog in both API and rendered UI, game startup, real engine/save checks,
-error-free logs and normal shutdown. Windows portable and installer checks are
-separate. Build success or asset presence alone does not certify a release.
+After publishing a release, verify the actual hosted browser bundle and the
+published source tag. Require matching manifest and archive digests, the
+released manifest's exact team catalog in the browser game and season playtest,
+game startup, real engine/save checks, error-free browser logs and normal page
+reload. Verify that a fresh source download of the published tag can set up its
+Python environment, run the CLI with the exact catalog, and save/load a
+synthetic game. Current player support is the hosted browser edition or a source
+download with CLI play; historical release tags and their existing assets remain
+unchanged.
 
 Keep success/failure receipts, logs and browser evidence. Record unavailable
-targets as gaps. Separately exercise normal first-launch/default-browser behavior
-on a freshly browser-downloaded artifact and disclose signing, notarization and
-quarantine/SmartScreen limitations. Never silently waive a failed check, rebuild
-instead of testing published bytes, or delete/reuse a release tag to repair it.
-See [release validation guidance](docs/dev-notes/release-builds.md).
+targets as gaps. Never silently waive a failed check, rebuild in place of testing
+published bytes, or delete/reuse a release tag to repair it. See
+[release validation guidance](docs/dev-notes/release-builds.md).

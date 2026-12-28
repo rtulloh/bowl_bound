@@ -147,24 +147,6 @@ def test_selected_policy_and_source_invariance_pass(tmp_path: Path) -> None:
     assert result["candidate_sha256"] and result["engine_sha256"]
 
 
-def test_native_stage_engine_identity_matches_source_without_development_modules(
-    tmp_path: Path,
-) -> None:
-    from scripts.release_package import audit_staged_charts, stage_sources
-
-    root, _, _ = fixture(tmp_path)
-    source_report = audit_candidate(root)
-    stage = tmp_path / "native-stage"
-    stage_sources(root, stage)
-    assert (root / "bowl_bound/coaching_audit.py").is_file()
-    assert not (stage / "bowl_bound/coaching_audit.py").exists()
-    staged_report = audit_staged_charts(root, stage)
-    assert staged_report["passed"]
-    assert staged_report["engine_sha256"] == source_report["engine_sha256"]
-    assert staged_report["candidate_sha256"] == source_report["candidate_sha256"]
-    assert not (stage / "release/generated-chart-audit.json").exists()
-
-
 def test_neutral_defense_is_rejected_even_after_manifest_repin(tmp_path: Path) -> None:
     root, _, baseline = fixture(tmp_path)
     write_team(root / "seasons", baseline)
@@ -258,30 +240,6 @@ def test_role_gate_rejects_equal_mass_and_directional_dominance() -> None:
     )
     with pytest.raises(ChartAuditError, match="role|dominance"):
         _audit_roles(dominant, neutral, "2007/counterplay")
-
-
-def test_native_freeze_is_blocked_before_frontend_if_chart_audit_fails(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    from scripts import build_standalone as native
-    from scripts.release_package import ReleaseError
-
-    root, _, _ = fixture(tmp_path)
-    path = next((root / "seasons").glob("*/*/offense.csv"))
-    path.write_text("invalid chart\n")
-    repin(root)
-    monkeypatch.setattr(native, "check_target", lambda *args: "BowlBound.exe")
-    monkeypatch.setattr(native, "verify_environment", lambda source: None)
-    monkeypatch.setattr(
-        native, "stage_sources", lambda source, stage: shutil.copytree(source, stage)
-    )
-
-    def forbidden(stage: Path) -> None:
-        pytest.fail("Frontend/freezing started before chart audit rejection")
-
-    monkeypatch.setattr(native, "build_frontend", forbidden)
-    with pytest.raises(ReleaseError, match="chart audit"):
-        native.build(root, tmp_path / "artifacts", "windows-x64")
 
 
 def test_rejected_candidate_retains_machine_readable_report(tmp_path: Path) -> None:
@@ -417,7 +375,7 @@ def test_qualification_export_rejects_unapproved_private_fields(
         build_expectations(root, root, qualification)
 
 
-def test_native_workflow_requires_exact_commit_generated_chart_gate() -> None:
+def test_source_workflow_requires_commit_generated_chart_gate() -> None:
     import yaml
 
     root = Path(__file__).resolve().parents[1]
@@ -427,13 +385,7 @@ def test_native_workflow_requires_exact_commit_generated_chart_gate() -> None:
     assert len(audits) == 1
     assert not audits[0].get("continue-on-error", False)
     assert "if" not in audits[0]
-    build = yaml.safe_load((root / ".github/workflows/build.yml").read_text())
-    gate = build["jobs"]["test"]
-    assert any("scripts.verify_source_gate" in step.get("run", "") for step in gate["steps"])
-    assert (
-        build["jobs"]["build"]["steps"][0]["with"]["ref"] == "${{ needs.test.outputs.source_ref }}"
-    )
-    assert build["jobs"]["build"]["needs"] == "test"
+    assert set(tests["jobs"]) == {"test", "coverage", "browser"}
 
 
 @pytest.mark.parametrize("kind", [ResultKind.QUARTERBACK_TRAPPED, ResultKind.FUMBLE])
@@ -460,17 +412,12 @@ def test_primary_pending_qt_and_fumble_are_not_zero_yard_completions(kind: Resul
 
 def test_catalog_audit_runs_without_private_expectations(tmp_path: Path) -> None:
     from scripts.audit_generated_charts import audit_catalog
-    from scripts.release_package import audit_staged_charts, stage_sources
 
     root, _, _ = fixture(tmp_path)
     (root / "release/generated-chart-audit.json").unlink()
     report = audit_catalog(root)
     assert report["generated_teams"] == 1
     assert report["source_truth_revalidated"] is False
-
-    stage = tmp_path / "catalog-build-stage"
-    stage_sources(root, stage)
-    assert audit_staged_charts(root, stage, catalog_only=True) == report
 
     path = next((root / "seasons").glob("*/*/offense.csv"))
     path.write_bytes(path.read_bytes() + b"invalid")

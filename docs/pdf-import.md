@@ -1,15 +1,15 @@
 # PDF chart importer
 
 This source-checkout tool inspects one PDF or exports charts from one PDF or a
-directory. It is separate from the game engine and standalone app. Export validates
-every chart cell and PAT outcome; inspection alone does not establish that a chart is
-playable. See [team file format](team-bundle.md) for the exported data.
+directory. It is separate from the game engine and hosted browser edition. Export
+validates every chart cell and PAT outcome; inspection alone does not establish that
+a chart is playable. See [team file format](team-bundle.md) for the exported data.
 
 ## Install and choose a mode
 
 Use Python 3.10 or newer. Install the optional `pdf` extra to import charts; the `dev`
 extra also installs the synthetic-PDF test tools. The game runtime requires only
-PyYAML, and native release requirements do not include PDF libraries.
+PyYAML, and browser or source release inputs do not include PDF libraries.
 
 ```sh
 python3 -m pip install -e ".[pdf]"

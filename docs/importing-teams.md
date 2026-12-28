@@ -2,9 +2,9 @@
 
 [Player guide](README.md) · [Installation](installation.md)
 
-The standalone game does not import PDFs. Use this optional tool from a matching
-complete source checkout to create a local team library, then launch the game with that
-library. It does not require Node.js or a frontend build.
+The hosted browser edition does not import PDFs. Use this optional tool from a
+matching complete source checkout to create a local team library for terminal
+play. It does not require Node.js or a frontend build.
 
 Use only charts you are authorized to use. Keep source PDFs, exported teams and reports
 private; do not attach or upload them. The game does not download charts for you.
@@ -36,8 +36,8 @@ New-Item -ItemType Directory -Force -Path $Teams, $PDFs | Out-Null
 ```
 
 Keep the PDF source folder separate from the team library. Choose a local writable
-location if Documents is cloud-synced. Do not put personal teams inside the app or its
-release folder.
+location if Documents is cloud-synced. Keep personal teams outside the source checkout
+and never add them to release inputs.
 
 ## Preview and export
 
@@ -75,26 +75,28 @@ season rules.
 
 ## Start the game with the library
 
-Keep the season/team directory structure created by the extractor intact. In the
-standalone app folder, start the game with the library root:
+Keep the season/team directory structure created by the extractor intact. From the
+source checkout root, start terminal play with the library root:
 
 macOS/Linux:
 
 ```sh
-./start.sh --seasons "$HOME/Documents/BowlBound/seasons"
+.venv/bin/python -m bowl_bound --play --seasons "$HOME/Documents/BowlBound/seasons"
 ```
 
 Windows PowerShell:
 
 ```powershell
 $Teams = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'BowlBound\seasons'
-.\BowlBound.exe --seasons $Teams
+.\.venv\Scripts\python.exe -m bowl_bound --play --seasons $Teams
 ```
 
-Select the imported teams in the setup screen. The library path must point to `seasons`,
-not a year or team folder. A custom library replaces the bundled sample library; if you
-want the fictional samples too, add them using `python -m bowl_bound.sample_teams --seasons PATH`
-from the source checkout. Use the same unchanged library when loading saves.
+Use `--list-teams` with the same `--seasons` path to confirm the imported
+`YEAR/team-id` values, then pass them with `--home` and `--away`. The library
+path must point to `seasons`, not a year or team folder. A custom library
+replaces the bundled sample library; if you want the fictional samples too, add
+them using `python -m bowl_bound.sample_teams --seasons PATH` from the source
+checkout. Use the same unchanged library when loading saves.
 
 For import or game errors, see [troubleshooting](troubleshooting.md). Never include a PDF,
 chart, extracted text or detailed report in a bug report.

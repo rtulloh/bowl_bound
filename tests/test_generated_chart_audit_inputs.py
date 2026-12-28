@@ -179,19 +179,6 @@ def test_cli_retains_rejection_after_a_late_chart_change(tmp_path: Path) -> None
     assert report["source_truth_revalidated"] is False
 
 
-def test_native_boundary_rejects_late_staged_input_change(tmp_path: Path) -> None:
-    from scripts.release_package import ReleaseError, audit_staged_charts, stage_sources
-
-    root, _, _ = fixture(tmp_path)
-    stage = tmp_path / "stage"
-    stage_sources(root, stage)
-    path = stage / "seasons/2007/synthetic-generated/defense.csv"
-    with on_return(audit._audit_roles, lambda: path.write_bytes(path.read_bytes() + b"\n")):
-        with pytest.raises(ReleaseError, match="changed|stale|Stale"):
-            audit_staged_charts(root, stage)
-    assert not (stage / audit.EXPECTATIONS).exists()
-
-
 @pytest.mark.parametrize("subject", ["auditor", "imported_engine", "source_manifest"])
 def test_executing_source_change_invalidates_qualification(tmp_path: Path, subject: str) -> None:
     """Modify only a detached public synthetic subprocess, never working source."""

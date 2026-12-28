@@ -2,8 +2,9 @@
 
 This guide is for people running the public generator from a source checkout.
 No AI assistant, private agent script or Paydirt checkout is needed to execute
-the commands. The game's native download does not contain this development
-toolchain. Use Python **3.12** and run the commands from the repository root.
+the commands. The hosted browser edition does not contain this development
+toolchain; use a source checkout with the generator extra. Use Python **3.12**
+and run the commands from the repository root.
 The shell examples use Bash on macOS/Linux. On Windows, use an equivalent Bash
 environment or translate environment assignments and use your Python 3.12
 virtual environment's interpreter.
@@ -566,13 +567,13 @@ npm run test:e2e -- e2e/crossSeason.spec.js
 Run the full browser suite through the regression gate before pushing, and
 explicitly exercise a 2002-versus-2007 pairing in the assembled artifact: both
 canonical IDs, side swapping, the home season's rules, game startup and
-save/reload must stay correct. A source/browser pass does not certify a native
-download built from different bytes.
+save/reload must stay correct. A local source/browser pass does not certify a
+different hosted bundle.
 
 Retain failures, warnings and skips. A failed dependency audit or packaging check
 still fails release acceptance even if the statistical panel passes. Verify the
 assembled catalog, rosters, commentary and save/load in the API and browser;
-native builds and verification of actual published install artifacts remain
+browser bundle verification and verification of the actual hosted assets remain
 separate requirements in the [release guide](dev-notes/release-builds.md).
 
 Record the tested commit, exact source/code/profile/chart identities, commands,

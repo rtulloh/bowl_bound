@@ -72,4 +72,4 @@ do not sponsor or endorse these charts.
 [U.S. Copyright Office guidance](https://www.copyright.gov/help/faq/faq-general.html) ·
 [Cedar Valley license](https://github.com/rtulloh/bowl_bound/blob/main/seasons/SAMPLE-LICENSE.md).
 
-The release manifest pins the exact chart, roster and team provenance files selected for the installer.
+The release manifest pins the exact chart, roster and team provenance files selected for browser and source releases.

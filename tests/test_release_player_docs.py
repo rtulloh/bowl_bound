@@ -11,7 +11,6 @@ PLAYER_FILES = {
     "docs/README.md",
     "docs/installation.md",
     "docs/playing.md",
-    "docs/startup.md",
     "docs/troubleshooting.md",
     "docs/reporting-bugs.md",
     "docs/versioning.md",
@@ -38,36 +37,34 @@ def test_player_documents_are_selected_without_developer_material() -> None:
             assert resolved.relative_to(ROOT).as_posix() in manifest["runtime"], (name, target)
 
 
-def test_bug_report_contact_and_download_security_guidance() -> None:
+def test_bug_report_contact_and_browser_or_cli_guidance() -> None:
     bug_guide = (ROOT / "docs/reporting-bugs.md").read_text(encoding="utf-8")
     assert "bowlboundsupport@gmail.com" in bug_guide
     assert all(
         word in bug_guide.lower()
         for word in ("version", "description", "logs", "private", "expected")
     )
+    assert "browser" in bug_guide.lower() and "cli" in bug_guide.lower()
     installation = (ROOT / "docs/installation.md").read_text(encoding="utf-8")
-    assert "BowlBound.exe" in installation
-    assert "Unblock" in installation and "SmartScreen" in installation
-    assert "xattr -dr com.apple.quarantine" in installation
-    assert "macOS-only" in installation
+    assert "Download" in installation
+    assert "python -m bowl_bound --play" in installation
 
 
-def test_player_docs_present_browser_before_offline_installation() -> None:
+def test_player_docs_present_browser_before_source_cli_setup() -> None:
     """The hosted browser edition is the recommended way to play."""
     browser = "https://rtulloh.github.io/bowl_bound/"
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     player_guide = (ROOT / "docs/README.md").read_text(encoding="utf-8")
     installation = (ROOT / "docs/installation.md").read_text(encoding="utf-8")
     playing = (ROOT / "docs/playing.md").read_text(encoding="utf-8")
-    startup = (ROOT / "docs/startup.md").read_text(encoding="utf-8")
 
-    for text in (readme, player_guide, installation, playing, startup):
+    for text in (readme, player_guide, installation, playing):
         assert browser in text
         assert "recommended" in text.lower()
 
-    assert readme.index(browser) < readme.index("## Optional offline downloads")
-    assert installation.index(browser) < installation.index("## Standalone downloads")
-    assert playing.index(browser) < playing.index("local game](startup.md)")
+    assert readme.index(browser) < readme.index("## Source download and CLI play")
+    assert installation.index(browser) < installation.index("## Download the source")
+    assert playing.index(browser) < playing.index("## Terminal play from a source download")
 
 
 def test_player_documents_state_manifest_catalog_counts() -> None:
