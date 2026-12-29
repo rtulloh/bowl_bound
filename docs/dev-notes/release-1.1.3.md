@@ -2,12 +2,12 @@
 
 Release record for the immutable `v1.1.3` tag. Current player support is the
 hosted browser edition or a source download with CLI play; native desktop
-installers are retired and are not produced or attached for this release.
+applications are retired and are not produced or attached for this release.
 Historical release tags and their existing assets remain unchanged.
 
 ## What's new
 
-- Retires native desktop installers and package builds, reducing packaging,
+- Retires native desktop applications and package builds, reducing packaging,
   launcher, documentation and release validation to browser and source/CLI
   support.
 - Excludes explicit onside kicks and non-positive ordinary kickoff distances
@@ -34,7 +34,7 @@ Historical release tags and their existing assets remain unchanged.
 ## Paydirt reference
 
 Reviewed the local Paydirt repository at `6a45295` (`v1.14.0: Prepare Paydirt
-v1.14.0 release`), `5a547fb` (retire desktop installers), and Paydirt's
+v1.14.0 release`), `5a547fb` (retire desktop packaging), and Paydirt's
 `docs/dev-notes/release-1.14.0-plan.md`. Adapted the release-preparation pattern
 of aligning Python and frontend version metadata, preparing user-facing release
 notes and keeping distribution browser/source-only. Deliberately did not reuse
@@ -44,9 +44,24 @@ CLI.
 
 ## Validation and publication status
 
-Pre-publication local validation is in progress. Exact-commit upstream checks,
-hosted browser deployment, tag publication and fresh-source verification will
-be recorded here after publication.
+Local pre-publication validation on the release tree:
+
+- `engine_identity()` passed with `APPROVED_ENGINE_COMMIT` anchored to
+  `b1b7203aceeec5792c4a872fb987aa585289363c` and reviewed contract SHA-256
+  `88872a9b65dbae201616301d20ebcb1667140146cc17fb27f3b49a8459fff32e`. Only the
+  `bowl_bound/__init__.py` version strings changed in the reviewed engine files.
+- The local regression run passed 6,833 Python tests, Ruff check and format,
+  `pip check`, 236 frontend tests and the production build. The full
+  non-catalog generated-chart qualification audit remains blocked by pre-existing
+  DATA-079 (stale private source baseline); the 179-team catalog-only audit
+  passed.
+- All 72 real-engine Playwright tests passed with
+  `npm --prefix frontend run test:e2e`.
+- Focused release metadata, launcher, runtime and retired-distribution guard
+  tests passed.
+
+Exact-commit upstream checks, hosted browser deployment, tag publication and
+fresh-source verification will be recorded here after publication.
 
 Limitations:
 

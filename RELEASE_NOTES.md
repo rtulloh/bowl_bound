@@ -8,7 +8,7 @@ tags and their existing assets remain unchanged.
 
 Current player support is the hosted [browser edition](https://rtulloh.github.io/bowl_bound/)
 or a [source download with CLI play](docs/installation.md). Native desktop
-installers and package builds have been retired. Historical release tags and
+applications and package builds have been retired. Historical release tags and
 their existing assets remain unchanged.
 
 - Excludes explicit onside kicks and non-positive distances from ordinary
