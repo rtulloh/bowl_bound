@@ -32,10 +32,13 @@ Downloads preserve the server’s save text exactly: the browser never parses an
 reserializes it, so large integer gameplay/coaching seeds retain their full precision.
 
 There is no server-side save directory, arbitrary filesystem-path API or automatic
-upload to another service. Saves require the same matching local home/away teams,
-including normalized chart data and chart provenance, but excluding optional rosters.
-Missing or changed charts fail clearly, rather than substituting another team/season. Charts
-are **not embedded** in a save, and loading never imports team data from it.
+upload to another service. Current saves bind local home/away team metadata and
+rules and can resume against corrected chart CSV data only when the recorded
+commands and rolls replay to the same engine state; legacy saves remain bound to
+their original chart content. Missing teams, changed team metadata, replay
+divergence or unsupported charts fail clearly rather than substituting another
+team or season. Optional rosters are excluded from save identity. Charts are
+**not embedded** in a save, and loading never imports team data from it.
 
 ## Save and resume in the terminal
 

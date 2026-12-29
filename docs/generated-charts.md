@@ -1,8 +1,10 @@
 # Generated teams
 
-The v1.1.2 catalog adds [55 generated 2002 teams](#generated-2002-cohort) and
+The v1.1.2 catalog added [55 generated 2002 teams](#generated-2002-cohort) and
 eight generated 1972 Big Eight teams, with reviewed commentary rosters, for
 **181 playable teams** across the three seasons and original fictional samples.
+The v1.1.3 release retains that catalog and includes the bounded 2007 kickoff
+repair described under [onside-kick exclusion](#onside-kick-exclusion).
 DATA-073 replaced every released zero-range field-goal cell with an explicit
 `NG`, where the 1972 columns had none, and added one owner-directed `BK -7` and
 one `F - 7` to every field-goal column. Those block/fumble rows are gameplay

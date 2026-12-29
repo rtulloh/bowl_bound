@@ -4,6 +4,38 @@ Supported play is the hosted [browser edition](https://rtulloh.github.io/bowl_bo
 or a [source download with CLI play](docs/installation.md). Historical release
 tags and their existing assets remain unchanged.
 
+## 1.1.3 — browser/source support and chart/save fixes
+
+Current player support is the hosted [browser edition](https://rtulloh.github.io/bowl_bound/)
+or a [source download with CLI play](docs/installation.md). Native desktop
+installers and package builds have been retired. Historical release tags and
+their existing assets remain unchanged.
+
+- Excludes explicit onside kicks and non-positive distances from ordinary
+  kickoff and kickoff-return chart samples. The bounded 2007 repair corrects 70
+  invalid `Kickoff` cells across 65 generated teams, and the generated-chart
+  catalog audit rejects non-positive kickoff rows.
+- Adds chart-update save compatibility: current saves can resume against
+  corrected chart CSV data when the recorded commands replay to the same engine
+  state, while legacy saves remain bound to their original chart content.
+  Pre-fix Hail Mary and end-zone interception saves remain loadable.
+- Corrects end-zone interception choices, resolved Hail Mary catch locations
+  and traces, and end-zone recovery field markers. Chart books open in new
+  tabs or windows now load from the owning window's browser store, and the
+  scoring spotlight remains visible through the following kickoff.
+- Applies the owner-directed field-goal block/fumble floor and Option SOP/BLP
+  branch floor across generated charts, repairs implausible return-fumble
+  locations, and rebuilds the 1972 supplemental and special-teams columns with
+  an expanded calibration panel. Generated charts remain statistical estimates;
+  historical fit remains incomplete.
+- Refreshes frontend dependencies to remove the picomatch advisory, removes the
+  expired audit waiver, and makes the dependency audit fail closed on any
+  reported finding. Bug and feature tracking now uses GitHub Issues.
+
+Keep backups when upgrading. Browser campaigns and saves stay in the current
+browser profile and site origin. Report problems using the
+[reporting guide](docs/reporting-bugs.md).
+
 ## 1.1.2 — browser-first play and catalog updates
 
 The hosted [browser edition](https://rtulloh.github.io/bowl_bound/) is the
