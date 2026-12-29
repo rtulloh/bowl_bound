@@ -377,7 +377,11 @@ def source_targets(
         values = [
             e.yards
             for e in events
-            if e.team in teams and e.kind == kind and e.yards is not None and not e.no_play
+            if e.team in teams
+            and e.kind == kind
+            and e.yards is not None
+            and not e.no_play
+            and not e.kickoff_onside
         ]
         if values:
             targets[f"drawn_{kind}_yards"] = mean(values)
@@ -393,6 +397,7 @@ def source_targets(
             and e.kind == kind
             and e.return_yards is not None
             and not e.no_play
+            and not e.kickoff_onside
         ]
         if values:
             targets[f"drawn_{column}_yards"] = mean(values)

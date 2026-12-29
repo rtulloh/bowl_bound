@@ -291,6 +291,107 @@ def test_changed_teams_are_rejected_and_save_omits_charts_and_local_paths() -> N
         loads_game(json.dumps(data), lambda _: charts()[0])
 
 
+def metadata_game(*, teams=None, rolls=None) -> SavedGame:
+    home, away = teams or charts()
+    return SavedGame.new(
+        home,
+        away,
+        home_id="2002/home",
+        away_id="2002/away",
+        seed=1,
+        dice=ScriptedDice(rolls) if rolls is not None else None,
+        home_metadata=metadata(),
+        away_metadata=metadata(),
+    )
+
+
+def metadata_loader(teams, *, updated=None, team_metadata=None):
+    home, away = teams
+    loaded = (updated or home, away)
+    meta = team_metadata or metadata()
+    return lambda key: (loaded[0] if key == "2002/home" else loaded[1], meta)
+
+
+def test_metadata_save_accepts_unused_chart_cell_update() -> None:
+    home, away = charts()
+    changed_home = replace(
+        home,
+        offense=tuple(
+            replace(row, cell=replace(row.cell, yards=9))
+            if row.play is Play.NINE and row.roll == 10
+            else row
+            for row in home.offense
+        ),
+    )
+    game = metadata_game(
+        teams=(home, away),
+        rolls=[OffensiveRoll(1, 0, 0), DefensiveRoll(1, 0)],
+    )
+    game.snap("1", "A")
+    before = game.view()
+
+    restored = loads_game(dumps_game(game), metadata_loader((home, away), updated=changed_home))
+
+    assert restored.view() == before
+    assert restored._charts["home"] == changed_home
+
+
+def test_metadata_save_rejects_chart_update_that_changes_replay_outcome() -> None:
+    home, away = charts()
+    changed_home = replace(
+        home,
+        offense=tuple(
+            replace(row, cell=replace(row.cell, yards=9))
+            if row.play is Play.ONE and row.roll == 10
+            else row
+            for row in home.offense
+        ),
+    )
+    game = metadata_game(
+        teams=(home, away),
+        rolls=[OffensiveRoll(1, 0, 0), DefensiveRoll(1, 0)],
+    )
+    game.snap("1", "A")
+    before = game.view()
+
+    with pytest.raises(SaveFormatError, match="Updated team charts changed"):
+        loads_game(dumps_game(game), metadata_loader((home, away), updated=changed_home))
+
+    assert game.view() == before
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        replace(metadata(), power_rating=6.5),
+        replace(metadata(), defense_chart_markers=("W",)),
+        replace(metadata(), source_sha256="b" * 64),
+    ],
+)
+def test_metadata_save_rejects_changed_team_metadata(changed: TeamFileMetadata) -> None:
+    game = metadata_game()
+    with pytest.raises(SaveFormatError, match="Saved team metadata"):
+        loads_game(
+            dumps_game(game),
+            metadata_loader(charts(), team_metadata=changed),
+        )
+
+
+def test_metadata_save_requires_loader_metadata() -> None:
+    home, away = charts()
+    game = metadata_game(teams=(home, away))
+    with pytest.raises(SaveFormatError, match="Saved team metadata"):
+        loads_game(dumps_game(game), lambda key: home if key == "2002/home" else away)
+
+
+@pytest.mark.parametrize("field", ["fingerprint", "metadata_fingerprint"])
+def test_save_rejects_malformed_team_hash_before_lookup(field: str) -> None:
+    data = json.loads(dumps_game(metadata_game()))
+    data["teams"]["home"][field] = "0" * 63
+    with pytest.raises(SaveFormatError):
+        loads_game(seal(data), lambda _: pytest.fail("invalid save must not load teams"))
+
+
 def seal(data: dict) -> str:
     import hashlib
 

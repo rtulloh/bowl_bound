@@ -176,5 +176,9 @@ def empirical_vectors(events: Sequence[Event], team: str) -> EmpiricalData:
             event for event in primary if event.called_family is None and event.kind in _PASS_KINDS
         ),
         tuple(event for event in own if event.penalty and not event.penalty_declined),
-        tuple(event for event in live if event.kind in {"punt", "kickoff", "field_goal", "pat"}),
+        tuple(
+            event
+            for event in live
+            if event.kind in {"punt", "kickoff", "field_goal", "pat"} and not event.kickoff_onside
+        ),
     )

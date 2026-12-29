@@ -45,7 +45,9 @@ screen, open **Saved games** to resume, rename, export, or delete a game.
 **Export game** downloads a file for backup or transfer. Use **Import saved
 game** to restore it in another browser. The export carries the checkpoint and
 control mode. A compatible raw engine save can also be imported when the
-matching charts are included. Engine validation applies to all restores.
+referenced teams are available in the build. Loads bind team metadata and rules;
+corrected chart CSV data resumes only when its recorded commands reproduce the
+same state. Engine validation applies to all restores.
 
 Saved games belong to the browser profile and site origin. Clearing site data
 can remove them. Keep an export as a backup, especially if the browser reports

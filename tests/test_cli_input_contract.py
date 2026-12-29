@@ -5,8 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from bowl_bound.cli import main, write_save
+from bowl_bound.cli import TeamCatalog, main, read_save, write_save
+from bowl_bound.dice import DefensiveRoll, OffensiveRoll, ScriptedDice
+from bowl_bound.models import Play
 from bowl_bound.save_game import SavedGame
+from bowl_bound.team_csv import TeamFileMetadata
 from bowl_bound.timing import Clock
 from tests.synthetic_teams import default_teams, write_team
 from tests.test_cli import new_game, saved_facts, terminal
@@ -144,3 +147,89 @@ def test_cli_load_rejects_mismatched_local_team_fingerprint(
     captured = capsys.readouterr()
     assert result == 1
     assert "Saved teams do not match the installed teams" in captured.err
+
+
+def _metadata_cli_game(
+    seasons: Path, save_path: Path, *, rolls: list[OffensiveRoll | DefensiveRoll] | None = None
+) -> tuple[SavedGame, TeamFileMetadata]:
+    home, away = default_teams()
+    write_team(seasons, home)
+    write_team(seasons, away)
+    catalog = TeamCatalog(seasons)
+    home, home_meta = catalog.load_with_metadata("2026/alpha-tech")
+    away, away_meta = catalog.load_with_metadata("2026/beta-state")
+    game = SavedGame.new(
+        home,
+        away,
+        home_id="2026/alpha-tech",
+        away_id="2026/beta-state",
+        seed=7,
+        dice=ScriptedDice(rolls) if rolls is not None else None,
+        home_metadata=home_meta,
+        away_metadata=away_meta,
+    )
+    game.snap("1", "A")
+    write_save(save_path, game)
+    return game, home_meta
+
+
+def test_cli_load_accepts_changed_chart_csv_when_replay_is_unchanged(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seasons = tmp_path / "seasons"
+    save_path = tmp_path / "compatible.json"
+    game, home_meta = _metadata_cli_game(seasons, save_path)
+    home, _ = TeamCatalog(seasons).load_with_metadata("2026/alpha-tech")
+    changed_home = replace(
+        home,
+        offense=tuple(
+            replace(row, cell=replace(row.cell, yards=row.cell.yards + 4))
+            if row.play is Play.NINE
+            else row
+            for row in home.offense
+        ),
+    )
+    write_team(seasons, changed_home, home_meta)
+
+    restored = read_save(save_path, TeamCatalog(seasons).load_with_metadata)
+    assert restored.view() == game.view()
+
+    def eof(_: str) -> str:
+        raise EOFError
+
+    monkeypatch.setattr("builtins.input", eof)
+    result = main(["--seasons", str(seasons), "--load", str(save_path)])
+    captured = capsys.readouterr()
+    assert result == 0
+    assert "Cannot start terminal game" not in captured.err
+
+
+def test_cli_load_rejects_chart_update_that_changes_replay(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    seasons = tmp_path / "seasons"
+    save_path = tmp_path / "divergent.json"
+    _metadata_cli_game(
+        seasons,
+        save_path,
+        rolls=[OffensiveRoll(1, 0, 0), DefensiveRoll(1, 0)],
+    )
+    home, home_meta = TeamCatalog(seasons).load_with_metadata("2026/alpha-tech")
+    changed_home = replace(
+        home,
+        offense=tuple(
+            replace(row, cell=replace(row.cell, yards=row.cell.yards + 4))
+            if row.play is Play.ONE
+            else row
+            for row in home.offense
+        ),
+    )
+    write_team(seasons, changed_home, home_meta)
+
+    result = main(["--seasons", str(seasons), "--load", str(save_path)])
+
+    captured = capsys.readouterr()
+    assert result == 1
+    assert "Updated team charts changed the saved replay outcome" in captured.err

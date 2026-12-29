@@ -85,7 +85,7 @@ The top-level JSON fields are:
 | `engine_profile` | `bowl-bound-m33-v2`, identifying command/rules/trace replay semantics |
 | `python` | Python major/minor pair; different pairs are rejected conservatively |
 | `saved_at` | UTC timestamp metadata |
-| `teams` | Canonical `season/slug` IDs, SHA-256 chart fingerprints, and saved defense-chart markers when present |
+| `teams` | Canonical `season/slug` IDs, SHA-256 chart fingerprints, saved defense-chart markers when present, and optional SHA-256 team-metadata fingerprints on current saves |
 | `config` | Mode, gameplay seed, start spot, regular/postseason type, initial clock, Advanced II profile, optional independent `coach_seed`, selected `difficulty`, and optional legacy replay-prefix length |
 | `commands` | Ordered `snap`/`kick`/`decide`/`action` operations, arguments and expected error class (null for success) |
 | `rolls` | Previously observed offensive/defensive physical-face arrays, in request order |
@@ -97,6 +97,18 @@ Canonical hashing uses sorted-key compact JSON with enum values, UTF-8, and no
 non-finite numbers. Team fingerprints include normalized chart/provenance content,
 not filesystem locations. Physical face count distinguishes offensive (three) and
 defensive (two) rolls; totals are not sampled or reverse-inferred.
+
+Current saves also store a team-metadata fingerprint covering the team edition
+name and season plus semantic `team.yaml` metadata (power rating, defense-chart
+markers, nickname/label, source hash and metadata provenance). A corrected public
+chart CSV or cell provenance update may resume against the installed team when
+that metadata matches and replaying the recorded commands and rolls reproduces the
+same engine view digest exactly. A changed `team.yaml`, changed defense-chart
+markers, missing team edition, malformed hash or replay divergence rejects
+atomically and leaves the current game unchanged. Legacy saves without a metadata
+fingerprint remain bound to their exact full-chart fingerprint. Optional
+`roster.json` remains presentation-only and is excluded from save identity (see
+[rosters and commentary](rosters.md)).
 
 Milestone 33 writes `bowl-bound-m33-v2` saves. The loader still accepts
 `bowl-bound-m33-v1`, `bowl-bound-m22-v1` and legacy `bowl-bound-m21-v1` saves. The
@@ -138,9 +150,10 @@ does not enable Wild Card, Run/Pass, Nickel Zone or Red Zone calls for new play.
 A team's printed defense-chart markers remain private save metadata and are
 verified against the installed team metadata on load. Current saves
 write `defense_chart_markers`; older saves using `privileges` remain readable. If a save
-contains markers, the loader must return both the matching chart and metadata; chart-only
-loaders remain supported for saves without markers. This preserves free versus conditional
-calls when a game resumes without storing chart files.
+contains markers or a metadata fingerprint, the loader must return both the chart
+and metadata; legacy saves without either remain loadable through chart-only
+loaders. This preserves free versus conditional calls when a game resumes without
+storing chart files.
 
 CLI/API games save `difficulty` (`easy`, `medium`, or `hard`) and load it through the
 current coach (revision 13 adds rare Razzle-Dazzle surprise weighting while

@@ -122,7 +122,7 @@ def test_old_normalized_snapshot_checksum_is_verified_before_upgrade(tmp_path: P
     assert events[0].classification_policy == "legacy-v1" and events[0].pass_depth is None
     newer = tmp_path / "v2.json"
     write_normalized(newer, events, payload["source"])
-    assert json.loads(newer.read_text())["schema_version"] == 6
+    assert json.loads(newer.read_text())["schema_version"] == 7
     assert read_normalized(newer)[0] == events
     legacy["yards"] = 8
     path.write_text(json.dumps(payload))
@@ -146,6 +146,7 @@ def test_schema_three_recovery_semantics_are_not_silently_rewritten(tmp_path: Pa
         recovery_team="1",
     ).to_dict()
     for field in (
+        "kickoff_onside",
         "recovery_policy",
         "net_possession_fumble_lost",
         "provider_recovery_team",
@@ -180,3 +181,59 @@ def test_schema_three_recovery_semantics_are_not_silently_rewritten(tmp_path: Pa
     assert events[0].recovery_policy == "legacy"
     assert events[0].fumble_lost is True and events[0].recovery_team == "1"
     assert events[0].net_possession_fumble_lost is None
+
+
+def test_onside_evidence_round_trips_only_in_schema_seven(tmp_path: Path) -> None:
+    event = Event(
+        2007,
+        "g1",
+        "e1",
+        "1",
+        "2",
+        "Cedar Valley",
+        "Harbor Tech",
+        "kickoff",
+        None,
+        kickoff_onside=True,
+    )
+    path = tmp_path / "onside.json"
+    write_normalized(path, [event], {"adapter": "fictional"})
+    document = json.loads(path.read_text())
+    assert document["schema_version"] == 7
+    assert read_normalized(path)[0] == [event]
+    document["schema_version"] = 6
+    path.write_text(json.dumps(document))
+    with pytest.raises(ValueError, match="schema 7"):
+        read_normalized(path)
+    document["events"][0].pop("kickoff_onside")
+    document["events_sha256"] = hashlib.sha256(
+        json.dumps(document["events"], sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    path.write_text(json.dumps(document))
+    restored, _ = read_normalized(path)
+    assert restored[0].kickoff_onside is False
+
+
+def test_import_preserves_provider_onside_flag_without_zero_distance_fallback(
+    tmp_path: Path,
+) -> None:
+    row = {
+        "season": 2007,
+        "game_id": "fictional-game",
+        "id": "e1",
+        "pos_team_id": 1,
+        "def_pos_team_id": 2,
+        "type.text": "Kickoff",
+        "text": "Onside kick recovered by Harbor Tech.",
+        "kickoff_play": True,
+        "kickoff_onside": True,
+        "statYardage": 0,
+    }
+    path = tmp_path / "onside.csv"
+    with path.open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(row))
+        writer.writeheader()
+        writer.writerow(row)
+    events, source = import_espn(path, url="https://example.invalid/fictional-pbp.csv")
+    assert events[0].kickoff_onside is True and events[0].yards is None
+    assert "kickoff_onside" not in source["missing_fields"]

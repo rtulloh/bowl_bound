@@ -68,6 +68,8 @@ _LOCATION_FIELDS = {
     "location_evidence",
     "fumble_team",
 }
+_KICKOFF_ONSIDE_FIELDS = {"kickoff_onside"}
+ONSIDE_KICKOFF_PATTERN = re.compile(r"\bon(?:side|-side)\b", re.IGNORECASE)
 
 
 class FamilyConfidence(str, Enum):
@@ -144,6 +146,7 @@ class Event:
     optional_flag_evidence: tuple[str, ...] = ()
     optional_flag_source_sha256: str | None = None
     blocked_kick_yards: int | None = None
+    kickoff_onside: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -152,14 +155,20 @@ class Event:
     def from_dict(cls, value: dict[str, Any]) -> Event:
         expected = {field.name for field in fields(cls)} - {"blocked_kick_yards"}
         supplied_fields = set(value) - {"blocked_kick_yards"}
-        if supplied_fields not in (
+        current_sets = (
             expected,
             expected - _OPTIONAL_FLAG_FIELDS,
             expected - _OPTIONAL_FLAG_FIELDS - _CONTEXT_FIELDS,
             expected - _OPTIONAL_FLAG_FIELDS - _CONTEXT_FIELDS - _LOCATION_FIELDS,
             expected - _OPTIONAL_FLAG_FIELDS - _CONTEXT_FIELDS - _LOCATION_FIELDS - _V2_FIELDS,
-        ):
-            raise ValueError("event fields differ from normalized schema version 1 through 6")
+        )
+        allowed_sets = tuple(
+            candidate
+            for current in current_sets
+            for candidate in (current, current - _KICKOFF_ONSIDE_FIELDS)
+        )
+        if supplied_fields not in allowed_sets:
+            raise ValueError("event fields differ from normalized schema version 1 through 7")
         supplied = dict(value)
         if "optional_flag_policy" not in supplied:
             supplied["optional_flag_policy"] = LEGACY_FLAG_POLICY
@@ -169,10 +178,10 @@ class Event:
         supplied["optional_flag_observations"] = tuple(
             OptionalFlagObservation.from_dict(item) for item in observations
         )
-        if (
-            supplied_fields
-            == expected - _OPTIONAL_FLAG_FIELDS - _CONTEXT_FIELDS - _LOCATION_FIELDS - _V2_FIELDS
-        ):
+        legacy_v1_fields = (
+            expected - _OPTIONAL_FLAG_FIELDS - _CONTEXT_FIELDS - _LOCATION_FIELDS - _V2_FIELDS
+        )
+        if supplied_fields in (legacy_v1_fields, legacy_v1_fields - _KICKOFF_ONSIDE_FIELDS):
             supplied["classification_policy"] = "legacy-v1"
         for key in (
             "family_evidence",
@@ -277,9 +286,12 @@ class Event:
             "blocked",
             "touchback",
             "prior_touchdown_mention",
+            "kickoff_onside",
         ):
             if type(getattr(event, name)) is not bool:
                 raise ValueError("normalized flags must be booleans")
+        if event.kickoff_onside and event.kind != "kickoff":
+            raise ValueError("onside evidence requires a kickoff event")
         for name in (
             "fumble",
             "fumble_lost",
@@ -298,6 +310,13 @@ class Event:
 def _flag(row: Mapping[str, Any], key: str) -> bool:
     value = row.get(key)
     return value is True or value == 1 or str(value).lower() in {"true", "1"}
+
+
+def is_onside_kickoff(row: Mapping[str, Any]) -> bool:
+    """Detect explicit provider or narrative onside-kick evidence."""
+    return _flag(row, "kickoff_onside") or (
+        ONSIDE_KICKOFF_PATTERN.search(str(row.get("text") or "")) is not None
+    )
 
 
 def _int(value: Any) -> int | None:
@@ -432,6 +451,7 @@ def classify_espn(row: Mapping[str, Any]) -> Event | None:
     )
     sack = _flag(row, "sack") or label == "sack"
     interception = _flag(row, "int") or "interception" in label
+    onside_kickoff = False
     if is_try:
         kind, yards = ("pat" if is_pat and not defensive_try else "other"), None
     elif sack:
@@ -440,8 +460,14 @@ def classify_espn(row: Mapping[str, Any]) -> Event | None:
             yards = -abs(yards)
     elif _flag(row, "punt_play") or _flag(row, "punt") or "punt" in label:
         kind, yards = "punt", _yards(row, "yds_punted", "statYardage")
-    elif _flag(row, "kickoff_play") or "kickoff" in label:
-        kind, yards = "kickoff", _yards(row, "yds_kickoff", "statYardage")
+    elif _flag(row, "kickoff_play") or "kickoff" in label or is_onside_kickoff(row):
+        kind = "kickoff"
+        onside_kickoff = is_onside_kickoff(row)
+        yards = (
+            _yards(row, "yds_kickoff")
+            if onside_kickoff
+            else _yards(row, "yds_kickoff", "statYardage")
+        )
     elif _flag(row, "fg_attempt") or "field goal" in label:
         kind, yards = "field_goal", _yards(row, "yds_fg")
     elif interception:
@@ -625,6 +651,7 @@ def classify_espn(row: Mapping[str, Any]) -> Event | None:
         optional_flag_policy=OPTIONAL_FLAG_POLICY,
         optional_flag_observations=flag_observations,
         optional_flag_evidence=tuple(flag_evidence),
+        kickoff_onside=onside_kickoff,
     )
 
 
@@ -639,6 +666,9 @@ def summarize_events(events: Iterable[Event], team: str) -> dict[str, Any]:
         if event.event_phase == "try":
             counts["try_events"] += 1
             counts["pat"] += event.kind == "pat"
+            continue
+        if event.kind == "kickoff" and event.kickoff_onside:
+            counts["kickoff_onside"] += 1
             continue
         counts[event.kind] += 1
         if event.kind in {"rush", "sack"}:
@@ -656,6 +686,8 @@ def summarize_events(events: Iterable[Event], team: str) -> dict[str, Any]:
     # Kick events belong to the kicking team; a return fumbler can be its opponent.
     for event in all_events:
         if event.no_play or event.event_phase == "try" or (event.fumble_team or event.team) != team:
+            continue
+        if event.kickoff_onside:
             continue
         counts["fumbles"] += event.fumble is True
         counts["fumbles_lost"] += event.fumble_lost is True

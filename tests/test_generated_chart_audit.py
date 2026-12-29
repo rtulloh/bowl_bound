@@ -8,7 +8,14 @@ from pathlib import Path
 
 import pytest
 
-from bowl_bound.models import Defense, NormalizedCell, Play, ResultKind, TeamChart
+from bowl_bound.models import (
+    Defense,
+    NormalizedCell,
+    Play,
+    ResultKind,
+    SpecialTeamsColumn,
+    TeamChart,
+)
 from scripts.audit_generated_charts import (
     POLICY_SHA256,
     POLICY_YARDS,
@@ -449,6 +456,33 @@ def test_catalog_audit_rejects_field_goal_floor_before_regeneration(tmp_path: Pa
     )
     repin(root)
     with pytest.raises(ChartAuditError, match="field-goal (block|fumble) floor"):
+        audit_catalog(root)
+
+
+def test_catalog_audit_rejects_zero_kickoff_before_regeneration(tmp_path: Path) -> None:
+    from bowl_bound.team_csv import load_team, provenance_to_csv, team_to_files
+    from scripts.audit_generated_charts import audit_catalog
+
+    root, _, _ = fixture(tmp_path)
+    chart, meta = load_team(root / "seasons/2007", "synthetic-generated")
+    legacy = replace(
+        chart,
+        special_teams=tuple(
+            replace(row, cell=_with_legend_color(yards(0)))
+            if row.column is SpecialTeamsColumn.KICKOFF and row.roll == 13
+            else row
+            for row in chart.special_teams
+        ),
+    )
+    files = team_to_files(legacy, meta)
+    path = root / "seasons/2007/synthetic-generated"
+    for name, text in files.items():
+        (path / name).write_text(text)
+    (root / "seasons/2007/provenance/synthetic-generated.csv").write_text(
+        provenance_to_csv(legacy, meta)
+    )
+    repin(root)
+    with pytest.raises(ChartAuditError, match="Kickoff"):
         audit_catalog(root)
 
 

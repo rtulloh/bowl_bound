@@ -624,7 +624,12 @@ def _recovery_probability(
         outcomes = []
         unknown = 0
         for event in sample:
-            if not event.fumble or event.no_play or event.event_phase == "try":
+            if (
+                not event.fumble
+                or event.no_play
+                or event.event_phase == "try"
+                or event.kickoff_onside
+            ):
                 continue
             owner = event.fumble_team
             if owner is None and event.kind in {"rush", "complete", "sack"}:
@@ -758,7 +763,11 @@ def _known(events: Sequence[Event], kind: str) -> list[int]:
     return [
         event.yards
         for event in events
-        if event.kind == kind and event.yards is not None and not (kind == "punt" and event.blocked)
+        if event.kind == kind
+        and event.yards is not None
+        and not event.kickoff_onside
+        and not (kind == "kickoff" and event.yards <= 0)
+        and not (kind == "punt" and event.blocked)
     ]
 
 
@@ -825,7 +834,10 @@ def _pool(
         observations.extend(
             WeightedObservation(event, 1.0)
             for event in own
-            if event.kind == kind and event.yards is not None
+            if event.kind == kind
+            and event.yards is not None
+            and not event.kickoff_onside
+            and not (kind == "kickoff" and event.yards <= 0)
         )
     if len(values) < MINIMUM_FAMILY_SAMPLES:
         fallback = _known(league, kind)
@@ -850,7 +862,10 @@ def _pool(
                     [
                         WeightedObservation(event, 1.0)
                         for event in league
-                        if event.kind == kind and event.yards is not None
+                        if event.kind == kind
+                        and event.yards is not None
+                        and not event.kickoff_onside
+                        and not (kind == "kickoff" and event.yards <= 0)
                     ],
                     selected,
                     value=lambda event: event.yards,
@@ -1492,7 +1507,9 @@ def generate_team(
     specials = []
     special_evidence: dict[str, Any] = {}
     special_pbp = any(
-        event.team == team and event.kind in {"punt", "kickoff", "field_goal", "pat"}
+        event.team == team
+        and event.kind in {"punt", "kickoff", "field_goal", "pat"}
+        and not event.kickoff_onside
         for event in live
     )
     if sparse_special is not None and not special_pbp:
@@ -1736,7 +1753,7 @@ def _special_teams_from_pbp(
             )
             kind = "punt" if column is SpecialTeamsColumn.PUNT else "kickoff"
             values = _pool(own, live, kind, diagnostics)
-            sample = [e for e in own if e.kind == kind]
+            sample = [e for e in own if e.kind == kind and not e.kickoff_onside]
             blocked_rate = sum(e.blocked for e in sample) / max(1, len(sample))
             requested_specials = [("BK", blocked_rate)] if kind == "punt" else []
             blocked_locations, blocked_evidence = _blocked_locations(sample, live)
@@ -1810,18 +1827,23 @@ def _special_teams_from_pbp(
             sample = [
                 e
                 for e in live
-                if e.opponent == team and e.kind == kind and e.return_yards is not None
+                if e.opponent == team
+                and e.kind == kind
+                and e.return_yards is not None
+                and not e.kickoff_onside
             ]
             values = [round(e.return_yards * profile.return_yards_scale) for e in sample]
             empirical_sample = sample
             if not values:
                 empirical_sample = [
-                    e for e in live if e.kind == kind and e.return_yards is not None
+                    e
+                    for e in live
+                    if e.kind == kind and e.return_yards is not None and not e.kickoff_onside
                 ]
                 values = [
                     round(e.return_yards * profile.return_yards_scale)
                     for e in live
-                    if e.kind == kind and e.return_yards is not None
+                    if e.kind == kind and e.return_yards is not None and not e.kickoff_onside
                 ]
                 diagnostics[column.value] = {"samples": 0, "fallback": "league-empirical"}
             if not values:

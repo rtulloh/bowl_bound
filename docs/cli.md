@@ -286,8 +286,10 @@ bb> quit
 Or use `load "private-data/saves/first game.json"` during play. Load keeps the chosen
 terminal control mode, validates before replacing the live game, and uses the same
 [save codec](saves.md) as the web game, including pending procedures and exact future
-dice/coaching. The same unchanged team charts must be installed. Loads reject
-symlinks, nonregular files, oversized saves (over 2 MiB), and invalid/tampered data.
+dice/coaching. The same team edition, metadata and rules must be installed;
+corrected chart CSV data resumes only when its recorded commands replay to the
+same state. Loads reject symlinks, nonregular files, oversized saves (over 2 MiB),
+and invalid/tampered data.
 Do not combine `--load` with new-game team/seed/game-type/difficulty overrides.
 Older Easy/Medium/Hard saves retain their tier but use the current coach; legacy
 baseline/chart development saves retain their original policies.
@@ -306,13 +308,13 @@ terminal captures or historical team data. Use only fictional samples in shared 
    choices do not change. Try an invalid/disabled choice with the same expectation.
 4. Try optional timeout/hurry controls and follow kick, conversion, penalty,
    interception/recovery, halftime and overtime choices when offered.
-5. Save during a pending choice; resume with the same local charts and compare the
+5. Save during a pending choice; resume with the same local team edition and compare the
    next result/dice to the original continuation. Try an existing save filename.
 6. Confirm `--human manual` and paired-call commands are rejected. Complete a game
    against the computer and reconcile scoring,
    quarter clocks and statistics; exit from a pending choice without auto-saving.
 
-Report problems with synthetic examples via the [issue workflow](dev-notes/issues/README.md).
+Report problems with synthetic examples via [GitHub Issues](https://github.com/rtulloh/bowl_bound/issues).
 
 Routine instructions stay out of the terminal play display. Use `?` or `help` to
 review legal controls and timeout suffix guidance; required choices and game status

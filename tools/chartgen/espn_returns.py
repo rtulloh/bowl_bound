@@ -7,6 +7,8 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from .evidence import is_onside_kickoff
+
 RETURN_FUMBLE_POLICY = "espn-cross-drive-return-fumble-v2"
 MAX_RETURN_SECONDS = 30
 
@@ -71,6 +73,8 @@ def link_return_fumbles(plays: Sequence[Mapping[str, Any]]) -> list[dict[str, An
             "Pass Interception": "interception_return",
         }.get(action.get("type", {}).get("text"))
         if family is None:
+            continue
+        if family == "kickoff_return" and is_onside_kickoff(action):
             continue
         start, end = recovery.get("start", {}), action.get("end", {})
         owner = _team(start.get("team", {}))

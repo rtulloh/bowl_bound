@@ -858,6 +858,8 @@ def main(argv: list[str] | None = None) -> int:
                 game_type=args.game_type or "regular",
                 home_privileges=home_metadata.defense_chart_markers,
                 away_privileges=away_metadata.defense_chart_markers,
+                home_metadata=home_metadata,
+                away_metadata=away_metadata,
             )
         return TerminalGame(
             game,

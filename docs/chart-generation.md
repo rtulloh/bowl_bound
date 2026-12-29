@@ -62,10 +62,14 @@ rate stays team-specific. No ordinary-punt pool or invented zero supplies the
 conditional location distribution; generation stops when that blocked-punt pool is
 also unknown. Receipts identify team/league pooling and count known, unknown and
 modeled location samples separately. Sparse pooled support still needs statistical
-review. Normalized schema 6 stores this field;
-schemas 1–5 remain readable with unknown physical movement, without reinterpreting
-their statistical yardage. Existing released charts require separate review before
-regeneration; this does not alter their pinned files.
+review. Normalized schema 7 stores this field and explicit onside-kickoff
+evidence; schemas 1–6 remain readable with unknown physical movement, without
+reinterpreting their statistical yardage. Explicitly labeled onside kicks
+(provider `kickoff_onside` or narrative `onside`/`on-side` text) are excluded from
+ordinary kickoff, kickoff-return, special-team sample and recovery-fit inputs;
+non-positive ordinary kickoff distances are excluded as well. Other existing
+released charts require separate review before regeneration; the bounded 2007
+onside-kick repair is recorded in the [generated-team guide](generated-charts.md).
 
 The version-4 core adapter also links return-fumble recoveries recorded as the
 first event of the next drive. It checks the previous drive's unique final
@@ -252,6 +256,24 @@ source penalty or mishap rows are not traded away to satisfy the floor.
 normalized source is unavailable locally. It is a transparent structural
 migration, not a fresh calibration: it preserves numeric ranges and all other
 cells and marks owner-floor rows with explicit virtual provenance.
+
+### Onside-kick exclusion policy
+
+An explicit onside kick is a separate Bowl Bound procedure (fixed 12-yard travel
+with recovery on a roll of 13–20), not an ordinary kickoff chart result. The ESPN
+adapter reads the provider's `kickoff_onside` field and also detects explicit
+`onside`/`on-side` narrative text. Onside kickoffs with no return, with a return
+or with out-of-bounds handling never enter ordinary kickoff or kickoff-return
+aggregates, special-team samples or recovery-fit inputs. The generator also
+excludes non-positive ordinary kickoff distances so a missing/zero statistical
+fallback cannot become a zero-yard kickoff cell.
+
+`tools/chartgen/repair_onside_kickoffs.py` is the bounded migration for the pinned
+2007 cohort. It replaces only non-positive `Kickoff` cells with clean-sample
+ordinary kickoff values, preserves every other chart cell, writes
+`[onside-kickoff-excluded-v1]` virtual provenance, and refreshes only the affected
+`special.csv`, provenance and manifest pins. The catalog audit rejects any
+non-positive numeric `Kickoff` row in a pinned generated chart.
 
 ### Option SOP/BLP encoding policy
 

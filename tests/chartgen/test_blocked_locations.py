@@ -47,9 +47,13 @@ def test_normalized_roundtrip_and_schema_separation(tmp_path: Path) -> None:
     target = tmp_path / "normalized.json"
     write_normalized(target, [event], source)
     document = json.loads(target.read_text())
-    assert document["schema_version"] == 6
+    assert document["schema_version"] == 7
     assert read_normalized(target) == ([event], source)
     document["schema_version"] = 5
+    document["events"][0].pop("kickoff_onside")
+    document["events_sha256"] = hashlib.sha256(
+        json.dumps(document["events"], sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
     target.write_text(json.dumps(document))
     with pytest.raises(ValueError, match="schema 6"):
         read_normalized(target)

@@ -12,6 +12,11 @@ locations at `-7`. It fails closed with the team key. The semantic chart audit
 performs the same checks before a candidate can claim structural readiness; the
 generator and CSV loader reject a numeric zero as well.
 
+The catalog check also rejects a numeric zero or negative `Kickoff` distance in
+every pinned generated chart. This prevents onside-kick or missing-distance
+contamination from re-entering ordinary kickoff columns. Non-numeric kickoff
+results such as `OFF` and `F` remain legal.
+
 ```sh
 python -m scripts.audit_generated_charts --catalog-only --report private-data/release-audit/catalog.json
 ```
@@ -30,6 +35,17 @@ does not inherit the cost of a full-cohort re-qualification.
 A bounded chart fix must state the exact teams/cells touched and prove every
 other chart byte is unchanged. Updating only those teams' expectations is correct;
 rebasing unrelated teams' expectations is not a substitute for an audit.
+
+The 2007 onside-kick repair is a bounded chart fix: 70 non-positive `Kickoff`
+cells across 65 generated teams changed to clean-sample ordinary kickoff values.
+The exact touched teams and cells are listed in
+[the generated-team guide](generated-charts.md#onside-kick-exclusion); every other
+chart byte is unchanged. The available 2007 source has the same raw identity as
+the published cohort, but the retained generation snapshot is unavailable, so
+this repair does not claim a full-cohort regeneration or historical recalibration.
+The tracked full-qualification expectations in `release/generated-chart-audit.json`
+remain blocked by the pre-existing DATA-079 audit gap and were not rebased by this
+bounded repair.
 
 Run the full qualification audit for regeneration or recalibration:
 

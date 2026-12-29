@@ -101,6 +101,8 @@ def historical_exposure(
     for event in events:
         if event.game_id not in game_ids or event.no_play or role != "offense":
             continue
+        if event.kickoff_onside:
+            continue
         if event.event_phase == "try" and event.kind != "pat":
             continue
         metric = None

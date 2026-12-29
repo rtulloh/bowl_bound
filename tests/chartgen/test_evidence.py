@@ -217,6 +217,109 @@ def test_kick_ownership_swap_preserves_matching_display_names() -> None:
     assert event.team_name == "Harbor Tech" and event.opponent_name == "Cedar Valley"
 
 
+def _kickoff_row(**changes: object) -> dict[str, object]:
+    return row(
+        **{
+            "type.text": "Kickoff",
+            "kickoff_play": True,
+            "rush": False,
+            "statYardage": 0,
+            "yds_kickoff": None,
+            "text": "Kickoff.",
+            **changes,
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "changes, expected_yards, expected_onside",
+    [
+        ({"text": "Onside kick recovered by Cedar Valley at the 45."}, None, True),
+        ({"text": "On-side kick recovered by Cedar Valley at the 45."}, None, True),
+        ({"kickoff_onside": True, "text": "Kickoff recovered at the 45."}, None, True),
+        ({"text": "Kickoff with offside penalty."}, 0, False),
+        ({"text": "Kickoff down the sideline."}, 0, False),
+    ],
+)
+def test_explicit_onside_kickoffs_are_source_evidence_not_zero_yardage(
+    changes: dict[str, object], expected_yards: int | None, expected_onside: bool
+) -> None:
+    event = classify_espn(_kickoff_row(**changes))
+    assert event is not None and event.kind == "kickoff"
+    assert event.kickoff_onside is expected_onside
+    assert event.yards == expected_yards
+    assert Event.from_dict(event.to_dict()) == event
+
+
+def test_onside_kickoff_explicit_distance_is_preserved_but_stat_yardage_is_not_fallback() -> None:
+    implicit = classify_espn(_kickoff_row(kickoff_onside=True, statYardage=3, yds_kickoff=None))
+    explicit = classify_espn(_kickoff_row(kickoff_onside=True, yds_kickoff=12))
+    assert implicit is not None and implicit.kickoff_onside and implicit.yards is None
+    assert explicit is not None and explicit.kickoff_onside and explicit.yards == 12
+
+
+@pytest.mark.parametrize(
+    "changes, expected_return, expected_oob",
+    [
+        (
+            {
+                "text": "Onside kick recovered by Cedar Valley at the 45.",
+                "yds_kickoff_return": 0,
+            },
+            None,
+            None,
+        ),
+        (
+            {
+                "text": "Onside kick returned by Alex Example for 18 yards.",
+                "yds_kickoff_return": 18,
+                "kickoff_return_player_name": "Alex Example",
+            },
+            18,
+            None,
+        ),
+        (
+            {
+                "text": "Onside kick out of bounds.",
+                "kickoff_oob": True,
+                "yds_kickoff_return": 0,
+            },
+            None,
+            True,
+        ),
+    ],
+)
+def test_onside_kickoff_no_return_return_and_oob_keep_source_facts(
+    changes: dict[str, object], expected_return: int | None, expected_oob: bool | None
+) -> None:
+    event = classify_espn(_kickoff_row(**changes))
+    assert event is not None and event.kickoff_onside
+    assert event.yards is None and event.return_yards == expected_return
+    assert event.out_of_bounds is expected_oob
+
+
+def test_onside_kickoffs_are_separated_from_normal_kickoff_summaries() -> None:
+    events = [
+        classify_espn(_kickoff_row(text="Kickoff for 60 yards.", yds_kickoff=60)),
+        classify_espn(_kickoff_row(kickoff_onside=True, text="Onside kick recovered.")),
+        classify_espn(
+            _kickoff_row(kickoff_onside=True, yds_kickoff_return=18, text="Onside kick returned.")
+        ),
+    ]
+    assert all(event is not None for event in events)
+    summary = summarize_events([event for event in events if event is not None], "1")
+    assert summary["event_counts"]["kickoff"] == 1
+    assert summary["event_counts"]["kickoff_onside"] == 2
+    assert summary["unknown_yardage"] == 0
+
+
+def test_onside_flag_requires_a_kickoff_event() -> None:
+    event = classify_espn(_kickoff_row(kickoff_onside=True))
+    assert event is not None
+    with pytest.raises(ValueError, match="onside.*kickoff"):
+        Event.from_dict(event.to_dict() | {"kind": "rush"})
+
+
 def test_derived_recovery_claim_is_preserved_without_becoming_observed_identity() -> None:
     event = classify_espn(row(fumble_vec=True, fumble_lost=True, fumble_recovery_team=2))
     assert event is not None and event.recovery_team is None

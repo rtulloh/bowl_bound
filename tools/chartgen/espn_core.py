@@ -16,7 +16,7 @@ from typing import Any
 
 from .espn_fumbles import PRIMARY_FUMBLE_POLICY, link_primary_fumbles
 from .espn_returns import RETURN_FUMBLE_POLICY, link_return_fumbles
-from .evidence import Event, classify_espn
+from .evidence import Event, classify_espn, is_onside_kickoff
 from .locations import enrich_interception_locations
 from .optional_flags import OPTIONAL_FLAG_POLICY
 
@@ -65,6 +65,7 @@ def normalize_game(
         "adapter": ADAPTER,
         "source_rows": len(plays),
         "excluded_unknown_possession": 0,
+        "kickoff_onside": 0,
         "unknown_kick_distance": 0,
     }
     for sequence, play in enumerate(plays, 1):
@@ -129,6 +130,8 @@ def normalize_game(
                 row["yds_int_return"] = 0
         if "isPenalty" in play:
             row["isPenalty"] = play["isPenalty"]
+        if "kickoff_onside" in play:
+            row["kickoff_onside"] = play["kickoff_onside"]
         if "touchdown" in lower or (
             play.get("scoringPlay") is True
             and play.get("scoreValue") == 6
@@ -143,6 +146,7 @@ def normalize_game(
                 row["fumbling_team"] = team
         if "punt" in lower or "kickoff" in lower:
             prefix = "punt" if "punt" in lower else "kickoff"
+            onside = prefix == "kickoff" and is_onside_kickoff(row)
             row["statYardage"] = None
             if "return" in lower and "no return" not in text.lower():
                 row[f"yds_{prefix}_return"] = play.get("statYardage")
@@ -150,7 +154,7 @@ def normalize_game(
             distance = re.search(r"(?:punt|kickoff)(?:ed)?\s+(?:for\s+)?(\d+)\s+yards", text, re.I)
             if distance:
                 row[f"yds_{'punted' if prefix == 'punt' else 'kickoff'}"] = int(distance[1])
-            else:
+            elif not onside:
                 receipt["unknown_kick_distance"] += 1
         if "field goal" in lower:
             distance = re.search(r"(\d+)\s*(?:yard|yd)\s+field goal", text, re.I)
@@ -158,6 +162,8 @@ def normalize_game(
                 row["yds_fg"] = int(distance[1])
         event = classify_espn(row)
         if event is not None:
+            if event.kind == "kickoff" and event.kickoff_onside:
+                receipt["kickoff_onside"] += 1
             events.append(replace(event, optional_flag_source_sha256=source_sha256))
     events, receipt["return_fumbles"] = enrich_return_fumbles(events, plays)
     events, receipt["primary_fumbles"] = enrich_primary_fumbles(events, plays)
@@ -200,6 +206,7 @@ def _fold_fumbles(
             not in (
                 {"rush", "complete", "sack"} if primary else {"punt", "kickoff", "interception"}
             )
+            or (not primary and action.kind == "kickoff" and action.kickoff_onside)
             or (not primary and action.opponent != link["fumble_team"])
             or recovery.fumble is not True
         ):

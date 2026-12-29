@@ -21,6 +21,7 @@ from bowl_bound.rules_summary import rules_summary
 from bowl_bound.save_game import (
     MAX_SAVE_BYTES,
     GameRevisionConflict,
+    SaveCompatibilityError,
     SavedGame,
     SaveFormatError,
     dumps_game,
@@ -453,6 +454,8 @@ def create_operations(seasons_root: Path, *, max_games: int = MAX_GAMES) -> list
                 difficulty=None if body.coach_policy else body.difficulty or "medium",
                 home_privileges=home_metadata.defense_chart_markers,
                 away_privileges=away_metadata.defense_chart_markers,
+                home_metadata=home_metadata,
+                away_metadata=away_metadata,
             )
             session.load_rosters(seasons_root)
         except ValueError as error:
@@ -580,6 +583,8 @@ def create_operations(seasons_root: Path, *, max_games: int = MAX_GAMES) -> list
             text = body.decode("utf-8") if isinstance(body, bytes) else body
             session = loads_game(text, lambda key: _load_with_metadata(seasons_root, key))
             session.load_rosters(seasons_root)
+        except SaveCompatibilityError as error:
+            raise OperationError(status_code=422, detail=str(error)) from error
         except (SaveFormatError, RosterFormatError, UnicodeError, OperationError) as error:
             raise OperationError(
                 status_code=422,

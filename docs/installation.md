@@ -79,8 +79,10 @@ does not download charts for you, and extracted historical charts remain private
 ## Saves
 
 Terminal play saves private JSON files with `W` or the `save PATH` command and
-resumes with `--load PATH`. Keep backups and use the same team charts when
-loading. Browser saves are separate and follow [browser saves and seasons](web-game.md).
+resumes with `--load PATH`. Keep backups. Loads bind the team edition, metadata
+and rules; corrected chart CSV data can resume only when the recorded commands
+replay to the same state. Browser saves are separate and follow
+[browser saves and seasons](web-game.md).
 
 For common problems, see [troubleshooting](troubleshooting.md) and
 [reporting bugs](reporting-bugs.md).

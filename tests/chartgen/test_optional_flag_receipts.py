@@ -30,7 +30,7 @@ def test_import_receipt_binds_raw_input_adapter_policy_and_event_observations(
         assert {item.field for item in event.optional_flag_observations} == set(OPTIONAL_FIELDS)
     path = tmp_path / "normalized.json"
     write_normalized(path, events, source)
-    assert json.loads(path.read_text())["schema_version"] == 6
+    assert json.loads(path.read_text())["schema_version"] == 7
     assert read_normalized(path) == (events, source)
 
 
@@ -81,6 +81,7 @@ def test_legacy_false_remains_unchanged_but_cannot_inherit_new_qualification(
 
     legacy = authored().to_dict()
     for field in (
+        "kickoff_onside",
         "optional_flag_policy",
         "optional_flag_observations",
         "optional_flag_evidence",

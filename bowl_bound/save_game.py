@@ -74,6 +74,10 @@ class SaveFormatError(ValueError):
     """A save is invalid, incompatible or cannot safely reproduce its original state."""
 
 
+class SaveCompatibilityError(SaveFormatError):
+    """A save is structurally valid but incompatible with the installed team edition."""
+
+
 class GameRevisionConflict(RuntimeError):
     """A coached command was planned from a stale game revision."""
 
@@ -108,6 +112,14 @@ def _digest(value: object) -> str:
     return hashlib.sha256(_json(value).encode("utf-8")).hexdigest()
 
 
+def _is_sha(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) == 64
+        and all(char in "0123456789abcdef" for char in value)
+    )
+
+
 def _fingerprint(chart: TeamChart) -> str:
     data = asdict(chart)
     # Keep legacy team fingerprints stable; this normalized fact is derived from RGB evidence.
@@ -117,6 +129,11 @@ def _fingerprint(chart: TeamChart) -> str:
     # Chart recovery intervals are semantic ranges, not absolute local file paths.
     data["recovery_range"] = list(chart.recovery_range)
     return _digest(data)
+
+
+def _metadata_fingerprint(chart: TeamChart, metadata: TeamFileMetadata) -> str:
+    """Bind the team edition and semantic metadata while allowing chart CSV updates."""
+    return _digest({"name": chart.name, "season": chart.season, "metadata": asdict(metadata)})
 
 
 def _roll_data(roll: Roll) -> list[int]:
@@ -255,6 +272,8 @@ class SavedGame:
         advanced_ii: bool = False,
         home_privileges: tuple[str, ...] = (),
         away_privileges: tuple[str, ...] = (),
+        home_metadata: TeamFileMetadata | None = None,
+        away_metadata: TeamFileMetadata | None = None,
     ) -> "SavedGame":
         config = {
             "seed": seed,
@@ -277,6 +296,11 @@ class SavedGame:
         home_privileges = _validate_defense_chart_markers(home_privileges)
         away_privileges = _validate_defense_chart_markers(away_privileges)
         if any(
+            metadata is not None and not isinstance(metadata, TeamFileMetadata)
+            for metadata in (home_metadata, away_metadata)
+        ):
+            raise SaveFormatError("Team metadata must be a validated team metadata record.")
+        if any(
             not isinstance(key, str)
             or len(key) > TEAM_ID_MAX_LENGTH
             or not TEAM_ID_RE.fullmatch(key)
@@ -294,6 +318,8 @@ class SavedGame:
             tape,
             home_privileges=home_privileges,
             away_privileges=away_privileges,
+            home_metadata=home_metadata,
+            away_metadata=away_metadata,
         )
 
     def __init__(
@@ -307,6 +333,8 @@ class SavedGame:
         *,
         home_privileges: tuple[str, ...] = (),
         away_privileges: tuple[str, ...] = (),
+        home_metadata: TeamFileMetadata | None = None,
+        away_metadata: TeamFileMetadata | None = None,
     ) -> None:
         self._lock = RLock()
         self._teams = {
@@ -317,6 +345,14 @@ class SavedGame:
             self._teams["home"]["defense_chart_markers"] = list(home_privileges)
         if away_privileges:
             self._teams["away"]["defense_chart_markers"] = list(away_privileges)
+        self._metadata_fingerprints = {
+            side: _metadata_fingerprint(chart, metadata)
+            for side, chart, metadata in (
+                ("home", home, home_metadata),
+                ("away", away, away_metadata),
+            )
+            if metadata is not None
+        }
         self._charts = {"home": home, "away": away}
         self._rosters: tuple[Roster | None, Roster | None] = (None, None)
         self._config = dict(config)
@@ -809,12 +845,18 @@ def _dumps_game(game: SavedGame) -> str:
         raise SaveFormatError("This game exceeds the supported save size; gameplay is unchanged.")
     if any(command["error"] == "DiceSequenceError" for command in game._commands):
         raise SaveFormatError("Cannot save after an invalid or exhausted synthetic dice script.")
+    teams = {}
+    for side, record in game._teams.items():
+        teams[side] = dict(record)
+        metadata_fingerprint = game._metadata_fingerprints.get(side)
+        if metadata_fingerprint is not None:
+            teams[side]["metadata_fingerprint"] = metadata_fingerprint
     data = {
         "schema_version": SCHEMA_VERSION,
         "engine_profile": ENGINE_PROFILE,
         "python": [sys.version_info.major, sys.version_info.minor],
         "saved_at": datetime.now(timezone.utc).isoformat(),
-        "teams": game._teams,
+        "teams": teams,
         "config": game._config,
         "commands": game._commands,
         "rolls": [_roll_data(r) for r in game._tape.rolls],
@@ -998,6 +1040,7 @@ def _validate(data: Any) -> None:
     _validate_config(data["config"])
     _keys(data["teams"], {"home", "away"})
     marker_keys = {"privileges", "defense_chart_markers"}
+    optional_keys = {"metadata_fingerprint"}
     if data["engine_profile"] == "bowl-bound-m21-v1" and (
         "advanced_ii" in data["config"]
         or any(
@@ -1006,20 +1049,27 @@ def _validate(data: Any) -> None:
         )
     ):
         _fail()
+    if data["engine_profile"] != ENGINE_PROFILE and any(
+        isinstance(team, dict) and optional_keys.intersection(team)
+        for team in data["teams"].values()
+    ):
+        _fail()
     for team in data["teams"].values():
         if not isinstance(team, dict):
             _fail()
         marker_fields = marker_keys.intersection(team)
-        if len(marker_fields) > 1 or set(team) not in (
-            {"id", "fingerprint"},
-            {"id", "fingerprint", *marker_fields},
+        if (
+            len(marker_fields) > 1
+            or not {"id", "fingerprint"} <= set(team)
+            or not set(team) <= {"id", "fingerprint", *marker_fields, *optional_keys}
         ):
             _fail()
         if (
             not isinstance(team["id"], str)
             or len(team["id"]) > TEAM_ID_MAX_LENGTH
             or not TEAM_ID_RE.fullmatch(team["id"])
-            or not isinstance(team["fingerprint"], str)
+            or not _is_sha(team["fingerprint"])
+            or any(key in team and not _is_sha(team[key]) for key in optional_keys)
         ):
             _fail()
         if marker_fields:
@@ -1079,6 +1129,7 @@ def loads_game(
         tape = _Tape(source, [_read_roll(r) for r in data["rolls"]])
         loaded_teams = {side: load_team(data["teams"][side]["id"]) for side in ("home", "away")}
         charts: dict[str, TeamChart] = {}
+        metadata_by_side: dict[str, TeamFileMetadata | None] = {}
         markers_by_side: dict[str, tuple[str, ...]] = {}
         for side, loaded in loaded_teams.items():
             metadata: TeamFileMetadata | None = None
@@ -1097,7 +1148,7 @@ def loads_game(
             stored = tuple(team_record.get(marker_key, ()))
             if marker_key in team_record:
                 if metadata is None or metadata.defense_chart_markers != stored:
-                    raise SaveFormatError(
+                    raise SaveCompatibilityError(
                         "Saved defense-chart markers do not match the installed team."
                     )
             elif (
@@ -1107,15 +1158,34 @@ def loads_game(
             ):
                 _fail()
             charts[side] = chart
+            metadata_by_side[side] = metadata
             markers_by_side[side] = stored
         home, away = charts["home"], charts["away"]
-        if any(
-            _fingerprint(chart) != data["teams"][side]["fingerprint"]
-            for chart, side in ((home, "home"), (away, "away"))
-        ):
-            raise SaveFormatError(
-                "Saved teams do not match the installed teams; current game unchanged."
+
+        def replay_conflict() -> SaveCompatibilityError:
+            return SaveCompatibilityError(
+                "Updated team charts changed the saved replay outcome; current game unchanged."
             )
+
+        chart_changed = False
+        for side, chart in charts.items():
+            team_record = data["teams"][side]
+            if "metadata_fingerprint" in team_record:
+                metadata = metadata_by_side[side]
+                if metadata is None:
+                    raise SaveCompatibilityError(
+                        "Saved team metadata cannot be verified; current game unchanged."
+                    )
+                if _metadata_fingerprint(chart, metadata) != team_record["metadata_fingerprint"]:
+                    raise SaveCompatibilityError(
+                        "Saved team metadata does not match the installed team; "
+                        "current game unchanged."
+                    )
+                chart_changed = chart_changed or _fingerprint(chart) != team_record["fingerprint"]
+            elif _fingerprint(chart) != team_record["fingerprint"]:
+                raise SaveCompatibilityError(
+                    "Saved teams do not match the installed teams; current game unchanged."
+                )
         config = (
             data["config"]
             if preserve_development_policy
@@ -1136,17 +1206,33 @@ def loads_game(
             tape,
             home_privileges=markers_by_side["home"],
             away_privileges=markers_by_side["away"],
+            home_metadata=(
+                metadata_by_side["home"]
+                if "metadata_fingerprint" in data["teams"]["home"]
+                else None
+            ),
+            away_metadata=(
+                metadata_by_side["away"]
+                if "metadata_fingerprint" in data["teams"]["away"]
+                else None
+            ),
         )
         for record in data["commands"]:
             try:
                 game._run(record["operation"], record["arguments"])
-            except SaveFormatError:
+            except SaveFormatError as error:
+                if chart_changed:
+                    raise replay_conflict() from error
                 raise
             except _ERRORS:
                 pass  # Match the recorded error class, never infer a new outcome.
             if game._commands[-1] != record:
+                if chart_changed:
+                    raise replay_conflict()
                 _fail()
         if tape.position != len(tape.rolls):
+            if chart_changed:
+                raise replay_conflict()
             _fail()
         view = game.view()
         legacy_halftime = getattr(game._engine, "_legacy_halftime_view", None)
@@ -1172,6 +1258,8 @@ def loads_game(
                 }
             )
         if data["state_digest"] not in valid_digests:
+            if chart_changed:
+                raise replay_conflict()
             _fail()
         if not preserve_development_policy:
             game._disable_deferred_advanced_ii()

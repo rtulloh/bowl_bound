@@ -8,8 +8,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app import create_app
+from bowl_bound.models import Play
 from bowl_bound.save_game import MAX_SAVE_BYTES
-from tests.synthetic_teams import default_teams, write_team
+from tests.synthetic_teams import default_teams, metadata, write_team
 
 
 def _client(seasons: Path) -> TestClient:
@@ -145,20 +146,74 @@ def test_load_accepts_exact_limit_and_rejects_one_byte_more(tmp_path: Path) -> N
     assert rejected.status_code == 413
 
 
-def test_load_rejects_changed_team_fingerprint_through_api(tmp_path: Path) -> None:
+def test_load_accepts_changed_chart_csv_when_replay_is_unchanged_through_api(
+    tmp_path: Path,
+) -> None:
+    client = _client(tmp_path)
+    path, _ = _create(client, "home")
+    played = client.post(
+        path + "/coach",
+        json={"human_side": "home", "expected_revision": 0, "human_call": "1"},
+    )
+    assert played.status_code == 200, played.text
+    saved_view = client.get(path + "?human_side=home").json()["view"]
+    save = client.get(path + "/save").content
+    original = default_teams()[0]
+    changed = replace(
+        original,
+        offense=tuple(
+            replace(row, cell=replace(row.cell, yards=row.cell.yards + 4))
+            if row.play is Play.NINE
+            else row
+            for row in original.offense
+        ),
+    )
+    write_team(tmp_path, changed)
+
+    response = client.post("/api/games/load?human_side=home", content=save)
+
+    assert response.status_code == 200, response.text
+    assert response.json()["view"] == saved_view
+
+
+def test_load_rejects_changed_team_metadata_through_api(tmp_path: Path) -> None:
     client = _client(tmp_path)
     path, _ = _create(client)
     save = client.get(path + "/save").content
     original = default_teams()[0]
-    first_cell = original.offense[0].cell
-    changed_cell = replace(first_cell, yards=first_cell.yards + 1)
-    changed = replace(
-        original,
-        offense=(replace(original.offense[0], cell=changed_cell), *original.offense[1:]),
-    )
-    write_team(tmp_path, changed)
+    write_team(tmp_path, original, replace(metadata(), power_rating=6.5))
 
     response = client.post("/api/games/load", content=save)
 
     assert response.status_code == 422
+    assert "metadata" in response.text.lower()
     assert "fingerprint" not in response.text.lower()
+    assert client.get(path).status_code == 200
+
+
+def test_load_rejects_chart_update_that_changes_replay_through_api(tmp_path: Path) -> None:
+    client = _client(tmp_path)
+    path, _ = _create(client, "home")
+    played = client.post(
+        path + "/coach",
+        json={"human_side": "home", "expected_revision": 0, "human_call": "1"},
+    )
+    assert played.status_code == 200, played.text
+    save = client.get(path + "/save").content
+    original = default_teams()[0]
+    changed = replace(
+        original,
+        offense=tuple(
+            replace(row, cell=replace(row.cell, yards=row.cell.yards + 4))
+            if row.play is Play.ONE
+            else row
+            for row in original.offense
+        ),
+    )
+    write_team(tmp_path, changed)
+
+    response = client.post("/api/games/load?human_side=home", content=save)
+
+    assert response.status_code == 422
+    assert "Updated team charts changed the saved replay outcome" in response.text
+    assert client.get(path + "?human_side=home").status_code == 200

@@ -31,8 +31,10 @@ python -m bowl_bound --play -d hard --away 2007/ohio-state --home 2007/lsu --com
 
 The generated 2007 teams have no historical player rosters; commentary uses generic
 player roles. The two fictional samples retain their original fictional names.
-Save/resume requires the same team-chart content; keep copies of saves before
-upgrading or replacing a chart.
+Current saves bind team metadata and can replay against corrected chart CSV data
+only when the recorded commands reproduce the same engine state; legacy saves
+without a metadata fingerprint still require their original chart content. Keep
+copies of saves before upgrading.
 
 ## Generation and attribution
 
@@ -89,6 +91,32 @@ Every shipped field-goal column now has a legal, explicit result in each row:
 
 The loader and generated-chart audit reject a numeric zero field goal and
 require the block/fumble floor, so a future generation cannot silently regress.
+
+## Onside-kick exclusion
+
+The 2007 ESPN-derived source records explicit `kickoff_onside` evidence and
+`on-side` play text for onside kicks. Those kicks are a separate Bowl Bound
+procedure and must not enter ordinary kickoff or kickoff-return chart samples.
+The importer now preserves explicit onside evidence, and the generator excludes
+onside kicks and non-positive ordinary kickoff distances from kickoff,
+kickoff-return, special-team and recovery-fit inputs.
+
+`tools/chartgen/repair_onside_kickoffs.py` is the bounded migration for the
+published 2007 cohort. It replaced **70 non-positive `Kickoff` cells across 65
+generated 2007 teams** (roll 13 for each team; five teams also had roll 35)
+with the clean-source ordinary kickoff value for that team and row. Every other
+chart cell and every other team's pins are unchanged. The five two-cell teams
+are Eastern Michigan, Pittsburgh, South Carolina, Southern Miss and Utah State.
+The repair writes `[onside-kickoff-excluded-v1]` virtual provenance and refreshes
+only the affected `special.csv`, provenance CSV and release manifest pins.
+
+The available 2007 re-import has the same raw source SHA-256 as the published
+cohort (`90cde6da98b6ede560cd32a5da755cfa813001ca4b5c5219c9f6e68093996ae1`), but the
+retained generation snapshot is unavailable and clean regeneration from the
+available source differs materially from the published charts. This is therefore
+a bounded cell repair, not a full-cohort regeneration or recalibration, and it
+does not claim exact historical reproduction. The catalog audit now rejects any
+non-positive numeric `Kickoff` row so the defect cannot silently return.
 
 ## Option SOP/BLP floor
 

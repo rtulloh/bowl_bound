@@ -30,6 +30,7 @@ from bowl_bound.models import (
     Priority,
     Provenance,
     ResultKind,
+    SpecialTeamsColumn,
     TeamChart,
 )
 from bowl_bound.normalization import CELL_LEGEND
@@ -248,6 +249,7 @@ def audit_catalog(root: Path) -> dict[str, Any]:
     with _candidate_snapshot(root, inputs, expectations=False, runtime=True) as snapshot:
         pins, teams = _catalog(snapshot)
         field_goal = {}
+        kickoff = {}
         option_floor = {}
         for key in sorted(teams):
             season, slug = key.split("/")
@@ -256,6 +258,7 @@ def audit_catalog(root: Path) -> dict[str, Any]:
             except (ValueError, OSError) as error:
                 raise ChartAuditError(f"Generated team failed to load: {key}: {error}") from error
             field_goal[key] = _audit_field_goal_floor(chart, key)
+            kickoff[key] = _audit_kickoff_floor(chart, key)
             option_floor[key] = _audit_option_floor(chart, key)
         result = {
             "schema_version": 1,
@@ -266,6 +269,7 @@ def audit_catalog(root: Path) -> dict[str, Any]:
             "limits": "Source, model and historical qualification are reviewed locally.",
             "source_truth_revalidated": False,
             "field_goal_floor": field_goal,
+            "kickoff_floor": kickoff,
             "option_floor": option_floor,
         }
         if pins:
@@ -295,6 +299,14 @@ def _audit_field_goal_floor(chart: TeamChart, key: str) -> dict[str, int]:
         "fumble_rows": len(mishaps[ResultKind.FUMBLE]),
         "no_good_rows": sum(cell.cell.kind is ResultKind.NO_GOOD_FIELD_GOAL for cell in cells),
     }
+
+
+def _audit_kickoff_floor(chart: TeamChart, key: str) -> dict[str, int]:
+    """Reject non-positive ordinary kickoff distances in generated charts."""
+    cells = [row for row in chart.special_teams if row.column is SpecialTeamsColumn.KICKOFF]
+    if any(row.cell.kind is ResultKind.YARDS and (row.cell.yards or 0) <= 0 for row in cells):
+        raise ChartAuditError(f"Kickoff non-positive distance: {key}")
+    return {"positive_rows": len(cells)}
 
 
 def _audit_option_floor(chart: TeamChart, key: str) -> dict[str, int]:

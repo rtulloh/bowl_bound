@@ -43,6 +43,7 @@ ESPN_FIELDS = (
     "punt_play",
     "punt",
     "kickoff_play",
+    "kickoff_onside",
     "fg_attempt",
     "xp_attempt",
     "yds_punted",
@@ -232,7 +233,7 @@ def write_normalized(path: Path, events: Sequence[Event], source: dict[str, Any]
     _validate_optional_receipt(events, source)
     encoded = _payload(events)
     value = {
-        "schema_version": 6,
+        "schema_version": 7,
         "source": source,
         "events_sha256": hashlib.sha256(encoded.encode()).hexdigest(),
         "events": [event.to_dict() for event in events],
@@ -245,13 +246,15 @@ def write_normalized(path: Path, events: Sequence[Event], source: dict[str, Any]
 
 def read_normalized(path: Path) -> tuple[list[Event], dict[str, Any]]:
     value = json.loads(path.read_text(encoding="utf-8"))
-    if value.get("schema_version") not in {1, 2, 3, 4, 5, 6}:
+    if value.get("schema_version") not in {1, 2, 3, 4, 5, 6, 7}:
         raise ValueError("unsupported normalized source schema")
     # Verify the immutable serialized evidence before upgrading legacy defaults.
     encoded = json.dumps(value["events"], sort_keys=True, separators=(",", ":"))
     checksum = hashlib.sha256(encoded.encode()).hexdigest()
     if checksum != value.get("events_sha256"):
         raise ValueError("normalized source checksum differs")
+    if value["schema_version"] < 7 and any("kickoff_onside" in row for row in value["events"]):
+        raise ValueError("onside evidence requires normalized schema 7")
     events = [Event.from_dict(row) for row in value["events"]]
     if value["schema_version"] < 6 and any(e.blocked_kick_yards is not None for e in events):
         raise ValueError("physical blocked-kick movement requires normalized schema 6")
