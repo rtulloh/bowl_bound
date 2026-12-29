@@ -1942,14 +1942,14 @@ The package remains a source/runtime validation artifact, not a published app.
 The current frontend dependency audit fails with 13 high findings rooted in
 picomatch GHSA-fc5q-39xc-vjpf. Both host and Linux reproduce it on unchanged
 lockfile bytes; the earlier zero-finding response is retained as earlier evidence,
-not current acceptance. [DEV-087](issues/DEV/DEV-087.md) records the unpatched
+not current acceptance. [DEV-087](https://github.com/rtulloh/bowl_bound/issues/207) records the unpatched
 upstream advisory and required remediation. No exclusion or forced downgrade
 is introduced. This failure blocks an all-green release gate and the existing
 test-gated native workflow.
 
 Frontend 197-test success retains 91 React `act` warnings and two duplicate-key
 warnings: PlayLog's existing DEV-064 warning and ChartGrid's separately tracked
-[DEV-088](issues/DEV/DEV-088.md) follow-up. The existing `act` warning is DEV-044.
+[DEV-088](https://github.com/rtulloh/bowl_bound/issues/208) follow-up. The existing `act` warning is DEV-044.
 The deprecated `whatwg-encoding` notice and disabled unwritable host pip cache
 are also retained. Linux setup emits optional manpage/combined-certificate rehash
 notices; browser downloads still verify TLS using the explicit CA bundle.
@@ -2012,3 +2012,27 @@ Frontend commands are `npm test`, `npm run build` and `npm audit`; real-engine
 browser regression is `npm run test:e2e` in the retained Linux environment.
 Staging/auditing, assembled API/CLI/browser checks and recipe execution retain
 separate exact command, source and output receipts in this phase's directory.
+
+## Paydirt v1.14.0 chart-generation consultation (2026-12-26)
+
+Reviewed local Paydirt tag `v1.14.0` (`6a45295`) and chart-generation issues
+#266 (generated 2025 source fixes) and #303-#307 (normalized-stat
+reconciliation, ranking investigations and provenance), including
+`docs/dev-notes/season-ranking-audit-303.md` through `-307.md`. Applicable
+findings are tracked as Bowl Bound follow-ups:
+
+- DATA-080: separate blocked-kick/punt muffs from credited fumbles. Public-safe
+  synthetic reproduction shows `fumble_or_muff=True` on a blocked field goal
+  drives both BK and F mass; cross-drive no-return links keep muff-versus-fumble
+  unknown but still set `fumble=True`.
+- DATA-081: preserve ordered compound fumble chains, scoped "for no gain"
+  advances and source-bound reviews instead of flattening them into one Event.
+- DATA-082: add a shared fail-closed source inventory, schedule/week, official
+  total and league offense/defense reconciliation gate.
+- DATA-083: add a repeatable advisory season-ranking receipt and verify
+  projection-code hashes in generation provenance.
+
+Deliberately not reused: Paydirt's NFL rules, coefficients, statistical
+thresholds, private source/chart data, its diagnostic 2025 charts
+(`fit_accepted: false`) or any runtime dependency. No Bowl Bound source fact,
+chart pin, calibration profile or engine rule changed in this audit.

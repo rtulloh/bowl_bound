@@ -40,14 +40,15 @@ suite measured about 29 minutes serial and about 5-6 minutes at 6-10 workers.
 
 Dependency vulnerability auditing runs separately in
 `.github/workflows/dependency-audit.yml` (**Dependency audit**). It retains the
-complete npm JSON for 14 days and uses `scripts.check_frontend_audit.py` to apply
-the exact DEV-087 picomatch waiver through December 17, 2026 UTC. All unrelated
-findings, critical package entries, expired waivers and audit errors fail.
-The local full-regression runner excludes this separate check; run
+complete npm JSON for 14 days and uses `scripts.check_frontend_audit.py` to reject
+every reported vulnerability and any malformed, incomplete or contradictory
+audit response. The expired DEV-087 waiver was removed on 2026-12-28 after the
+frontend dependency refresh produced a zero-finding graph. The local full-regression
+runner excludes this separate check; run
 `.venv/bin/python -m scripts.check_frontend_audit --report /tmp/bowl-bound-npm-audit.json`
 independently. Require its successful exact-commit hosted result before publishing
-this release. Policy acceptance does not mean the vulnerability is fixed; see
-[dependency security](dependency-security.md) for scope and removal conditions.
+this release. See [dependency security](dependency-security.md) for the current
+policy and historical waiver evidence.
 Local Python tests run without coverage for speed. Run `pytest --cov` as part
 of individual changes; the upstream CI gate enforces the 75% `fail_under`
 threshold.

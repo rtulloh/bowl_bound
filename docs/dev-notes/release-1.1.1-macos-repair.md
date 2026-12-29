@@ -1,6 +1,6 @@
 # v1.1.1 macOS packaging repair and publication
 
-Milestone 42 follow-up, tracked as [DEV-093](issues/DEV/DEV-093.md).
+Milestone 42 follow-up, tracked as [DEV-093](https://github.com/rtulloh/bowl_bound/issues/345).
 The release is published; all six hosted published-download checks passed.
 Fresh browser-download first-launch acceptance and Intel macOS 26 validation
 remain gaps. The final publication closeout below supersedes prospective status
