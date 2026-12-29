@@ -109,3 +109,23 @@ Paydirt's `.github/workflows/test.yml` was reviewed again: retain separate
 frontend validation, but it supplies no applicable advisory-waiver implementation.
 No Paydirt runtime, NFL rules or private data are reused. Fresh evaluation accepts
 13 package entries rooted only in the known advisory; dependency bytes are unchanged.
+
+## December 28 remediation — zero-finding policy
+
+The temporary DEV-087 waiver expired on 2026-12-17 and must not be extended.
+The frontend dependency graph was refreshed to `jsdom` 31.3.0 and Vite 8.4.6,
+which removed the propagated picomatch advisory without changing application
+behavior or weakening tests. The locked graph now produces zero `npm audit`
+findings (264 dependencies checked on 2026-12-28), including `npm audit --omit=dev`.
+
+`scripts/check_frontend_audit.py` no longer contains an advisory or expiry. It
+validates the complete npm report shape and fails closed on any vulnerability,
+missing or malformed evidence, audit errors, dependency cycles, or an exit status
+that contradicts the JSON report. The workflow still retains the unchanged raw
+JSON for 14 days and remains separate from the application regression gate.
+
+The locked frontend was revalidated with `npm ci --ignore-scripts`, 26 unit-test
+files and 236 tests, the production build, the browser build, and the audit
+policy check. A zero-finding audit is not a comprehensive security review of the
+application or bundled artifacts. Historical waiver evidence above remains for
+traceability; it is no longer current policy.

@@ -1,4 +1,4 @@
-"""Report the complete npm audit with one explicit, expiring toolchain waiver."""
+"""Validate complete npm audit evidence and fail on every reported vulnerability."""
 
 from __future__ import annotations
 
@@ -6,25 +6,21 @@ import argparse
 import json
 import subprocess
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
-ADVISORY = "https://github.com/advisories/GHSA-fc5q-39xc-vjpf"
-WAIVER_EXPIRES = date(2026, 12, 17)
 SEVERITIES = {"info", "low", "moderate", "high", "critical"}
 
 
 @dataclass(frozen=True)
 class AuditDecision:
-    """Package entries accepted by the waiver or still requiring attention."""
+    """Package entries still requiring remediation."""
 
-    accepted: tuple[str, ...]
     blocked: tuple[str, ...]
 
 
-def evaluate_report(document: Any, *, today: date) -> AuditDecision:
-    """Follow indirect findings; malformed evidence and dependency cycles fail closed."""
+def evaluate_report(document: Any) -> AuditDecision:
+    """Reject findings, malformed evidence and inconsistent or cyclic graphs."""
     try:
         if not isinstance(document, dict) or "error" in document:
             raise ValueError
@@ -51,39 +47,22 @@ def evaluate_report(document: Any, *, today: date) -> AuditDecision:
                 else:
                     raise ValueError
 
-        memo: dict[str, bool] = {}
-
-        def accepted(name: str, ancestors: frozenset[str]) -> bool:
+        def visit(name: str, ancestors: frozenset[str]) -> None:
             if name in ancestors:
                 raise ValueError("Audit dependency cycle")
-            if name in memo:
-                return memo[name]
-            decisions = []
             for cause in entries[name]["via"]:
                 if isinstance(cause, str):
-                    decisions.append(accepted(cause, ancestors | {name}))
-                else:
-                    decisions.append(
-                        today <= WAIVER_EXPIRES
-                        and cause["url"] == ADVISORY
-                        and cause["severity"] == "high"
-                        and cause.get("name") == "picomatch"
-                        and cause.get("dependency") == "picomatch"
-                        and cause.get("range") == "<=4.0.7"
-                    )
-            memo[name] = entries[name]["severity"] != "critical" and all(decisions)
-            return memo[name]
+                    visit(cause, ancestors | {name})
 
-        allowed = tuple(name for name in sorted(entries) if accepted(name, frozenset()))
-        return AuditDecision(
-            allowed, tuple(name for name in sorted(entries) if name not in allowed)
-        )
+        for name in entries:
+            visit(name, frozenset())
+        return AuditDecision(tuple(sorted(entries)))
     except (KeyError, TypeError, AttributeError, ValueError) as error:
         raise ValueError("Invalid or incomplete npm audit report") from error
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Keep raw evidence and preserve failures outside the narrow reviewed waiver."""
+    """Keep raw evidence and fail closed for every finding or invalid response."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--report", type=Path, required=True, help="raw npm JSON evidence destination"
@@ -102,16 +81,12 @@ def main(argv: list[str] | None = None) -> int:
         if result.returncode not in (0, 1):
             raise ValueError(f"npm audit failed with exit code {result.returncode}")
         document = json.loads(result.stdout)
-        decision = evaluate_report(document, today=datetime.now(timezone.utc).date())
+        decision = evaluate_report(document)
         if bool(document["vulnerabilities"]) != bool(result.returncode):
             raise ValueError("npm audit status disagrees with its report")
     except (OSError, subprocess.TimeoutExpired, ValueError) as error:
         print(f"Dependency audit could not establish a valid result: {error}")
         return 2
-    if decision.accepted:
-        print(f"Accepted temporary toolchain waiver: {ADVISORY}; expires {WAIVER_EXPIRES}.")
-        print("Affected package entries:", json.dumps(decision.accepted))
-        print("The vulnerability is not fixed. The raw report retains every finding.")
     if decision.blocked:
         print("Unaccepted findings:", json.dumps(decision.blocked))
         return 1

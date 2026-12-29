@@ -16,8 +16,7 @@ concurrency:
 env:
   NODE_VERSION: '24.22.1'
 
-# Audit errors and all findings outside the exact, expiring DEV-087 waiver fail.
-# DEV-087 records the owner's decision and the outstanding toolchain advisory.
+# Audit errors and every reported finding fail.
 jobs:
   dependency-audit:
     runs-on: ubuntu-24.04
@@ -36,7 +35,7 @@ jobs:
       - name: Install locked frontend dependencies
         working-directory: frontend
         run: npm ci --ignore-scripts
-      - name: Evaluate complete audit with exact temporary waiver
+      - name: Evaluate complete audit
         run: python -m scripts.check_frontend_audit --report "$RUNNER_TEMP/npm-audit.json"
       - name: Retain unmodified audit evidence
         if: always()
