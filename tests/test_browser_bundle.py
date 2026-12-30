@@ -156,6 +156,10 @@ def _bundle_with_generated_team(
         destination = source / name
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(content)
+    for name in ("docs/generated-chart-audits.md", "docs/pre-pbp-charts.md"):
+        destination = source / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(b"private-data/ DATA-000")
     release_path = source / "release/manifest.json"
     release = json.loads(release_path.read_text())
     release["frontend"] = ["frontend/src/App.jsx"]
@@ -182,6 +186,10 @@ def test_verify_hosted_bundle_accepts_current_release_archive(
     assert result["passed"] is True
     assert result["generated_teams"] == 1
     assert result["option_floor"] == {"2002/synthetic-state": {"SOP": 1, "BLP": 1}}
+    with ZipFile(output / "python.zip") as archive:
+        packaged = set(archive.namelist())
+    assert not ({"docs/generated-chart-audits.md", "docs/pre-pbp-charts.md"} & packaged)
+    assert set(browser.RELEASE_NOTICES) <= packaged
 
 
 def test_verify_hosted_bundle_rejects_stale_chart_bytes(
@@ -279,6 +287,10 @@ def test_season_preview_selects_only_pinned_teams(
         path = source / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
+    for name in ("docs/generated-chart-audits.md", "docs/pre-pbp-charts.md"):
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"private-data/ DATA-000")
     release.update(
         frontend=["frontend/src/App.jsx"],
         generated_sha256={name: _sha(content) for name, content in generated.items()},

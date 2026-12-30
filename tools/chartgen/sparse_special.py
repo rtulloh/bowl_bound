@@ -49,6 +49,7 @@ EVIDENCE_TIERS = frozenset(
     }
 )
 BASELINE_PRIOR_ID = "bb-1972-special-baseline-v1"
+MAX_FIELD_GOAL_SEARCH_CEILING = 1_000_000.0
 FIELD_GOAL_MISHAP_LOCATION = -7
 # A botched kickoff snap leaves the ball behind the kick spot, the same place
 # the engine already sends a bad-snap kickoff.
@@ -137,6 +138,135 @@ class SparseSpecialEvidence:
     variation_seed: int | None = None
 
 
+def _default_shapes() -> dict[SpecialTeamsColumn, tuple[float, float, int]]:
+    return dict(BASELINE_SHAPES)
+
+
+def _default_penalties() -> dict[SpecialTeamsColumn, tuple[str, ...]]:
+    return dict(BASELINE_PENALTIES)
+
+
+@dataclass(frozen=True)
+class SparseSpecialPolicy:
+    """Named sparse-evidence policy shared by reviewed and aggregate seasons."""
+
+    baseline_id: str = BASELINE_PRIOR_ID
+    shapes: Mapping[SpecialTeamsColumn, tuple[float, float, int]] = field(
+        default_factory=_default_shapes
+    )
+    prior_variation_yards: int = PRIOR_VARIATION_YARDS
+    return_fumble: int = BASELINE_RETURN_FUMBLE
+    return_touchdown: int = BASELINE_RETURN_TOUCHDOWN
+    punt_block: int = BASELINE_PUNT_BLOCK
+    kick_fumble: int = BASELINE_KICK_FUMBLE
+    penalties: Mapping[SpecialTeamsColumn, tuple[str, ...]] = field(
+        default_factory=_default_penalties
+    )
+    field_goal_attempt_shape: tuple[tuple[int, float], ...] = FIELD_GOAL_ATTEMPT_SHAPE
+    field_goal_maximum_chart_distance: int = FIELD_GOAL_MAXIMUM_CHART_DISTANCE
+    field_goal_search_ceiling: float = 1.0
+    prior_field_goal_rate: float = PRIOR_FIELD_GOAL_RATE
+    vary_measured_placement: bool = False
+    recenter_measured_mean: bool = False
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.baseline_id, str) or not self.baseline_id.strip():
+            raise ValueError("sparse policy baseline id must be nonempty")
+        if set(self.shapes) != set(SpecialTeamsColumn) - {SpecialTeamsColumn.FIELD_GOAL}:
+            raise ValueError("sparse policy must define every non-field-goal shape")
+        for column, shape in self.shapes.items():
+            if (
+                not isinstance(column, SpecialTeamsColumn)
+                or not isinstance(shape, tuple)
+                or len(shape) != 3
+                or any(type(value) not in (int, float) for value in shape)
+                or type(shape[2]) is not int
+            ):
+                raise ValueError(f"invalid sparse shape for {column}")
+        if type(self.prior_variation_yards) is not int or self.prior_variation_yards < 0:
+            raise ValueError("sparse prior variation must be a non-negative integer")
+        for label, value in (
+            ("return_fumble", self.return_fumble),
+            ("return_touchdown", self.return_touchdown),
+            ("punt_block", self.punt_block),
+            ("kick_fumble", self.kick_fumble),
+        ):
+            if type(value) is not int or value < 0:
+                raise ValueError(f"sparse policy {label} must be a non-negative integer")
+        if not isinstance(self.penalties, Mapping) or any(
+            column not in SpecialTeamsColumn or any(type(token) is not str for token in tokens)
+            for column, tokens in self.penalties.items()
+        ):
+            raise ValueError("sparse policy penalties must map columns to token tuples")
+        if (
+            not isinstance(self.field_goal_attempt_shape, tuple)
+            or not self.field_goal_attempt_shape
+            or any(
+                not isinstance(entry, tuple)
+                or len(entry) != 2
+                or type(entry[0]) is not int
+                or entry[0] <= 0
+                or not math.isfinite(float(entry[1]))
+                or float(entry[1]) < 0
+                for entry in self.field_goal_attempt_shape
+            )
+        ):
+            raise ValueError("sparse policy field-goal attempt shape is invalid")
+        if sum(probability for _, probability in self.field_goal_attempt_shape) <= 0:
+            raise ValueError("sparse policy field-goal attempt shape must have positive mass")
+        if (
+            type(self.field_goal_maximum_chart_distance) is not int
+            or self.field_goal_maximum_chart_distance < 1
+        ):
+            raise ValueError("sparse policy field-goal maximum distance must be positive")
+        _validated_field_goal_search_ceiling(self.field_goal_search_ceiling)
+        if (
+            not math.isfinite(float(self.prior_field_goal_rate))
+            or not 0 <= float(self.prior_field_goal_rate) <= 1
+        ):
+            raise ValueError("sparse policy field-goal rate must be within [0, 1]")
+        if type(self.vary_measured_placement) is not bool:
+            raise ValueError("sparse policy vary_measured_placement must be a boolean")
+        if type(self.recenter_measured_mean) is not bool:
+            raise ValueError("sparse policy recenter_measured_mean must be a boolean")
+
+    @classmethod
+    def from_mapping(cls, value: Mapping[str, Any] | None) -> SparseSpecialPolicy:
+        """Build a policy from source-pack JSON, converting string column keys."""
+        if value is None:
+            return cls()
+        if not isinstance(value, Mapping):
+            raise ValueError("sparse special policy must be a mapping")
+        allowed = set(cls.__dataclass_fields__)
+        unknown = set(value) - allowed
+        if unknown:
+            raise ValueError(f"unknown sparse special policy fields: {sorted(unknown)}")
+        payload = dict(value)
+        if "shapes" in payload:
+            shapes: dict[SpecialTeamsColumn, tuple[float, float, int]] = {}
+            for key, raw_shape in payload["shapes"].items():
+                if not isinstance(raw_shape, (list, tuple)) or len(raw_shape) != 3:
+                    raise ValueError(f"invalid sparse shape for {key}")
+                average, spread, minimum = raw_shape
+                if type(minimum) is float and minimum.is_integer():
+                    minimum = int(minimum)
+                if type(minimum) is not int:
+                    raise ValueError(f"invalid sparse shape minimum for {key}")
+                shapes[SpecialTeamsColumn(key)] = (float(average), float(spread), minimum)
+            payload["shapes"] = shapes
+        if "penalties" in payload:
+            payload["penalties"] = {
+                SpecialTeamsColumn(key): tuple(tokens)
+                for key, tokens in payload["penalties"].items()
+            }
+        if "field_goal_attempt_shape" in payload:
+            payload["field_goal_attempt_shape"] = tuple(
+                (int(distance), float(probability))
+                for distance, probability in payload["field_goal_attempt_shape"]
+            )
+        return cls(**payload)
+
+
 @dataclass(frozen=True)
 class SparseSpecialSource:
     """A season's sparse special-teams source records."""
@@ -144,6 +274,7 @@ class SparseSpecialSource:
     season: int
     teams: Mapping[str, SparseSpecialEvidence]
     baseline_id: str = BASELINE_PRIOR_ID
+    policy: SparseSpecialPolicy | None = None
 
     def __post_init__(self) -> None:
         if type(self.season) is not int or self.season < 1:
@@ -152,6 +283,12 @@ class SparseSpecialSource:
             raise ValueError("sparse special teams must be a mapping")
         if not self.baseline_id.strip():
             raise ValueError("sparse special baseline id must be nonempty")
+        policy = self.policy or SparseSpecialPolicy(baseline_id=self.baseline_id)
+        if not isinstance(policy, SparseSpecialPolicy):
+            raise TypeError("sparse special policy has an invalid type")
+        if policy.baseline_id != self.baseline_id:
+            raise ValueError("sparse special policy baseline id differs from its source")
+        object.__setattr__(self, "policy", policy)
         for key, evidence in self.teams.items():
             if key != evidence.team:
                 raise ValueError("sparse special evidence key differs from its team")
@@ -193,6 +330,19 @@ def _weights() -> dict[int, int]:
     )
 
 
+def _validated_field_goal_search_ceiling(value: Any) -> float:
+    if (
+        type(value) not in (int, float)
+        or not math.isfinite(float(value))
+        or not 1.0 <= float(value) <= MAX_FIELD_GOAL_SEARCH_CEILING
+    ):
+        raise ValueError(
+            f"sparse policy field-goal search ceiling must be finite within "
+            f"[1, {MAX_FIELD_GOAL_SEARCH_CEILING:g}]"
+        )
+    return float(value)
+
+
 def _seed(seed: int, label: str) -> int:
     return int.from_bytes(hashlib.sha256(f"{seed}:{label}".encode()).digest()[:8], "big")
 
@@ -226,9 +376,10 @@ def _nonnegative_int(value: Any, label: str) -> int:
 def _percentile_values(shape: tuple[float, float, int], count: int = 30) -> list[int]:
     """One representative numeric value per physical special-teams row."""
     average, spread, minimum = shape
+    floor = int(minimum)
     normal = NormalDist()
     return [
-        max(minimum, round(average + spread * normal.inv_cdf((index + 0.5) / count)))
+        max(floor, round(average + spread * normal.inv_cdf((index + 0.5) / count)))
         for index in range(count)
     ]
 
@@ -379,26 +530,33 @@ def _spaced_numeric(values: Sequence[int], *, seed: int, minimum: int) -> dict[i
     return output
 
 
-def _vary_prior(values: Sequence[int], *, seed: int | None, minimum: int) -> list[int]:
+def _vary_prior(
+    values: Sequence[int],
+    *,
+    seed: int | None,
+    minimum: int,
+    policy: SparseSpecialPolicy | None = None,
+) -> list[int]:
     """Perturb a shared prior shape without changing its represented mean.
 
     The perturbation is deliberately small and paired: every positive and
     negative offset cancel, and the minimum is unchanged. It is used only for
     modeled-era-prior columns, so measured team facts stay untouched.
     """
+    policy = policy or SparseSpecialPolicy()
     if seed is None:
         return list(values)
     if not values:
         raise ValueError("special-teams shape has no values")
-    if type(PRIOR_VARIATION_YARDS) is not int or PRIOR_VARIATION_YARDS < 0:
+    if type(policy.prior_variation_yards) is not int or policy.prior_variation_yards < 0:
         raise ValueError("prior variation must be non-negative")
-    if PRIOR_VARIATION_YARDS == 0:
+    if policy.prior_variation_yards == 0:
         return list(values)
     rng = Random(_seed(seed, "prior-shape-variation"))
     order = list(range(len(values)))
     rng.shuffle(order)
     output = list(values)
-    offsets = (-PRIOR_VARIATION_YARDS, PRIOR_VARIATION_YARDS)
+    offsets = (-policy.prior_variation_yards, policy.prior_variation_yards)
     for index in range(0, len(order) - 1, 2):
         low_index, high_index = sorted((order[index], order[index + 1]))
         low, high = output[low_index], output[high_index]
@@ -522,12 +680,18 @@ def _reported_numeric(record: Mapping[str, Any] | None) -> tuple[str, dict[str, 
     return tier, {"tier": tier, "sources": sources}
 
 
-def _attempt_mix() -> tuple[float, ...]:
-    total = sum(probability for _, probability in FIELD_GOAL_ATTEMPT_SHAPE)
-    return tuple(probability / total for _, probability in FIELD_GOAL_ATTEMPT_SHAPE)
+def _attempt_mix(
+    shape: Sequence[tuple[int, float]] = FIELD_GOAL_ATTEMPT_SHAPE,
+) -> tuple[float, ...]:
+    total = sum(probability for _, probability in shape)
+    return tuple(probability / total for _, probability in shape)
 
 
-def _field_goal_rate(tokens: Mapping[int, str], distance_probabilities: Sequence[float]) -> float:
+def _field_goal_rate(
+    tokens: Mapping[int, str],
+    distance_probabilities: Sequence[float],
+    attempt_shape: Sequence[tuple[int, float]] = FIELD_GOAL_ATTEMPT_SHAPE,
+) -> float:
     """Return chart conversion probability under the prior attempt-distance mix."""
     weights = _weights()
     numeric = {
@@ -540,15 +704,17 @@ def _field_goal_rate(tokens: Mapping[int, str], distance_probabilities: Sequence
         return 0.0
     made = 0.0
     for row, threshold in numeric.items():
-        for (distance, _), probability in zip(
-            FIELD_GOAL_ATTEMPT_SHAPE, distance_probabilities, strict=True
-        ):
+        for (distance, _), probability in zip(attempt_shape, distance_probabilities, strict=True):
             if threshold >= distance - 17:
                 made += weights[row] / row_mass * probability
     return made
 
 
-def _initial_field_goal_thresholds(rows: Sequence[int]) -> dict[int, int]:
+def _initial_field_goal_thresholds(
+    rows: Sequence[int],
+    *,
+    maximum_distance: int = FIELD_GOAL_MAXIMUM_CHART_DISTANCE,
+) -> dict[int, int]:
     weights = _weights()
     ordered = sorted(rows, key=lambda row: (-weights[row], row))
     total = sum(weights[row] for row in ordered)
@@ -558,7 +724,7 @@ def _initial_field_goal_thresholds(rows: Sequence[int]) -> dict[int, int]:
         quantile = (position + weights[row] / 2) / total
         thresholds[row] = max(
             1,
-            round(FIELD_GOAL_MAXIMUM_CHART_DISTANCE * (1 - quantile)),
+            round(maximum_distance * (1 - quantile)),
         )
         position += weights[row]
     return thresholds
@@ -570,6 +736,9 @@ def _fit_field_goal_thresholds(
     requested_rate: float,
     seed: int,
     shape_offset: int = 0,
+    attempt_shape: Sequence[tuple[int, float]] = FIELD_GOAL_ATTEMPT_SHAPE,
+    maximum_distance: int = FIELD_GOAL_MAXIMUM_CHART_DISTANCE,
+    search_ceiling: float = 1.0,
 ) -> tuple[dict[int, int], float]:
     """Fit a monotone maximum-distance curve to the observed aggregate rate.
 
@@ -579,18 +748,21 @@ def _fit_field_goal_thresholds(
     dice mass and scaled over the full legal 1..40 range, so a weak kicking
     team visibly differs from a strong one. ``shape_offset`` shifts where the
     longest-distance rows sit, letting two teams with the same make rate still
-    encode different distance ladders; the rate fit then compensates.
+    encode different distance ladders; the rate fit then compensates. The
+    opt-in ``search_ceiling`` allows scaling above 1 so high conversion rates
+    can clamp lower quantiles at the chart maximum.
     """
     if not rows:
         raise ValueError("field-goal fit has no numeric rows")
     if not math.isfinite(requested_rate) or not 0 <= requested_rate <= 1:
         raise ValueError("field-goal rate must be finite within [0, 1]")
+    search_ceiling = _validated_field_goal_search_ceiling(search_ceiling)
     weights = _weights()
     ordered = sorted(
         rows,
         key=lambda row: (weights[row], _seed(seed, f"fg/{shape_offset}:{row}"), row),
     )
-    distance_probabilities = _attempt_mix()
+    distance_probabilities = _attempt_mix(attempt_shape)
 
     def curve(scale: float) -> dict[int, int]:
         total = sum(weights[row] for row in ordered)
@@ -602,27 +774,34 @@ def _fit_field_goal_thresholds(
             result[row] = max(
                 1,
                 min(
-                    FIELD_GOAL_MAXIMUM_CHART_DISTANCE,
-                    round(1 + (FIELD_GOAL_MAXIMUM_CHART_DISTANCE - 1) * skewed * scale),
+                    maximum_distance,
+                    round(1 + (maximum_distance - 1) * skewed * scale),
                 ),
             )
             position += weights[row]
         return result
 
-    low, high = 0.0, 1.0
-    for _ in range(24):
+    def representation(thresholds: dict[int, int]) -> float:
+        return _field_goal_rate(
+            {row: str(value) for row, value in thresholds.items()},
+            distance_probabilities,
+            attempt_shape,
+        )
+
+    low, high = 0.0, float(search_ceiling)
+    for _ in range(32):
         middle = (low + high) / 2
-        candidate = {row: str(value) for row, value in curve(middle).items()}
-        rate = _field_goal_rate(candidate, distance_probabilities)
-        if rate < requested_rate:
+        if representation(curve(middle)) < requested_rate:
             low = middle
         else:
             high = middle
-    best = curve((low + high) / 2)
-    represented = _field_goal_rate(
-        {row: str(value) for row, value in best.items()}, distance_probabilities
-    )
-    return best, represented
+    low_curve = curve(low)
+    high_curve = curve(high)
+    low_rate = representation(low_curve)
+    high_rate = representation(high_curve)
+    if abs(low_rate - requested_rate) <= abs(high_rate - requested_rate):
+        return low_curve, low_rate
+    return high_curve, high_rate
 
 
 def _field_goal_tokens(
@@ -634,6 +813,9 @@ def _field_goal_tokens(
     seed: int,
     shape_prior: str,
     shape_offset: int = 0,
+    attempt_shape: Sequence[tuple[int, float]] = FIELD_GOAL_ATTEMPT_SHAPE,
+    maximum_distance: int = FIELD_GOAL_MAXIMUM_CHART_DISTANCE,
+    search_ceiling: float = 1.0,
 ) -> tuple[dict[int, str], dict[str, int], dict[str, Any]]:
     """Fit aggregate FG% to a monotone prior curve and reserve exact mishap mass."""
     if type(attempts) is not int or attempts <= 0:
@@ -681,6 +863,9 @@ def _field_goal_tokens(
         requested_rate=numeric_rate,
         seed=seed,
         shape_offset=shape_offset,
+        attempt_shape=attempt_shape,
+        maximum_distance=maximum_distance,
+        search_ceiling=search_ceiling,
     )
     rows.update({row: str(threshold) for row, threshold in thresholds.items()})
     accounted = represented_rate * numeric_attempts / attempts + mishap_rows / 216
@@ -697,7 +882,7 @@ def _field_goal_tokens(
 
 
 def _field_goal_values(
-    record: Mapping[str, Any], *, seed: int
+    record: Mapping[str, Any], *, seed: int, policy: SparseSpecialPolicy | None = None
 ) -> tuple[dict[int, str], dict[str, Any]]:
     """Fit a field-goal column from attempts, and makes when the source has them.
 
@@ -705,13 +890,14 @@ def _field_goal_values(
     measured conversion rate.  That case uses the named prior rate, stays in the
     ``partially-modeled`` tier and warns; it never defaults missing makes to zero.
     """
+    policy = policy or SparseSpecialPolicy()
     tier, sources = _measured(record, "field_goal evidence")
     attempts = _positive_int(record.get("attempts"), "field_goal attempts")
     made = record.get("made")
     if made is None:
         if tier in MEASURED_TIERS:
             tier = "partially-modeled"
-        rate = float(record.get("make_rate", PRIOR_FIELD_GOAL_RATE))
+        rate = float(record.get("make_rate", policy.prior_field_goal_rate))
         if not math.isfinite(rate) or not 0 <= rate <= 1:
             raise ValueError("field_goal make_rate must be within [0, 1]")
         rate_source = "era-prior"
@@ -727,7 +913,7 @@ def _field_goal_values(
         blocked = _nonnegative_int(blocked, "field_goal blocked")
     if fumbled is not None:
         fumbled = _nonnegative_int(fumbled, "field_goal fumbled")
-    shape_prior = str(record.get("shape_prior") or BASELINE_PRIOR_ID)
+    shape_prior = str(record.get("shape_prior") or policy.baseline_id)
     shape_offset = 0
     seed_owner = record.get("seed_owner")
     if isinstance(seed_owner, str) and seed_owner:
@@ -740,6 +926,9 @@ def _field_goal_values(
         seed=_seed(seed, "field_goal"),
         shape_prior=shape_prior,
         shape_offset=shape_offset,
+        attempt_shape=policy.field_goal_attempt_shape,
+        maximum_distance=policy.field_goal_maximum_chart_distance,
+        search_ceiling=policy.field_goal_search_ceiling,
     )
     return tokens, {
         "tier": tier,
@@ -754,6 +943,22 @@ def _field_goal_values(
         "shape_prior": shape_prior,
         "shape_offset": shape_offset,
         "mishaps": represented,
+        "event_sources": {
+            "blocked": (
+                "source"
+                if blocked is not None
+                and math.ceil(Fraction(blocked, attempts) * 216)
+                >= FIELD_GOAL_MISHAP_MINIMUM_CELLS["BK"]
+                else "owner-baseline"
+            ),
+            "fumble": (
+                "source"
+                if fumbled is not None
+                and math.ceil(Fraction(fumbled, attempts) * 216)
+                >= FIELD_GOAL_MISHAP_MINIMUM_CELLS["F"]
+                else "owner-baseline"
+            ),
+        },
         "penalties": [],
         "penalty_source": None,
         "spacing": _spacing_report(tokens),
@@ -853,6 +1058,7 @@ def _baseline_events(
     events: Mapping[str, float],
     *,
     location: int,
+    policy: SparseSpecialPolicy | None = None,
 ) -> tuple[dict[str, float], dict[str, str], dict[str, list[int]]]:
     """Add the owner's spice floor while retaining measured larger rates.
 
@@ -860,16 +1066,17 @@ def _baseline_events(
     A blocked punt is recovered at the line, so its mishap location is zero
     rather than the punt average. A botched kickoff snap sits at -7.
     """
+    policy = policy or SparseSpecialPolicy()
     if column is SpecialTeamsColumn.PUNT:
-        effective, source = _with_baseline_event(events, "blocked", BASELINE_PUNT_BLOCK)
+        effective, source = _with_baseline_event(events, "blocked", policy.punt_block)
         return effective, {"blocked": source}, {"BK": [0]}
     if column is SpecialTeamsColumn.KICKOFF:
-        effective, source = _with_baseline_event(events, "fumble", BASELINE_KICK_FUMBLE)
+        effective, source = _with_baseline_event(events, "fumble", policy.kick_fumble)
         return effective, {"fumble": source}, {"F": [KICKOFF_MISHAP_LOCATION]}
     if column in RETURN_COLUMNS:
-        effective, fumble_source = _with_baseline_event(events, "fumble", BASELINE_RETURN_FUMBLE)
+        effective, fumble_source = _with_baseline_event(events, "fumble", policy.return_fumble)
         effective, touchdown_source = _with_baseline_event(
-            effective, "touchdown", BASELINE_RETURN_TOUCHDOWN
+            effective, "touchdown", policy.return_touchdown
         )
         return (
             effective,
@@ -882,6 +1089,8 @@ def _baseline_events(
 def _penalty_tokens(
     column: SpecialTeamsColumn,
     record: Mapping[str, Any] | None,
+    *,
+    policy: SparseSpecialPolicy | None = None,
 ) -> tuple[dict[str, str], dict[str, Any]]:
     """Return the declared penalty rows for one kick/return column.
 
@@ -889,6 +1098,7 @@ def _penalty_tokens(
     probability each). Undeclared columns use one baseline row, recorded as an
     owner baseline rather than a measured fact.
     """
+    policy = policy or SparseSpecialPolicy()
     declared = (record or {}).get("penalties")
     if declared is not None:
         if not isinstance(declared, Mapping) or not declared:
@@ -901,7 +1111,7 @@ def _penalty_tokens(
         source = "source"
         tokens = dict(declared)
     else:
-        baseline = BASELINE_PENALTIES.get(column, ())
+        baseline = policy.penalties.get(column, ())
         if not baseline:
             return {}, {"penalties": [], "penalty_source": None}
         source = "owner-baseline"
@@ -936,6 +1146,8 @@ def _finish_column(
     penalties: Mapping[str, str],
     penalty_report: Mapping[str, Any],
     seed: int,
+    target_mean: float | None = None,
+    minimum: int | None = None,
 ) -> tuple[dict[int, str], dict[str, Any], dict[str, Any]]:
     """Insert events and penalties, then compute the post-insertion receipt."""
     specials = _column_specials(events)
@@ -946,6 +1158,12 @@ def _finish_column(
         locations=locations,
         seed=_seed(seed, f"{column.value}/specials"),
     )
+    if target_mean is not None:
+        tokens = _recenter_numeric_tokens(
+            tokens,
+            target_mean,
+            minimum=minimum if minimum is not None else -20,
+        )
     represented, numeric_mass = _represented_mean(tokens)
     return (
         tokens,
@@ -967,6 +1185,75 @@ def _finish_column(
     )
 
 
+def _recenter_numeric_tokens(
+    tokens: Mapping[int, str],
+    target_mean: float,
+    *,
+    minimum: int,
+) -> dict[int, str]:
+    """Shift only surviving numeric rows so their weighted mean tracks the target.
+
+    Events and penalties replace rows before the represented mean is audited.
+    Team-specific placement can change which numeric values those rows removed,
+    so the remaining numeric level is adjusted after special insertion. Special
+    tokens and their represented masses are never changed.
+    """
+    weights = _weights()
+    result = dict(tokens)
+    numeric_rows = [
+        row for row, token in result.items() if token.lstrip("+-").strip("*").lstrip("-").isdigit()
+    ]
+    if not numeric_rows:
+        return result
+    values = {row: int(result[row]) for row in numeric_rows}
+    mass = sum(weights[row] for row in numeric_rows)
+    if mass <= 0:
+        return result
+
+    def mean_for(delta: int) -> float:
+        return sum(weights[row] * max(minimum, values[row] + delta) for row in numeric_rows) / mass
+
+    current = mean_for(0)
+    ideal = round(target_mean - current)
+    best_delta = 0
+    best_error = abs(current - target_mean)
+    for delta in range(ideal - 10, ideal + 11):
+        error = abs(mean_for(delta) - target_mean)
+        if error < best_error:
+            best_error = error
+            best_delta = delta
+        if error < 0.25:
+            break
+    if best_delta:
+        for row in numeric_rows:
+            values[row] = max(minimum, values[row] + best_delta)
+    for _ in range(3):
+        if best_error <= 0.25:
+            break
+        current_mean = sum(weights[row] * values[row] for row in numeric_rows) / mass
+        best_row = None
+        best_step = 0
+        best_trial_error = best_error
+        for row in numeric_rows:
+            for step in (-1, 1):
+                candidate = max(minimum, values[row] + step)
+                if candidate == values[row]:
+                    continue
+                trial_mean = current_mean + weights[row] * (candidate - values[row]) / mass
+                error = abs(trial_mean - target_mean)
+                if error < best_trial_error:
+                    best_trial_error = error
+                    best_row = row
+                    best_step = step
+        if best_row is None:
+            break
+        values[best_row] = max(minimum, values[best_row] + best_step)
+        best_error = best_trial_error
+    for row, value in values.items():
+        result[row] = str(value)
+    return result
+
+
 def _fit_average_values(
     shape: tuple[float, float, int],
     average: float,
@@ -980,8 +1267,10 @@ def _fit_average_values(
     clamped candidate is kept. This changes only the level, never the shape.
     """
     base = _percentile_values(shape)
+    ideal = round(average - mean(base))
+    shifts = range(min(-12, ideal - 12), max(13, ideal + 13))
     best: tuple[float, list[int]] | None = None
-    for shift in range(-12, 13):
+    for shift in shifts:
         candidate = [max(minimum, value + shift) for value in base]
         error = abs(mean(candidate) - average)
         if best is None or error < best[0]:
@@ -993,9 +1282,14 @@ def _fit_average_values(
 
 
 def _average_values(
-    record: Mapping[str, Any], column: SpecialTeamsColumn, *, seed: int
+    record: Mapping[str, Any],
+    column: SpecialTeamsColumn,
+    *,
+    seed: int,
+    policy: SparseSpecialPolicy | None = None,
 ) -> tuple[dict[int, str], dict[str, Any]]:
     """Fit a column to a source average, from a count/total pair or an average."""
+    policy = policy or SparseSpecialPolicy()
     tier, sources = _measured(record, f"{column.value} evidence")
     count = record.get("count")
     total = record.get("total_yards")
@@ -1015,7 +1309,7 @@ def _average_values(
             tier = "partially-modeled"
     else:
         raise ValueError(f"{column.value} needs count/total_yards or average evidence")
-    shape = BASELINE_SHAPES[column]
+    shape = policy.shapes[column]
     minimum = -20 if column in RETURN_COLUMNS else 1
     values = _fit_average_values(shape, average, minimum=minimum)
     tokens = _spaced_numeric(values, seed=_seed(seed, column.value), minimum=minimum)
@@ -1031,8 +1325,10 @@ def _average_values(
     events, _event_report = _event_tokens(
         record, label=column.value, allowed=allowed, location=round(average)
     )
-    events, event_sources, locations = _baseline_events(column, events, location=round(average))
-    penalty_tokens, penalty_report = _penalty_tokens(column, record)
+    events, event_sources, locations = _baseline_events(
+        column, events, location=round(average), policy=policy
+    )
+    penalty_tokens, penalty_report = _penalty_tokens(column, record, policy=policy)
     tokens, special_report, receipt = _finish_column(
         column,
         tokens,
@@ -1042,6 +1338,8 @@ def _average_values(
         penalties=penalty_tokens,
         penalty_report=penalty_report,
         seed=seed,
+        target_mean=average if policy.recenter_measured_mean else None,
+        minimum=minimum,
     )
     return tokens, {
         "tier": tier,
@@ -1054,7 +1352,7 @@ def _average_values(
             if receipt["represented_mean"] is not None
             else None
         ),
-        "shape_prior": BASELINE_PRIOR_ID,
+        "shape_prior": policy.baseline_id,
         "events": _event_report["events"],
         "event_sources": event_sources,
         "represented_specials": special_report,
@@ -1066,14 +1364,23 @@ def _average_values(
 
 
 def _baseline_values(
-    column: SpecialTeamsColumn, *, seed: int, variation_seed: int | None = None
+    column: SpecialTeamsColumn,
+    *,
+    seed: int,
+    variation_seed: int | None = None,
+    policy: SparseSpecialPolicy | None = None,
 ) -> tuple[dict[int, str], dict[str, Any]]:
-    shape = BASELINE_SHAPES[column]
+    policy = policy or SparseSpecialPolicy()
+    shape = policy.shapes[column]
     minimum = -20 if column in RETURN_COLUMNS else 1
-    values = _vary_prior(_percentile_values(shape), seed=variation_seed, minimum=minimum)
+    values = _vary_prior(
+        _percentile_values(shape), seed=variation_seed, minimum=minimum, policy=policy
+    )
     tokens = _spaced_numeric(values, seed=_seed(seed, column.value), minimum=minimum)
-    events, event_sources, locations = _baseline_events(column, {}, location=round(shape[0]))
-    penalty_tokens, penalty_report = _penalty_tokens(column, None)
+    events, event_sources, locations = _baseline_events(
+        column, {}, location=round(shape[0]), policy=policy
+    )
+    penalty_tokens, penalty_report = _penalty_tokens(column, None, policy=policy)
     tokens, special_report, receipt = _finish_column(
         column,
         tokens,
@@ -1091,7 +1398,7 @@ def _baseline_values(
         "requested_mean": None,
         "represented_mean": receipt["represented_mean"],
         "quantization_error": None,
-        "shape_prior": BASELINE_PRIOR_ID,
+        "shape_prior": policy.baseline_id,
         "variation_seed": variation_seed,
         "event_sources": event_sources,
         "represented_specials": special_report,
@@ -1103,10 +1410,15 @@ def _baseline_values(
 
 
 def _baseline_field_goal(
-    *, seed: int, baseline_id: str, variation_seed: int | None = None
+    *,
+    seed: int,
+    baseline_id: str,
+    variation_seed: int | None = None,
+    policy: SparseSpecialPolicy | None = None,
 ) -> tuple[dict[int, str], dict[str, Any]]:
     """Use the shared era prior when a team has no field-goal evidence at all."""
-    requested = PRIOR_FIELD_GOAL_RATE
+    policy = policy or SparseSpecialPolicy(baseline_id=baseline_id)
+    requested = policy.prior_field_goal_rate
     shape_offset = 0
     if variation_seed is not None:
         random = Random(_seed(variation_seed, "field-goal-prior"))
@@ -1122,6 +1434,7 @@ def _baseline_field_goal(
                 magnitude,
             )
         )
+        requested = min(1.0, max(0.0, requested))
         # Integer threshold rounding absorbs sub-2% rate shifts, so the shape
         # choice must be many-valued for two unrelated teams to still differ.
         shape_offset = random.randrange(-17, 18, 2)
@@ -1133,6 +1446,9 @@ def _baseline_field_goal(
         seed=seed,
         shape_prior=baseline_id,
         shape_offset=shape_offset,
+        attempt_shape=policy.field_goal_attempt_shape,
+        maximum_distance=policy.field_goal_maximum_chart_distance,
+        search_ceiling=policy.field_goal_search_ceiling,
     )
     return tokens, {
         "tier": "modeled-era-prior",
@@ -1144,6 +1460,10 @@ def _baseline_field_goal(
         "shape_prior": baseline_id,
         "shape_offset": shape_offset,
         "mishaps": mishaps,
+        "event_sources": {
+            "blocked": "owner-baseline",
+            "fumble": "owner-baseline",
+        },
         "variation_seed": variation_seed,
         "penalties": [],
         "penalty_source": None,
@@ -1156,7 +1476,9 @@ def _pat_values(
     *,
     seed: int,
     variation_seed: int | None = None,
+    policy: SparseSpecialPolicy | None = None,
 ) -> tuple[tuple[bool, ...], dict[str, Any]]:
+    policy = policy or SparseSpecialPolicy()
     if record is None:
         rate = 0.965 + (
             Random(_seed(variation_seed, "pat-prior")).choice((-0.01, 0.0, 0.01))
@@ -1167,7 +1489,7 @@ def _pat_values(
         return tuple(row not in misses for row in range(10, 40)), {
             "tier": "modeled-era-prior",
             "sources": [],
-            "shape_prior": BASELINE_PRIOR_ID,
+            "shape_prior": policy.baseline_id,
             "requested_make_rate": rate,
             "represented_make_rate": 1 - sum(_weights()[row] for row in misses) / 216,
             "variation_seed": variation_seed,
@@ -1191,6 +1513,24 @@ def _pat_values(
     }
 
 
+def _cell_provenance_tier(report: Mapping[str, Any], token: str) -> str:
+    """Return the finest provenance tier available for one special-teams cell."""
+    default = str(report.get("tier") or "modeled-era-prior")
+    event_sources = report.get("event_sources")
+    event_sources = event_sources if isinstance(event_sources, Mapping) else {}
+    if token.startswith("BK"):
+        source = event_sources.get("blocked")
+    elif token.startswith("F "):
+        source = event_sources.get("fumble")
+    elif token == "TD":
+        source = event_sources.get("touchdown")
+    elif token in set(report.get("penalties") or ()):
+        source = report.get("penalty_source")
+    else:
+        return default
+    return "owner-baseline" if source == "owner-baseline" else default
+
+
 def build_sparse_special(
     source: SparseSpecialSource,
     team: str,
@@ -1198,8 +1538,10 @@ def build_sparse_special(
     seed: int = 1,
     cell_factory: Any = None,
     pat_factory: Any = None,
+    cell_tier: Any = None,
 ) -> tuple[SparseSpecialResult, SparseSpecialReport]:
     """Build all repeated special-teams cells and PAT outcomes for one team."""
+    policy = source.policy or SparseSpecialPolicy(baseline_id=source.baseline_id)
     if team not in source.teams:
         evidence = SparseSpecialEvidence(team=team)
     else:
@@ -1212,29 +1554,40 @@ def build_sparse_special(
     if pat_factory is None:
         pat_factory = _default_pat_factory(source.season, team)
     pat_flags, pat_report = _pat_values(
-        evidence.pat, seed=_seed(seed, "pat"), variation_seed=evidence.variation_seed
+        evidence.pat,
+        seed=_seed(seed, "pat"),
+        variation_seed=evidence.variation_seed,
+        policy=policy,
     )
     cells: list[SpecialTeamsCell] = []
     column_evidence: list[ColumnEvidence] = []
     warnings: list[str] = []
     for column in SpecialTeamsColumn:
         record = evidence.columns.get(column)
+        column_seed = _seed(seed, column.value)
+        measured_seed = (
+            _seed(evidence.variation_seed, f"{seed}:{column.value}")
+            if policy.vary_measured_placement and evidence.variation_seed is not None
+            else column_seed
+        )
         if record is None:
             if column is SpecialTeamsColumn.FIELD_GOAL:
                 tokens, report = _baseline_field_goal(
-                    seed=_seed(seed, column.value),
+                    seed=column_seed,
                     baseline_id=source.baseline_id,
                     variation_seed=evidence.variation_seed,
+                    policy=policy,
                 )
             else:
                 tokens, report = _baseline_values(
                     column,
-                    seed=_seed(seed, column.value),
+                    seed=column_seed,
                     variation_seed=evidence.variation_seed,
+                    policy=policy,
                 )
             warnings.append(f"{column.value}: modeled-era-prior; no team source record")
         elif column is SpecialTeamsColumn.FIELD_GOAL:
-            tokens, report = _field_goal_values(record, seed=_seed(seed, column.value))
+            tokens, report = _field_goal_values(record, seed=measured_seed, policy=policy)
             if report["rate_source"] == "era-prior":
                 warnings.append("field_goal: makes unknown; sized from the named era prior")
             if report["tier"] != "modeled-era-prior" and "blocked" not in record:
@@ -1242,14 +1595,23 @@ def build_sparse_special(
             if report["tier"] != "modeled-era-prior" and "fumbled" not in record:
                 warnings.append("field_goal: fumble count unknown; owner F floor represented")
         else:
-            tokens, report = _average_values(record, column, seed=_seed(seed, column.value))
+            tokens, report = _average_values(record, column, seed=measured_seed, policy=policy)
             if report["tier"] == "partially-modeled":
                 warnings.append(
                     f"{column.value}: average-only source; within-column shape is modeled"
                 )
         reports[column.value] = report
         for row in range(10, 40):
-            cells.append(SpecialTeamsCell(column, row, cell_factory(tokens[row], row, column)))
+            if cell_tier is None:
+                cell = cell_factory(tokens[row], row, column)
+            else:
+                cell = cell_factory(
+                    tokens[row],
+                    row,
+                    column,
+                    tier=cell_tier(column, row, tokens[row], report),
+                )
+            cells.append(SpecialTeamsCell(column, row, cell))
         weights = _weights()
         numeric_mass: Counter[int] = Counter()
         for row, token in tokens.items():

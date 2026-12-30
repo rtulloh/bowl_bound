@@ -1,25 +1,30 @@
 # Generated teams
 
-The v1.1.2 catalog added [55 generated 2002 teams](#generated-2002-cohort) and
+The release manifest pins **179 generated teams** across 1972, 2002 and 2007
+plus the two original fictional samples, for **181 playable teams**. The
+v1.1.2 catalog added [55 generated 2002 teams](#generated-2002-cohort) and
 eight generated 1972 Big Eight teams, with reviewed commentary rosters, for
-**181 playable teams** across the three seasons and original fictional samples.
-The v1.1.3 release retains that catalog and includes the bounded 2007 kickoff
-repair described under [onside-kick exclusion](#onside-kick-exclusion).
-DATA-073 replaced every released zero-range field-goal cell with an explicit
-`NG`, where the 1972 columns had none, and added one owner-directed `BK -7` and
-one `F - 7` to every field-goal column. Those block/fumble rows are gameplay
-spice, not measured historical rates.
+181 playable teams in that tagged release. The v1.1.3 release retained that
+catalog and includes the bounded 2007 kickoff repair described under
+[onside-kick exclusion](#onside-kick-exclusion). The local-only
+[1984 Big Eight cohort](#generated-1984-big-eight-cohort) remains outside the
+release manifest and browser bundle pending approval.
 
-DATA-074 then rebuilt the 1972 supplemental `B`/`QR`/`QT` and special-teams
-columns from the preserved run-first offense and real sparse 1972 evidence,
-using the named `bb-1972-special-baseline-v1` prior where a team fact is
-unknown. The offense play columns, defense and team metadata are unchanged.
+The field-goal migration replaced every released zero-range field-goal cell
+with an explicit `NG`, where the 1972 columns had none, and added one
+owner-directed `BK -7` and one `F - 7` to every field-goal column. Those
+block/fumble rows are gameplay spice, not measured historical rates.
+
+The supplemental update then rebuilt the 1972 supplemental `B`/`QR`/`QT` and
+special-teams columns from the preserved run-first offense and real sparse 1972
+evidence, using the named `bb-1972-special-baseline-v1` prior where a team fact
+is unknown. The offense play columns, defense and team metadata are unchanged.
 See the [1972 cohort guide](generated-charts-1972.md) for the measured sources,
 derivation tools and remaining limits.
 
 ## Published 2007 cohort
 
-Alpha 6 adds **116 generated 2007 college teams** alongside the original fictional
+Alpha 6 added **116 generated 2007 college teams** alongside the original fictional
 Cedar Valley and Harbor Tech samples, for **118 playable teams**. Three source
 teams remain unavailable because their generation evidence did not pass the
 cohort's coverage gates. No rejected teams were added to increase the count.
@@ -122,8 +127,9 @@ non-positive numeric `Kickoff` row so the defect cannot silently return.
 
 ## Option SOP/BLP floor
 
-DATA-075 adds one owner-directed Sprint Out (`SOP`) and one Boot-leg (`BLP`)
-to every generated offense Option (Play 5) column that lacks either result.
+The Option floor adds one owner-directed Sprint Out (`SOP`) and one Boot-leg
+(`BLP`) to every generated offense Option (Play 5) column that lacks either
+result.
 The floor is gameplay policy, not a measured source rate. It never overwrites an
 existing penalty, fumble or other special row. Any source-supported SOP/BLP
 cells already present are preserved, and additional source-supported cells are
@@ -137,15 +143,17 @@ their provenance, refreshes the generated manifest pins and is filesystem
 idempotent. The generated-chart catalog audit requires at least one SOP and one
 BLP in each pinned Option column.
 
-DATA-075 changed 170 generated teams: all 55 in 2002 and 115 of 116 in 2007.
+The Option floor changed 170 generated teams: all 55 in 2002 and 115 of 116 in
+2007.
 Florida already had source-supported branches and was not rewritten. The eight
 1972 teams and the two fictional samples were also unchanged. No defense or
 special-teams chart changed; the published defense expectations were not
 rebased. The resulting SOP/BLP rows are disclosed owner-floor cells, so they do
 not establish a measured historical branch rate or qualify historical fit.
 
-The release pins exactly 464 chart files and 116 virtual-cell provenance CSVs in
-[the exact release manifest](../release/manifest.json). Each generated team has one
+For the 2007 cohort, the release pins exactly 464 chart files and 116
+virtual-cell provenance CSVs in [the exact release manifest](../release/manifest.json).
+Each generated team has one
 derived virtual source describing its emitted cell tokens, colors and coordinates.
 This is generated evidence, not original PDF geometry or raw play-by-play. Detailed
 source ancestry remains private. The supplied source snapshot SHA-256 remains
@@ -155,7 +163,7 @@ The parent budget exporter is `bb-chartgen-budget-alpha-v1`; its model SHA-256 i
 The added conditional-depth policy SHA-256 is
 `f44fbd9822fa844155a94905aca30ff5c30a2ace52b62e4c2086178cacb224a1`.
 Alpha 8's numeric formation prior remains part of this experimental lineage.
-The [OOB evidence correction](dev-notes/college-chart-oob-evidence-audit.md) fixes
+The OOB evidence correction (`docs/dev-notes/college-chart-oob-evidence-audit.md`) fixes
 a positive-only denominator that had marked nearly every ordinary numeric cell.
 OOB allocation now uses positive narrative mentions over matching numeric-outcome
 support, with exact dice quantization. Missing mentions remain unknown: these are
@@ -193,10 +201,11 @@ special teams and repeated computer choices are useful observations. Follow the
 No affiliation or endorsement by the data providers, universities or game
 publisher is implied. The code license does not grant rights to excluded content.
 
-Generated-chart releases now require an [automated probability and tactical
-audit](generated-chart-audits.md), alongside separate source qualification and
-current-engine game/coaching reviews. The gate evaluates actual chart behavior;
-different-looking cells and successful completed games alone are insufficient.
+Generated-chart releases now require an automated probability and tactical
+audit (`docs/generated-chart-audits.md` in the source checkout), alongside
+separate source qualification and current-engine game/coaching reviews. The
+gate evaluates actual chart behavior; different-looking cells and successful
+completed games alone are insufficient.
 
 ## Retained Alpha 8 source-fit diagnostic
 
@@ -252,16 +261,87 @@ fumbles, chart quantization and AI/schedule mixtures remain model limitations
 for further work. No new rule, observer or selector defect was reproduced by
 this bounded review, and no source or coefficient was changed to clear it.
 
+## Generated 1984 Big Eight cohort
+
+The local source checkout includes eight 1984 Big Eight aggregate approximations:
+Colorado, Iowa State, Kansas, Kansas State, Missouri, Nebraska, Oklahoma and
+Oklahoma State. They are not listed in `release/manifest.json` and are not
+included in release or browser bundles; publication remains pending the owner's
+explicit approval. They remain available for local single games and
+cross-season matchups. No verified 1984 historical schedule is included, so no
+1984 season template is advertised.
+
+The public-safe source pack is
+`tools/chartgen/sources/1984-source-pack.json`. It records nine Sports
+Reference conference/school pages captured 2026-12-28, with HTTPS URLs and
+SHA-256 digests for each captured page. Raw pages, tables and detailed
+extraction reports remain private. The pack also records the 1984 rules
+approximation: kickoff from the kicking team's own 40, touchback to the 20,
+ties and no overtime, and `advanced_ii=false`.
+
+Offense and defense are quantized from public team/opponent season aggregates.
+`B`/`QR`/`QT` are derived from the encoded offense, and special teams use the
+named `bb-1984-special-baseline-v1` policy. Kickoff totals are not published in
+the extracted source tables, so the kickoff column is a named era prior with
+deterministic team variation. Field-goal block and fumble counts are likewise
+not published; the owner baseline floor supplies one `BK -7` and one `F -7` row
+while made/attempts remain measured. These are disclosed modeling choices, not
+observed 1984 facts.
+
+Defensive run specials are weighted by opponent breakaway, fumble and
+touchdown aggregates instead of forcing one `(B)`, `F` and `(TD)` per chart.
+Aggregate defenses are classified into reporting archetypes (1984 produces
+`leaky`, `pass_liability`, `balanced`, `opportunistic` and `run_stuffing`),
+while continuous strength scores drive the chart expression: strong pass
+defenses gain coverage (`BLACK`) and interception cells, weak pass defenses
+gain positive completion responses `(N)` on deep rows, and strong run defenses
+gain `(-1)`/`(-2)` run-loss cells. Each team also receives zero-mean
+per-column offsets across formations and plays plus a probability-centered row
+fan within each column, which keeps team strength while giving charts PBP-like
+weak spots and ratio of stops to big plays. The generation manifest records
+each team's style scores, archetype, expression counts and spread settings.
+
+The pack discloses its source inconsistencies rather than silently correcting
+them: standings list 12 overall games for Nebraska, Oklahoma and Oklahoma State
+while the school tables report 10, 11 and 11; player-table sums differ from
+team per-game averages for several schools; and Oklahoma/Oklahoma State
+passing, receiving, defensive-interception or touchdown components do not fully
+reconcile. With no 1984 play-by-play source, cell placement, defensive
+variation, supplemental allocation and special-team shapes are modeled.
+
+The declared calibration uses 14 generated games per team with balanced
+schedules and baseline coaching. Eight training seeds (448 games) produced
+Spearman correlations of 0.909 for conference win percentage, 0.905 for points
+for and 0.952 for points against, with cohort MAE of 4.43 points for and 4.04
+points against. Four unused validation seeds (224 games) produced 0.909, 0.905
+and 0.922 against the declared thresholds of 0.70, 0.80 and 0.80, with cohort
+MAE of 4.45 and 3.88. Both panels pass. Residuals are not hidden: Nebraska and
+Oklahoma State are over-scored by roughly 7-11 points per game while Colorado
+concedes roughly 10-12 points per game above its source target.
+The balanced panel measures relative strength and scoring shape; it is not the
+1984 schedule and does not establish exact team-level fit. The public-safe
+calibration report is `release/calibration/1984-big-eight.json` in the source
+checkout; generation details are in `docs/pre-pbp-charts.md` in the source
+checkout.
+
+Credit Sports Reference as the public aggregate source and the schools and NCAA
+as the underlying statistical subjects. These are independent statistical
+approximations, not official charts, and no source organization, school or
+publisher endorses them. Raw historical pages are excluded; see the
+[scoped output notice](../seasons/GENERATED-LICENSE.md). Source and license
+attribution details remain in `docs/ATTRIBUTION.md` in the source checkout.
+
 ## Generated 2002 cohort
 
 The owner approves the selected 55-team statistical cohort and reviewed
 commentary rosters for tracking and upstream publication on 2026-11-17.
 The exact release manifest adds 275 generated chart/provenance files and 110
-roster/source-note files. The combined catalog has 179 generated teams across
-1972, 2002 and 2007 plus the two original fictional samples, for 181 playable
-teams. This is a selected
-cohort, not the whole 2002 college schedule. A fresh checkout discovers all
-three seasons normally.
+roster/source-note files. At the v1.1.2 release, the combined catalog had 179
+generated teams across 1972, 2002 and 2007 plus the two original fictional
+samples, for 181 playable teams. This is a selected
+cohort, not the whole 2002 college schedule. A fresh checkout discovers the three
+manifest-pinned generated seasons (1972, 2002 and 2007) normally; the local-only
+1984 cohort is available only after running the pre-PBP generator.
 
 For example, from a source checkout:
 

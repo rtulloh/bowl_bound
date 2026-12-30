@@ -4,6 +4,23 @@ Supported play is the hosted [browser edition](https://rtulloh.github.io/bowl_bo
 or a [source download with CLI play](docs/installation.md). Historical release
 tags and their existing assets remain unchanged.
 
+## Unreleased — unified pre-PBP generation
+
+This checkout adds a season-agnostic pre-PBP source-pack, generation, audit and
+calibration pipeline under `scripts.pre_pbp_charts`, with the 1972 entry points
+retained as compatibility wrappers. The 1972 cohort regenerates byte-for-byte
+through the shared path with all 40 release pins unchanged.
+
+The release manifest still pins **179 generated teams** across 1972, 2002 and
+2007 plus the two original fictional samples, for **181 playable teams**. The
+local 1984 Big Eight aggregate approximations remain outside the release
+manifest and browser bundle pending the owner's explicit publication approval;
+they are public-safe aggregate approximations with declared source hashes,
+evidence tiers, missingness and a real-engine calibration report, not
+play-by-play reconstructions. See the
+[1984 cohort limits](docs/generated-charts.md#generated-1984-big-eight-cohort)
+and the source-checkout `docs/pre-pbp-charts.md` workflow.
+
 ## 1.1.3 — browser/source support and chart/save fixes
 
 Current player support is the hosted [browser edition](https://rtulloh.github.io/bowl_bound/)

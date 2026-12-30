@@ -1,5 +1,8 @@
 """Sparse special-teams evidence resolution uses only declared source facts."""
 
+import json
+from pathlib import Path
+
 import pytest
 
 from bowl_bound.models import ResultKind, SpecialTeamsColumn
@@ -7,11 +10,17 @@ from tools.chartgen.generate import generate_team
 from tools.chartgen.sparse_special import (
     BASELINE_PENALTIES,
     SparseSpecialEvidence,
+    SparseSpecialPolicy,
     SparseSpecialSource,
+    _cell_provenance_tier,
+    _field_goal_tokens,
     _represented_mean,
     _spacing_penalty,
     build_sparse_special,
 )
+
+ROOT = Path(__file__).resolve().parents[2]
+PACK_1984 = ROOT / "tools/chartgen/sources/1984-source-pack.json"
 
 
 def _source() -> SparseSpecialSource:
@@ -106,6 +115,151 @@ def test_baseline_spice_covers_every_kick_column() -> None:
         assert "TD" in tokens.values()
     assert report.columns["punt_return"]["event_sources"]["fumble"] == "owner-baseline"
     assert report.columns["punt_return"]["event_sources"]["touchdown"] == "owner-baseline"
+
+
+def test_baseline_field_goal_mishaps_keep_owner_baseline_provenance() -> None:
+    source = SparseSpecialSource(
+        season=1984,
+        teams={"Alpha": SparseSpecialEvidence(team="Alpha")},
+        baseline_id="bb-1984-test-v1",
+    )
+    result, report = build_sparse_special(source, "Alpha", seed=1984)
+    field_goal = report.columns["field_goal"]
+    tokens = _column_tokens(result, SpecialTeamsColumn.FIELD_GOAL)
+    blocked = next(token for token in tokens.values() if token.startswith("BK"))
+    fumble = next(token for token in tokens.values() if token.startswith("F "))
+    numeric = next(token for token in tokens.values() if token.lstrip("+-").isdigit())
+
+    assert field_goal["event_sources"] == {
+        "blocked": "owner-baseline",
+        "fumble": "owner-baseline",
+    }
+    assert _cell_provenance_tier(field_goal, blocked) == "owner-baseline"
+    assert _cell_provenance_tier(field_goal, fumble) == "owner-baseline"
+    assert _cell_provenance_tier(field_goal, numeric) == "modeled-era-prior"
+
+
+def test_sparse_policy_field_goal_search_ceiling_defaults_to_scale_one() -> None:
+    assert SparseSpecialPolicy().field_goal_search_ceiling == 1.0
+    mapping = SparseSpecialPolicy.from_mapping({"field_goal_search_ceiling": 1000})
+    assert mapping.field_goal_search_ceiling == 1000
+
+
+@pytest.mark.parametrize(
+    "value",
+    (0, 0.5, -1, None, 1e308, float("nan"), float("inf"), "1000", True),
+)
+def test_sparse_policy_rejects_invalid_field_goal_search_ceiling(value: object) -> None:
+    with pytest.raises(ValueError, match="field-goal search ceiling"):
+        SparseSpecialPolicy(field_goal_search_ceiling=value)
+
+
+@pytest.mark.parametrize(
+    ("target", "expected"),
+    (
+        (0.77, 0.770093896713615),
+        (0.83, 0.8319718309859154),
+        (1.0, 1.0),
+    ),
+)
+def test_field_goal_tokens_search_ceiling_fits_high_targets(target: float, expected: float) -> None:
+    made = round(target * 213)
+    _, _, default = _field_goal_tokens(
+        made=made,
+        attempts=216,
+        blocked=None,
+        fumbled=None,
+        seed=1,
+        shape_prior="bb-test",
+    )
+    _, _, fitted = _field_goal_tokens(
+        made=made,
+        attempts=216,
+        blocked=None,
+        fumbled=None,
+        seed=1,
+        shape_prior="bb-test",
+        search_ceiling=1000.0,
+    )
+
+    assert default["numeric_rate"] == pytest.approx(0.6080751173708919)
+    assert fitted["numeric_rate"] == pytest.approx(expected, abs=1e-9)
+
+
+def test_sparse_policy_search_ceiling_applies_to_measured_field_goals() -> None:
+    columns = {
+        SpecialTeamsColumn.FIELD_GOAL: {
+            "tier": "measured-season-aggregate",
+            "made": 10,
+            "attempts": 13,
+            "sources": ["source:a"],
+        }
+    }
+    default_source = SparseSpecialSource(
+        season=1984,
+        teams={"Alpha": SparseSpecialEvidence(team="Alpha", columns=columns)},
+        baseline_id="bb-1984-test-v1",
+    )
+    fitted_source = SparseSpecialSource(
+        season=1984,
+        teams={"Alpha": SparseSpecialEvidence(team="Alpha", columns=columns)},
+        baseline_id="bb-1984-test-v1",
+        policy=SparseSpecialPolicy(
+            baseline_id="bb-1984-test-v1",
+            field_goal_search_ceiling=1000.0,
+        ),
+    )
+
+    _, default_report = build_sparse_special(default_source, "Alpha", seed=7)
+    _, fitted_report = build_sparse_special(fitted_source, "Alpha", seed=7)
+
+    assert default_report.columns["field_goal"]["represented_make_rate"] == pytest.approx(
+        0.6135185185185185
+    )
+    assert fitted_report.columns["field_goal"]["represented_make_rate"] == pytest.approx(
+        0.7818055555555554
+    )
+
+
+def test_sparse_policy_search_ceiling_applies_to_baseline_field_goals() -> None:
+    default_source = SparseSpecialSource(
+        season=1984,
+        teams={"Alpha": SparseSpecialEvidence(team="Alpha")},
+        baseline_id="bb-1984-test-v1",
+        policy=SparseSpecialPolicy(
+            baseline_id="bb-1984-test-v1",
+            prior_field_goal_rate=0.83,
+        ),
+    )
+    fitted_source = SparseSpecialSource(
+        season=1984,
+        teams={"Alpha": SparseSpecialEvidence(team="Alpha")},
+        baseline_id="bb-1984-test-v1",
+        policy=SparseSpecialPolicy(
+            baseline_id="bb-1984-test-v1",
+            prior_field_goal_rate=0.83,
+            field_goal_search_ceiling=1000.0,
+        ),
+    )
+
+    _, default_report = build_sparse_special(default_source, "Alpha", seed=7)
+    _, fitted_report = build_sparse_special(fitted_source, "Alpha", seed=7)
+
+    assert default_report.columns["field_goal"]["represented_make_rate"] == pytest.approx(
+        0.6135185185185184
+    )
+    assert fitted_report.columns["field_goal"]["represented_make_rate"] == pytest.approx(
+        0.8643055555555554
+    )
+
+
+def test_1984_source_pack_defers_publication_and_enables_field_goal_search_ceiling() -> None:
+    payload = json.loads(PACK_1984.read_text(encoding="utf-8"))
+    policy = SparseSpecialPolicy.from_mapping(payload["generation"]["sparse_policy"])
+
+    assert policy.field_goal_search_ceiling == 1000
+    assert payload["publication"]["approved_for_release"] is False
+    assert payload["publication"]["raw_sources_excluded"] is True
 
 
 def test_every_kick_column_has_a_penalty_outcome() -> None:
@@ -268,3 +422,20 @@ def test_generate_team_uses_sparse_path_only_without_special_pbp() -> None:
     )
     assert manifest["special_evidence"]["punt"]["tier"] == "modeled-era-prior"
     assert len(chart.special_teams) == 6 * 30
+
+
+@pytest.mark.parametrize("prior", (0.0, 1.0))
+def test_baseline_field_goal_variation_clamps_endpoint_priors(prior: float) -> None:
+    for variation_seed in range(1, 13):
+        source = SparseSpecialSource(
+            season=1984,
+            teams={"Alpha": SparseSpecialEvidence(team="Alpha", variation_seed=variation_seed)},
+            baseline_id="bb-1984-test-v1",
+            policy=SparseSpecialPolicy(
+                baseline_id="bb-1984-test-v1",
+                prior_field_goal_rate=prior,
+            ),
+        )
+        _, report = build_sparse_special(source, "Alpha", seed=1984)
+        requested = report.columns["field_goal"]["requested_make_rate"]
+        assert 0.0 <= requested <= 1.0

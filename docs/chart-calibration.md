@@ -28,10 +28,12 @@ python3.12 -m venv .venv
 
 Create a new working directory for each investigation. These examples use
 `private-data/chart-calibration-2002/`; choose a new name rather than overwriting
-an existing experiment. The supported execution seasons are currently 2002 and
-2007. The same process applies to either supported season after updating the
-paths and plan. Supporting a different season needs a reviewed model/contract
-change, not just a different directory name.
+an existing experiment. The recovered play-by-play pipeline currently supports
+2002 and 2007. The same process applies to either season after updating the
+paths and plan. Supporting a different play-by-play season needs a reviewed
+model/contract change, not just a different directory name. Pre-PBP cohorts
+such as 1972 and 1984 use the shared
+[pre-PBP calibration workflow](pre-pbp-charts.md) instead.
 
 Acquire source data only when you are authorized to do so:
 
@@ -521,6 +523,8 @@ Before changing the release selection:
    the reviewed cohort expectations. Keep prior cohorts' qualification objects
    intact when composing schema 4. An audit must bind the selected calibrated
    candidate to **its own paired allocator baseline**, not another profile's files.
+   Pre-PBP cohorts use `scripts.pre_pbp_charts audit` and `calibrate` instead;
+   see [pre-PBP chart generation](pre-pbp-charts.md).
 3. Obtain the applicable source/distribution approval and add only the exact
    generated-file pins. Review roster names/positions/provenance separately and
    pin exactly the approved roster/source-note pairs. Never copy or unignore the
@@ -565,10 +569,11 @@ npm run test:e2e -- e2e/crossSeason.spec.js
 ```
 
 Run the full browser suite through the regression gate before pushing, and
-explicitly exercise a 2002-versus-2007 pairing in the assembled artifact: both
-canonical IDs, side swapping, the home season's rules, game startup and
-save/reload must stay correct. A local source/browser pass does not certify a
-different hosted bundle.
+explicitly exercise cross-season pairings in the assembled artifact, including
+2002 versus 2007 and a pre-PBP cohort such as 1984 versus 2002: both canonical
+IDs, side swapping, the home season's rules, game startup and save/reload must
+stay correct. A local source/browser pass does not certify a different hosted
+bundle.
 
 Retain failures, warnings and skips. A failed dependency audit or packaging check
 still fails release acceptance even if the statistical panel passes. Verify the

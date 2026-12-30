@@ -30,12 +30,22 @@ nondefensive and OOB facts. Read [generation and limitations](../docs/generated-
 Private imported charts, other seasons, historical/other rosters, source PDFs,
 saves and detailed game records remain private and ignored. See [the sample guide](../docs/sample-teams.md) for tests and outcome coverage.
 
-The upcoming v1.1.0 catalog also includes the owner's separately approved
-**55 generated 2002 teams**, each with a reviewed commentary roster and source
-notes. Together with the unchanged 2007 catalog, there are **173 playable teams**.
-The exact manifest pins 275 new generated files and 110 roster/source-note files.
-These are statistical reconstructions using the validated shared rushing scale
-1.15, not charts imported from PDFs or a complete 2002 schedule. See
-[generation and limits](../docs/generated-charts.md#generated-2002-cohort).
-Only those exact new files are public; other local historical resources stay
-ignored. The new Ohio State and Miami files are generated statistical outputs.
+The release manifest pins **179 generated teams** across 1972, 2002 and 2007
+plus the two fictional samples, for **181 playable teams**:
+
+- 116 generated 2007 teams under CC BY 4.0, without historical rosters;
+- 55 generated 2002 teams with reviewed commentary rosters and source notes;
+- eight generated 1972 Big Eight teams with reviewed commentary rosters and
+  source notes.
+
+The local source checkout may also contain eight 1984 Big Eight aggregate
+approximations with declared source hashes, missingness and calibration
+evidence, but no historical rosters or verified 1984 schedule template. They
+are not listed in `release/manifest.json` and are not included in release or
+browser bundles; publication remains pending the owner's explicit approval.
+
+See [generation and limits](../docs/generated-charts.md) and the source-checkout
+[pre-PBP workflow](../docs/pre-pbp-charts.md). These are statistical
+reconstructions, not charts imported from PDFs or complete historical
+schedules. Only the exact manifest files are eligible for public tracking;
+other local historical resources stay ignored.

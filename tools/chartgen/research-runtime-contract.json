@@ -37,7 +37,7 @@
     "bowl_bound/special_teams.py": "cc841bc9b9e798eaacb65cb3d242a7e117724687aebb05bbc062bc30bc6a2fb7",
     "bowl_bound/statistics.py": "5db622bb087363932e2b937e87842711940d914220f1055c3c2908a169e1c070",
     "bowl_bound/team_catalog.py": "c948f6d60b1e821a6f3bbe379698be30bed996c2d081982144934832051627d3",
-    "bowl_bound/team_csv.py": "291981b2d3f4fffe937e97913b4c8336b6c41493865511e904979735b2a3f98b",
+    "bowl_bound/team_csv.py": "354ecfd18221ade07092dbe2935aeefebdfde14015c2e5da0715db0c8a16d6bb",
     "bowl_bound/timing.py": "ea27dc4907ca59cde7bbf7d470f7bb6c229cb1270c2757d7362ef5ee5c7bab33",
     "bowl_bound/turnovers.py": "5eacd553fac2c17d3af292b35e262bb59d3cd2ed595f5b01e22aaa79928220d7",
     "bowl_bound/variable_yardage.py": "ee9cc4977237819e1c2f0054377c8024df3f1a38bacef61114d4ba1d8bd34637"
@@ -66,7 +66,7 @@
     "tools/chartgen/return_locations.py": "ca9f749c3ac7ef52289875dd2c816df854e6828a1e6aff362ed3ad2dcc8566de",
     "tools/chartgen/source.py": "52a4c347510e4d10e56ba2f766ef4bf815515cbcca3212da867dc510ae1732d4",
     "tools/chartgen/source_exposure.py": "35c5d7868b62e2b6e553df451ff1cd1eb2e920bad6a07cfa5d99fbf32e80591d",
-    "tools/chartgen/sparse_special.py": "3e6f42c4bbde4d067ab43942cb65f889500c2b78a94b4cbf3eeb6da569ec7f3f"
+    "tools/chartgen/sparse_special.py": "ead4260cdd0e4d61cdf248ff8126bdc094820bcb1a98acc998de12852ee9c66b"
   },
   "schema_version": 1,
   "scope": "reviewed current engine and authored experimental reference; no historical accuracy claim",

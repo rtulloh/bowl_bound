@@ -1,0 +1,705 @@
+{
+  "conference": "Big Eight",
+  "declared": {
+    "rules_profile": {
+      "advanced_ii": false,
+      "kickoff_spot": "own-40",
+      "note": "Bowl Bound pre-PBP approximation profile. 1984 falls within the documented own-40 kickoff range (1940-1985) and the no-overtime/tie rules range (1940-1994); it is an era approximation, not a verified play-by-play reconstruction.",
+      "overtime": false,
+      "season_range": "1940-1985",
+      "ties": true,
+      "touchback_yard_line": 20
+    },
+    "targets": {
+      "points_against_pg": "Sports Reference overall points against per game",
+      "points_for_pg": "Sports Reference overall points per game",
+      "srs": "Sports Reference Simple Rating System (supplementary audit strength only)",
+      "win_pct": "published Big Eight conference win percentage"
+    },
+    "thresholds": {
+      "max_points_against_mae": null,
+      "max_points_for_mae": null,
+      "min_points_against_spearman": 0.8,
+      "min_points_for_spearman": 0.8,
+      "min_win_pct_spearman": 0.7
+    },
+    "training_seeds": [
+      20311051,
+      20311052,
+      20311053,
+      20311054,
+      20311055,
+      20311056,
+      20311057,
+      20311058
+    ],
+    "validation_seeds": [
+      20311061,
+      20311062,
+      20311063,
+      20311064
+    ]
+  },
+  "games_per_team": 14,
+  "limits": "Balanced generated schedules with baseline coaching measure relative chart strength and scoring shape; they are not the historical schedule and do not prove play-call or game-level historical fit.",
+  "missingness": [
+    "Sports Reference standings list 12 overall games for Nebraska, Oklahoma and Oklahoma State while the school team tables report g=10, 11 and 11; per-game offense and defense inputs use the school team tables as published.",
+    "Player-table sums differ from team per-game averages for Oklahoma (pass completions/attempts/yards, rush attempts/yards/TDs), Oklahoma State (rush yards) and Colorado (rush yards); the reconciliation failures are disclosed rather than silently adjusted.",
+    "Oklahoma passing totals differ from receiving totals (78 vs 80 completions, 1131 vs 1164 yards); Oklahoma State passing TDs differ from receiving TDs (8 vs 9); Oklahoma defensive-interception TDs differ between the defense table (2) and scoring table (0); Oklahoma and Oklahoma State TD totals differ from scoring-table component sums by 2.",
+    "No play-by-play source is available for 1984; cell-level placement, defensive variation, within-play run/pass allocation, special-team within-column shapes and supplemental B/QR/QT allocation are modeled from public aggregates and named priors rather than observed.",
+    "Kickoff totals are not published in the extracted season tables; the kickoff column uses the named bb-1984-special-baseline-v1 era prior with deterministic team variation.",
+    "All remaining special-event and procedure-penalty rows (return fumble, return touchdown, punt block, kickoff fumble, and the per-column procedure penalty) are owner-directed gameplay defaults, not measured 1984 facts; measured source events can increase represented mishap mass but never remove the baseline floor.",
+    "Field-goal block and fumble counts are not published; the owner baseline floor (one BK and one F row) is represented while made/attempts are measured.",
+    "Blank player-table cells in the private extraction were treated as zero for player-total reconciliation; nonblank values and team per-game aggregates were retained as published.",
+    "Most school player tables were wrapped in HTML comments; the private extractor unwrapped them for parsing, and no HTML markup or player rows were copied into this public pack.",
+    "Oklahoma State's passing tfoot reported 12 games while the team table reports 11; the footer was excluded and the visible tbody rows were used.",
+    "Raw Sports Reference pages are retained only in ignored private storage; this public pack records URLs, capture dates, SHA-256 digests and derived aggregates only.",
+    "1984 is a bounded Big Eight approximation using generated balanced schedules; it is not the historical schedule and not an exact historical reconstruction."
+  ],
+  "pack_id": "big-eight-1984-aggregate-v1",
+  "panels": {
+    "training": {
+      "comparison": {
+        "correlations": {
+          "points_against_pg": 0.9523809523809523,
+          "points_for_pg": 0.9047619047619048,
+          "win_pct": 0.9092412093166349
+        },
+        "failures": [],
+        "games_per_team": 14,
+        "interpretation": "Generated balanced schedules with baseline coaching; a coarse team-strength sanity check, not a historical schedule fit.",
+        "mae": {
+          "points_against_pg": 4.036607142857143,
+          "points_for_pg": 4.433928571428572
+        },
+        "passed": true,
+        "schema_version": 1,
+        "season": 1984,
+        "seasons": 8,
+        "teams": {
+          "Colorado": {
+            "residual_pa_pg": 11.480357142857144,
+            "residual_pf_pg": -1.4571428571428573,
+            "sim": {
+              "games": 112,
+              "losses": 106,
+              "points_against_pg": 44.580357142857146,
+              "points_for_pg": 14.142857142857142,
+              "ties": 0,
+              "win_pct": 0.05357142857142857,
+              "wins": 6
+            },
+            "source": {
+              "conf_losses": 6,
+              "conf_ties": 0,
+              "conf_wins": 1,
+              "conference_record": "1-6-0",
+              "conference_win_pct": 0.14285714285714285,
+              "overall_losses": 10,
+              "overall_record": "1-10-0",
+              "overall_ties": 0,
+              "overall_wins": 1,
+              "points_against_pg": 33.1,
+              "points_for_pg": 15.6,
+              "sos": 4.74,
+              "srs": -8.99
+            }
+          },
+          "Iowa State": {
+            "residual_pa_pg": 4.2785714285714285,
+            "residual_pf_pg": 0.6517857142857135,
+            "sim": {
+              "games": 112,
+              "losses": 83,
+              "points_against_pg": 28.178571428571427,
+              "points_for_pg": 14.151785714285714,
+              "ties": 2,
+              "win_pct": 0.25,
+              "wins": 27
+            },
+            "source": {
+              "conf_losses": 5,
+              "conf_ties": 2,
+              "conf_wins": 0,
+              "conference_record": "0-5-2",
+              "conference_win_pct": 0.14285714285714285,
+              "overall_losses": 7,
+              "overall_record": "2-7-2",
+              "overall_ties": 2,
+              "overall_wins": 2,
+              "points_against_pg": 23.9,
+              "points_for_pg": 13.5,
+              "sos": 0.38,
+              "srs": -7.62
+            }
+          },
+          "Kansas": {
+            "residual_pa_pg": 2.917857142857141,
+            "residual_pf_pg": 5.039285714285715,
+            "sim": {
+              "games": 112,
+              "losses": 62,
+              "points_against_pg": 30.017857142857142,
+              "points_for_pg": 24.839285714285715,
+              "ties": 3,
+              "win_pct": 0.4330357142857143,
+              "wins": 47
+            },
+            "source": {
+              "conf_losses": 3,
+              "conf_ties": 0,
+              "conf_wins": 4,
+              "conference_record": "4-3-0",
+              "conference_win_pct": 0.5714285714285714,
+              "overall_losses": 6,
+              "overall_record": "5-6-0",
+              "overall_ties": 0,
+              "overall_wins": 5,
+              "points_against_pg": 27.1,
+              "points_for_pg": 19.8,
+              "sos": 2.3,
+              "srs": -1.25
+            }
+          },
+          "Kansas State": {
+            "residual_pa_pg": 3.9017857142857153,
+            "residual_pf_pg": 5.432142857142857,
+            "sim": {
+              "games": 112,
+              "losses": 75,
+              "points_against_pg": 33.901785714285715,
+              "points_for_pg": 22.232142857142858,
+              "ties": 2,
+              "win_pct": 0.32142857142857145,
+              "wins": 35
+            },
+            "source": {
+              "conf_losses": 4,
+              "conf_ties": 1,
+              "conf_wins": 2,
+              "conference_record": "2-4-1",
+              "conference_win_pct": 0.35714285714285715,
+              "overall_losses": 7,
+              "overall_record": "3-7-1",
+              "overall_ties": 1,
+              "overall_wins": 3,
+              "points_against_pg": 30.0,
+              "points_for_pg": 16.8,
+              "sos": 3.45,
+              "srs": -5.0
+            }
+          },
+          "Missouri": {
+            "residual_pa_pg": 2.198214285714286,
+            "residual_pf_pg": -0.43214285714285694,
+            "sim": {
+              "games": 112,
+              "losses": 61,
+              "points_against_pg": 29.598214285714285,
+              "points_for_pg": 27.767857142857142,
+              "ties": 1,
+              "win_pct": 0.45089285714285715,
+              "wins": 50
+            },
+            "source": {
+              "conf_losses": 4,
+              "conf_ties": 1,
+              "conf_wins": 2,
+              "conference_record": "2-4-1",
+              "conference_win_pct": 0.35714285714285715,
+              "overall_losses": 7,
+              "overall_record": "3-7-1",
+              "overall_ties": 1,
+              "overall_wins": 3,
+              "points_against_pg": 27.4,
+              "points_for_pg": 28.2,
+              "sos": 4.19,
+              "srs": 2.19
+            }
+          },
+          "Nebraska": {
+            "residual_pa_pg": 3.944642857142858,
+            "residual_pf_pg": 8.021428571428572,
+            "sim": {
+              "games": 112,
+              "losses": 9,
+              "points_against_pg": 13.544642857142858,
+              "points_for_pg": 40.32142857142857,
+              "ties": 2,
+              "win_pct": 0.9107142857142857,
+              "wins": 101
+            },
+            "source": {
+              "conf_losses": 1,
+              "conf_ties": 0,
+              "conf_wins": 6,
+              "conference_record": "6-1-0",
+              "conference_win_pct": 0.8571428571428571,
+              "overall_losses": 2,
+              "overall_record": "10-2-0",
+              "overall_ties": 0,
+              "overall_wins": 10,
+              "points_against_pg": 9.6,
+              "points_for_pg": 32.3,
+              "sos": 2.15,
+              "srs": 17.57
+            }
+          },
+          "Oklahoma": {
+            "residual_pa_pg": 2.5232142857142854,
+            "residual_pf_pg": 3.4017857142857153,
+            "sim": {
+              "games": 112,
+              "losses": 30,
+              "points_against_pg": 16.223214285714285,
+              "points_for_pg": 28.901785714285715,
+              "ties": 0,
+              "win_pct": 0.7321428571428571,
+              "wins": 82
+            },
+            "source": {
+              "conf_losses": 1,
+              "conf_ties": 0,
+              "conf_wins": 6,
+              "conference_record": "6-1-0",
+              "conference_win_pct": 0.8571428571428571,
+              "overall_losses": 2,
+              "overall_record": "9-2-1",
+              "overall_ties": 1,
+              "overall_wins": 9,
+              "points_against_pg": 13.7,
+              "points_for_pg": 25.5,
+              "sos": 3.27,
+              "srs": 13.27
+            }
+          },
+          "Oklahoma State": {
+            "residual_pa_pg": 1.0482142857142858,
+            "residual_pf_pg": 11.035714285714285,
+            "sim": {
+              "games": 112,
+              "losses": 16,
+              "points_against_pg": 13.348214285714286,
+              "points_for_pg": 37.035714285714285,
+              "ties": 2,
+              "win_pct": 0.8482142857142857,
+              "wins": 94
+            },
+            "source": {
+              "conf_losses": 2,
+              "conf_ties": 0,
+              "conf_wins": 5,
+              "conference_record": "5-2-0",
+              "conference_win_pct": 0.7142857142857143,
+              "overall_losses": 2,
+              "overall_record": "10-2-0",
+              "overall_ties": 0,
+              "overall_wins": 10,
+              "points_against_pg": 12.3,
+              "points_for_pg": 26.0,
+              "sos": 2.44,
+              "srs": 13.69
+            }
+          }
+        },
+        "thresholds": {
+          "max_points_against_mae": null,
+          "max_points_for_mae": null,
+          "min_points_against_spearman": 0.8,
+          "min_points_for_spearman": 0.8,
+          "min_win_pct_spearman": 0.7
+        }
+      },
+      "failed_games": 0,
+      "failures": [],
+      "games": 448,
+      "passed": true,
+      "seeds": [
+        20311051,
+        20311052,
+        20311053,
+        20311054,
+        20311055,
+        20311056,
+        20311057,
+        20311058
+      ]
+    },
+    "validation": {
+      "comparison": {
+        "correlations": {
+          "points_against_pg": 0.9221722216732094,
+          "points_for_pg": 0.9047619047619048,
+          "win_pct": 0.9092412093166349
+        },
+        "failures": [],
+        "games_per_team": 14,
+        "interpretation": "Generated balanced schedules with baseline coaching; a coarse team-strength sanity check, not a historical schedule fit.",
+        "mae": {
+          "points_against_pg": 3.880357142857143,
+          "points_for_pg": 4.451785714285714
+        },
+        "passed": true,
+        "schema_version": 1,
+        "season": 1984,
+        "seasons": 4,
+        "teams": {
+          "Colorado": {
+            "residual_pa_pg": 9.774999999999999,
+            "residual_pf_pg": -2.189285714285713,
+            "sim": {
+              "games": 56,
+              "losses": 54,
+              "points_against_pg": 42.875,
+              "points_for_pg": 13.410714285714286,
+              "ties": 0,
+              "win_pct": 0.03571428571428571,
+              "wins": 2
+            },
+            "source": {
+              "conf_losses": 6,
+              "conf_ties": 0,
+              "conf_wins": 1,
+              "conference_record": "1-6-0",
+              "conference_win_pct": 0.14285714285714285,
+              "overall_losses": 10,
+              "overall_record": "1-10-0",
+              "overall_ties": 0,
+              "overall_wins": 1,
+              "points_against_pg": 33.1,
+              "points_for_pg": 15.6,
+              "sos": 4.74,
+              "srs": -8.99
+            }
+          },
+          "Iowa State": {
+            "residual_pa_pg": 4.885714285714286,
+            "residual_pf_pg": 0.7321428571428577,
+            "sim": {
+              "games": 56,
+              "losses": 44,
+              "points_against_pg": 28.785714285714285,
+              "points_for_pg": 14.232142857142858,
+              "ties": 0,
+              "win_pct": 0.21428571428571427,
+              "wins": 12
+            },
+            "source": {
+              "conf_losses": 5,
+              "conf_ties": 2,
+              "conf_wins": 0,
+              "conference_record": "0-5-2",
+              "conference_win_pct": 0.14285714285714285,
+              "overall_losses": 7,
+              "overall_record": "2-7-2",
+              "overall_ties": 2,
+              "overall_wins": 2,
+              "points_against_pg": 23.9,
+              "points_for_pg": 13.5,
+              "sos": 0.38,
+              "srs": -7.62
+            }
+          },
+          "Kansas": {
+            "residual_pa_pg": 2.2214285714285715,
+            "residual_pf_pg": 4.753571428571426,
+            "sim": {
+              "games": 56,
+              "losses": 32,
+              "points_against_pg": 29.321428571428573,
+              "points_for_pg": 24.553571428571427,
+              "ties": 2,
+              "win_pct": 0.4107142857142857,
+              "wins": 22
+            },
+            "source": {
+              "conf_losses": 3,
+              "conf_ties": 0,
+              "conf_wins": 4,
+              "conference_record": "4-3-0",
+              "conference_win_pct": 0.5714285714285714,
+              "overall_losses": 6,
+              "overall_record": "5-6-0",
+              "overall_ties": 0,
+              "overall_wins": 5,
+              "points_against_pg": 27.1,
+              "points_for_pg": 19.8,
+              "sos": 2.3,
+              "srs": -1.25
+            }
+          },
+          "Kansas State": {
+            "residual_pa_pg": 5.160714285714285,
+            "residual_pf_pg": 5.539285714285715,
+            "sim": {
+              "games": 56,
+              "losses": 38,
+              "points_against_pg": 35.160714285714285,
+              "points_for_pg": 22.339285714285715,
+              "ties": 1,
+              "win_pct": 0.3125,
+              "wins": 17
+            },
+            "source": {
+              "conf_losses": 4,
+              "conf_ties": 1,
+              "conf_wins": 2,
+              "conference_record": "2-4-1",
+              "conference_win_pct": 0.35714285714285715,
+              "overall_losses": 7,
+              "overall_record": "3-7-1",
+              "overall_ties": 1,
+              "overall_wins": 3,
+              "points_against_pg": 30.0,
+              "points_for_pg": 16.8,
+              "sos": 3.45,
+              "srs": -5.0
+            }
+          },
+          "Missouri": {
+            "residual_pa_pg": 1.207142857142859,
+            "residual_pf_pg": -0.39642857142857224,
+            "sim": {
+              "games": 56,
+              "losses": 27,
+              "points_against_pg": 28.607142857142858,
+              "points_for_pg": 27.803571428571427,
+              "ties": 0,
+              "win_pct": 0.5178571428571429,
+              "wins": 29
+            },
+            "source": {
+              "conf_losses": 4,
+              "conf_ties": 1,
+              "conf_wins": 2,
+              "conference_record": "2-4-1",
+              "conference_win_pct": 0.35714285714285715,
+              "overall_losses": 7,
+              "overall_record": "3-7-1",
+              "overall_ties": 1,
+              "overall_wins": 3,
+              "points_against_pg": 27.4,
+              "points_for_pg": 28.2,
+              "sos": 4.19,
+              "srs": 2.19
+            }
+          },
+          "Nebraska": {
+            "residual_pa_pg": 3.882142857142858,
+            "residual_pf_pg": 7.271428571428572,
+            "sim": {
+              "games": 56,
+              "losses": 3,
+              "points_against_pg": 13.482142857142858,
+              "points_for_pg": 39.57142857142857,
+              "ties": 1,
+              "win_pct": 0.9375,
+              "wins": 52
+            },
+            "source": {
+              "conf_losses": 1,
+              "conf_ties": 0,
+              "conf_wins": 6,
+              "conference_record": "6-1-0",
+              "conference_win_pct": 0.8571428571428571,
+              "overall_losses": 2,
+              "overall_record": "10-2-0",
+              "overall_ties": 0,
+              "overall_wins": 10,
+              "points_against_pg": 9.6,
+              "points_for_pg": 32.3,
+              "sos": 2.15,
+              "srs": 17.57
+            }
+          },
+          "Oklahoma": {
+            "residual_pa_pg": 2.7285714285714278,
+            "residual_pf_pg": 4.214285714285715,
+            "sim": {
+              "games": 56,
+              "losses": 13,
+              "points_against_pg": 16.428571428571427,
+              "points_for_pg": 29.714285714285715,
+              "ties": 1,
+              "win_pct": 0.7589285714285714,
+              "wins": 42
+            },
+            "source": {
+              "conf_losses": 1,
+              "conf_ties": 0,
+              "conf_wins": 6,
+              "conference_record": "6-1-0",
+              "conference_win_pct": 0.8571428571428571,
+              "overall_losses": 2,
+              "overall_record": "9-2-1",
+              "overall_ties": 1,
+              "overall_wins": 9,
+              "points_against_pg": 13.7,
+              "points_for_pg": 25.5,
+              "sos": 3.27,
+              "srs": 13.27
+            }
+          },
+          "Oklahoma State": {
+            "residual_pa_pg": 1.182142857142857,
+            "residual_pf_pg": 10.517857142857146,
+            "sim": {
+              "games": 56,
+              "losses": 10,
+              "points_against_pg": 13.482142857142858,
+              "points_for_pg": 36.517857142857146,
+              "ties": 1,
+              "win_pct": 0.8125,
+              "wins": 45
+            },
+            "source": {
+              "conf_losses": 2,
+              "conf_ties": 0,
+              "conf_wins": 5,
+              "conference_record": "5-2-0",
+              "conference_win_pct": 0.7142857142857143,
+              "overall_losses": 2,
+              "overall_record": "10-2-0",
+              "overall_ties": 0,
+              "overall_wins": 10,
+              "points_against_pg": 12.3,
+              "points_for_pg": 26.0,
+              "sos": 2.44,
+              "srs": 13.69
+            }
+          }
+        },
+        "thresholds": {
+          "max_points_against_mae": null,
+          "max_points_for_mae": null,
+          "min_points_against_spearman": 0.8,
+          "min_points_for_spearman": 0.8,
+          "min_win_pct_spearman": 0.7
+        }
+      },
+      "failed_games": 0,
+      "failures": [],
+      "games": 224,
+      "passed": true,
+      "seeds": [
+        20311061,
+        20311062,
+        20311063,
+        20311064
+      ]
+    }
+  },
+  "passed": true,
+  "schema_version": 1,
+  "season": 1984,
+  "source_identity": {
+    "catalog_sha256": "c62c987d1e3dd9bbf692f4731fef72048e2c13dd56a0857dfb41bdc656c4185f",
+    "code": {
+      "bowl_bound/__init__.py": "c11eb9e6ef6ce506768f5e8b3a1fbd310ec9e26090aa620c7f58c131754e482b",
+      "bowl_bound/__main__.py": "165645fcad27942647105a289e0f951da5bdaff4f8048129d5fc5cf60c9cad36",
+      "bowl_bound/chart_coaching.py": "8f971e15ff87f9ccd86d9a9e999a19affca0789ed6cb1992eff953bfd9afdc08",
+      "bowl_bound/chart_view.py": "dfadf08b4c2726c9d59943b23404efd1eb0182bd54344ac6feb92df72edd3f46",
+      "bowl_bound/cli.py": "abce513eb15d869374ec7529b29bb07999c2328dc4f273d909d441ddb61c7cc0",
+      "bowl_bound/coaching.py": "75a99202eee85433e784b6caf40a7774d346a9081eb284af21969d2472a9e2a9",
+      "bowl_bound/coaching_audit.py": "9f9b95a96339512ca2a054fec3eb4fc51cee192b976a114955a09580c28fb7b1",
+      "bowl_bound/coaching_audit_sampling.py": "909622e67f3a69c78b26c610ff1b74127ce6a90998e6aa0bf884a3330bcf2a9c",
+      "bowl_bound/coaching_evaluation.py": "2b58203b93458f8663faf7dddeec7c178908c9cbf514ddd38dd022fc3c04c67d",
+      "bowl_bound/coaching_probabilities.py": "4a9bd750181d016bb48090a81f6f3ccf7b846f04508973e8c7695845c7cc14c1",
+      "bowl_bound/coaching_profiles.py": "3b038ea9cbc40b699a5cca68f6f5165bf6996aebab0fde83c4a0f9e42cdf642f",
+      "bowl_bound/coaching_session.py": "11ac747f55bbdf1bc0317066ff9f605d402b07d09f6d56bd8d4fff9a5c5b6dfd",
+      "bowl_bound/coaching_situations.py": "1f8e688d731e66b0efd4dd3a909eb40073bf549152c6fc69312dcdcfe9fda09c",
+      "bowl_bound/commentary.py": "3fdb4a894a7cdbeee4487ffeafd1e44d4cf624a5bd1aa95a574e13f94aa23f76",
+      "bowl_bound/decision_facts.py": "24b8ca2c33e7c6b3b108ff6af9a51caac7b2fba04c34a60e8cf3f109270bafae",
+      "bowl_bound/dice.py": "e757bf5577ff0c1763cfe63be515d5a193d5fbdf6e222d3786c5422abf268465",
+      "bowl_bound/difficulty.py": "1ec69065052d722178e3ffca188363514a9063dcfaa53776e0b101b748c8a02b",
+      "bowl_bound/game_state.py": "07ef573c88ca180ee9da5c50c82631b628f421cb53b6e0b384f5ebdc180330aa",
+      "bowl_bound/models.py": "5651c2084cc12fc7bb013dd5ab6d761a657cdd0192b1116de76c4f62742af127",
+      "bowl_bound/normalization.py": "524718bed0b3cee6424c591b54e93b077deb9a3e0b8bb813ec66e4b9d830a9de",
+      "bowl_bound/overtime.py": "436e4c24ac6854435e5ac790cc700a401c418d557824b0662c7c86c234f75b95",
+      "bowl_bound/penalties.py": "e23b27093ab4281658d6b9a86ee494e57106a25586cb34256194e850768585ad",
+      "bowl_bound/penalty_yardage.py": "e0fb784ac72b703e5a377a0ae1f2e580087daf8a157609672ba2a3e5c29e4b6d",
+      "bowl_bound/player_coaching.py": "abd4abd8532ccf49bd4a562c3ef657f0d9c4ec86e5195c51ebb039b93ec0b68c",
+      "bowl_bound/regulation.py": "491ee885df2cb9545fad3487975213adad71281e27fb7b749c3ff04b1e5ef0b5",
+      "bowl_bound/resolution.py": "8f36e313c696c2c1792786b4d482674610eff0c2e0ff0112376b9700e01e9832",
+      "bowl_bound/return_recovery.py": "3321e086b9dfe6d266c467f6cac4ab4ae5d318fd81cbc9f659d88bed5b57ef3c",
+      "bowl_bound/roster.py": "1853b0c3fc50149a863965556f500bcaed3710257c43eb6dc11d68ce647b6c50",
+      "bowl_bound/rules_summary.py": "4c4ba6be5120ea85dcd52b824ddc5af03259d9d17f02b254eee1cb02c8745716",
+      "bowl_bound/sample_teams.py": "709c5309b2ecf9373c91481b0302869de4b1fd6ab39a404c39d709b3cdc5fdfa",
+      "bowl_bound/save_game.py": "96af2cd7ec48caea9ccc466337dc9402d9f5d6e805dc878e208a4aac0458122a",
+      "bowl_bound/scoring.py": "ecf47e45a2f78b16c3da4da43d81f6785fcd23fbf24701f10bb34aa994e042b0",
+      "bowl_bound/session.py": "24d0ab16ca5143a0b81159ed3b0308d71f226feaf8dfd5f419bbbd4ceafeee50",
+      "bowl_bound/special_teams.py": "cc841bc9b9e798eaacb65cb3d242a7e117724687aebb05bbc062bc30bc6a2fb7",
+      "bowl_bound/statistics.py": "5db622bb087363932e2b937e87842711940d914220f1055c3c2908a169e1c070",
+      "bowl_bound/team_catalog.py": "c948f6d60b1e821a6f3bbe379698be30bed996c2d081982144934832051627d3",
+      "bowl_bound/team_csv.py": "354ecfd18221ade07092dbe2935aeefebdfde14015c2e5da0715db0c8a16d6bb",
+      "bowl_bound/timing.py": "ea27dc4907ca59cde7bbf7d470f7bb6c229cb1270c2757d7362ef5ee5c7bab33",
+      "bowl_bound/turnovers.py": "5eacd553fac2c17d3af292b35e262bb59d3cd2ed595f5b01e22aaa79928220d7",
+      "bowl_bound/variable_yardage.py": "ee9cc4977237819e1c2f0054377c8024df3f1a38bacef61114d4ba1d8bd34637",
+      "scripts/run_local_season.py": "f696d5a777c0d76c9de5bc449e7965f061b762f1491c5b6ae949867a4442352c",
+      "tools/chartgen/__init__.py": "74f533931d6c5e536765212d0d26b230bd0e0719ef477676ade6c2cfde7a5061",
+      "tools/chartgen/__main__.py": "c886be35cf038b38b128c883f4590a42311265128e1e6830255a4c46f4507dbc",
+      "tools/chartgen/adjudication.py": "c8b8d2670352ec5cffb0d0ed72034185baa2ed3a9fb5fb6be30c344fdd7f80e6",
+      "tools/chartgen/alpha_event_risks.py": "95d379de4ee6306b05d6ff81a08099b18436071f51f1d847417de54bd91920ba",
+      "tools/chartgen/alpha_export.py": "56a85e61d8cedc2d1cf1e744c63712c3b5ed73fd6098e7617b71cf3437ea277d",
+      "tools/chartgen/artifacts.py": "9e5e557862fa276fcafc9dc282c9c8fdf83b5ef45b401e418ac96c8329106b19",
+      "tools/chartgen/audit.py": "eab82eb3f6fa7db664cab6cf844e4b4bcc8ddfb8e521e6958e4ed54cf750dcd4",
+      "tools/chartgen/balanced_event_risks.py": "640d23faf0e8511271962f43ac52894120d4339ffc0820d46ce3528374e0715a",
+      "tools/chartgen/batch.py": "e2953403b22f222fb35515ee661e968338bdb7692f30c61f546f604dda1225f9",
+      "tools/chartgen/cli.py": "fb7a2d7091d62864d4862de54abc71f7abbc7b0fea750d0221af5b651023338e",
+      "tools/chartgen/cohort_cli.py": "a548573dceab3e28a01585ac75462b5d07eeb6edfb085ad9b4ff99e306aab3b6",
+      "tools/chartgen/cohort_model.py": "fd586b0822d89685899e62425513ea8c73ec16a2e8e61433fbe71c3e00f3971c",
+      "tools/chartgen/cohort_refine_cli.py": "819ded6f49fc4ddfffe397f9cadea1124aa11ca414c028f2d6958cc00e4d039b",
+      "tools/chartgen/cohort_refinement.py": "86816cfd1cadcb385c8b168771b6d0f5a9a61925cda93334a2501c9417ca5dbb",
+      "tools/chartgen/cohort_report.py": "3378450e96c1d5876cd419677cc8eea767b44cdc5d7d37e9458bb8d3f54947af",
+      "tools/chartgen/cohort_run_report.py": "5a9ffdaa8f35e4d94d9f5a1f72e7b90248702d7a9e239cc0bda81033faa28764",
+      "tools/chartgen/cohort_simulation.py": "28ed96abd5137321ab9f18a14f55abf6c977d258788595e744aef77088eb438c",
+      "tools/chartgen/cohort_sources.py": "53b4b943ddea9ecc2b87240a662677b41cafe8a58f76aa819be3e09d7ed4c2da",
+      "tools/chartgen/conditional_depth_balance.py": "0b4ff9abcff91d1a432eae5f48b5ff13b480ba18526dad15ef05ea0905639c81",
+      "tools/chartgen/coordinate_refinement.py": "668d21f8c3db54256425c773884ef86a48088f595f416f71c20ffd0327606987",
+      "tools/chartgen/coupled_depths.py": "274c1b98a7e1b6936858feed6800fa1e3f990ade414452c941faa28f72e75cad",
+      "tools/chartgen/coupled_event_risks.py": "e1aa1b9b830222a858adca91e71738e8c1bffba2957f0b750878499a07984dbe",
+      "tools/chartgen/current_runtime.py": "c7563770d94437db095c64010f6a6002c7c5ec9dd1dc0ed60ba72403a7ceeb90",
+      "tools/chartgen/empirical.py": "e0723b9bfbc680877e531187ff0dec4289c574ac02e7ea2ac7d3c8cad33637c2",
+      "tools/chartgen/espn_core.py": "669753217c484b62636899daa7ceac86f00c9fe690017be6aaeefc2a71b9251c",
+      "tools/chartgen/espn_fumbles.py": "118c6d64aee36d073c80df94075f1acf601076a1f12752de837a6414cf4f4823",
+      "tools/chartgen/espn_returns.py": "208d324261c91c6c2eaebfc8b7532f78c5b781779e38f7737b27f46721eaa01b",
+      "tools/chartgen/event_risks.py": "ce20fdc6434e8d55e95d92d04a56548390bb9356bfd8ed03c70e817ec2f07558",
+      "tools/chartgen/evidence.py": "ac21768cd149fe0dbb9959aafa405716f3184a160b8636f2558555d210861f03",
+      "tools/chartgen/field_goals.py": "d58295a4ff7e4e7a0aa419071338bac60ae15c7c19eca3924c678cbc74bc9bf3",
+      "tools/chartgen/generate.py": "9c600fbe24d5f03a58e9645f3f7461cb7180b707aa2281da569464d628f81823",
+      "tools/chartgen/historical_supplemental.py": "3cbda899a4cd2e2ef7dba1f42dc9061cf24dca199d734585c2f4ee96e05bdfb3",
+      "tools/chartgen/joint_mass.py": "a3ad9fffff7dec08c76e4722f22616ee5872e611efba5946648eb0214d6551ec",
+      "tools/chartgen/locations.py": "d2d176d3266f82f77947917e4c9afe9b6d726327e5b6d255efdac09c3cb74b65",
+      "tools/chartgen/option_floor.py": "6b69913ac186dec864acce82337b7e02b24763780b3239b0b0f09a627b4f7103",
+      "tools/chartgen/optional_flags.py": "3153c6cac9764cfe3e79309f129f75f97b97465b9bfdfbd815275d5587cd390c",
+      "tools/chartgen/pre_pbp.py": "1ac663abf4696070152088abd597034403216e83f12de5eba06808ee34246b17",
+      "tools/chartgen/pre_pbp_aggregate.py": "5eebc0295230e7c0c29f82f3a8d0dc125d85d75dcf8047126f2872a746b6e9f9",
+      "tools/chartgen/prepare.py": "32fd80e56de89b70893c33a2d110cf14a5304226c5dd37f5a1c0d33f89009a32",
+      "tools/chartgen/primary_fumbles.py": "3429385ce8c93ad7d9397c4cbe588f0d8dcb10a7a4269aa0e5016d16620a1a39",
+      "tools/chartgen/private_bundle.py": "d045df18202e11b79357e2f12fbc41ba0ab5b154c4624442a373dd8a67d5f60f",
+      "tools/chartgen/private_io.py": "9d7061c57e538427572bb40899bf66531bf3a793212a8d5d7c94c5108ceeb1e2",
+      "tools/chartgen/readiness.py": "6a21848487d6d2abc892b84418f168aee806a24e952601a39abbbcc7d2d933c8",
+      "tools/chartgen/rebuild_1972.py": "5f5da9462258a04186b9a44d41ab374c2f01a2b08403e6c31a586034f1535efe",
+      "tools/chartgen/refine.py": "b017d862e89f3051d5ecf238530640faa077b89b1a9d2fb196f4657ff1814ba0",
+      "tools/chartgen/release_pipeline.py": "c3ce9b2748ed0afeaa72ebf8d060d94d5e2f9bde09e4b3b059c35e13315fde88",
+      "tools/chartgen/repair_field_goals.py": "7adf456a3829d9e9e621ff2c00e5660bdab109a39da473bb338be1379c8c2aff",
+      "tools/chartgen/repair_onside_kickoffs.py": "9432a992de7b031c9880597faf28f5f2559f0fb73dcf398046e27e0b6eb9d207",
+      "tools/chartgen/repair_option_branches.py": "1be4157ad3d48f4bab908baa6dd41135700342526ab2b945e296c117033728a9",
+      "tools/chartgen/repair_return_fumbles.py": "4ca9107284a521da21bddd06aa66ce0cc301fe57a5744f1faf35175642427b80",
+      "tools/chartgen/research_inputs.py": "6951ee3185e2cb302a0c9bff99dda9dde40fc34ea539d88bddac90595dda1ddd",
+      "tools/chartgen/research_runner.py": "1f1c0d2b28333f9911f7258bc220ce71ee32e3be2910249d3dccdf6acb073b7a",
+      "tools/chartgen/return_locations.py": "ca9f749c3ac7ef52289875dd2c816df854e6828a1e6aff362ed3ad2dcc8566de",
+      "tools/chartgen/runtime_identity.py": "18808c35a75b4661d811ffde871d87b0961d943f9e3b3d24ea519a9e1e4c1bfb",
+      "tools/chartgen/scope.py": "539077b2318b65f5c9b9319f7d9f9c70d6f020660651c43603bac8a1e3f76aea",
+      "tools/chartgen/source.py": "52a4c347510e4d10e56ba2f766ef4bf815515cbcca3212da867dc510ae1732d4",
+      "tools/chartgen/source_exposure.py": "35c5d7868b62e2b6e553df451ff1cd1eb2e920bad6a07cfa5d99fbf32e80591d",
+      "tools/chartgen/sparse_special.py": "ead4260cdd0e4d61cdf248ff8126bdc094820bcb1a98acc998de12852ee9c66b",
+      "tools/chartgen/tactics.py": "11ede02d1fc90cea6f533d070de35675a32d53174198efa01aa59c7cf95e2fee",
+      "tools/chartgen/training_selection.py": "eae669e701f591393085b2b5854a1f6596a7a43f8fb6a7cdb8b3d4b60a51a515",
+      "tools/chartgen/typed_event_risks.py": "c52cb03b68b29d3113686ac3127b6426b93e76799127df30d951f238643e0c5a"
+    },
+    "inputs": {},
+    "path": "1984-source-pack.json",
+    "sha256": "b6b2887c6c09917ea85243cc564659ac7be11c96cb77eaf7425649c266cb25f1"
+  }
+}

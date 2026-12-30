@@ -43,7 +43,6 @@ PUBLIC_FILES = frozenset(
         "docs/THIRD_PARTY_NOTICES.md",
         "docs/generated-charts.md",
         "docs/generated-charts-1972.md",
-        "docs/generated-chart-audits.md",
         "seasons/GENERATED-LICENSE.md",
     }
 )

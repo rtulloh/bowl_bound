@@ -1,0 +1,1917 @@
+{
+  "schema_version": 1,
+  "pack_id": "big-eight-1984-aggregate-v1",
+  "season": 1984,
+  "conference": "Big Eight",
+  "inputs": {},
+  "sources": [
+    {
+      "id": "sports-reference-1984-big-eight",
+      "url": "https://www.sports-reference.com/cfb/conferences/big-8/1984.html",
+      "capture_date": "2026-12-28",
+      "sha256": "1230c214a2caeae06c9e948233debda8382bd534cc54c5423af22f0774321f2a",
+      "raw_published": false,
+      "hash_scope": "Raw conference page digest captured for extraction; raw HTML is not distributed. The public pack contains derived standings and scoring aggregates."
+    },
+    {
+      "id": "sports-reference-1984-colorado",
+      "url": "https://www.sports-reference.com/cfb/schools/colorado/1984.html",
+      "capture_date": "2026-12-28",
+      "sha256": "bc67a2340bc18862efdf99cda7db01ab7c4a361b77fa7c8bcfe6a61150ed9df6",
+      "raw_published": false,
+      "hash_scope": "Raw school page digest captured for extraction; raw HTML is not distributed. The public pack contains derived team aggregates only."
+    },
+    {
+      "id": "sports-reference-1984-iowa-state",
+      "url": "https://www.sports-reference.com/cfb/schools/iowa-state/1984.html",
+      "capture_date": "2026-12-28",
+      "sha256": "98c881464172c76c1bd62f40f55c3f4bd9f0f3c988f66bdefb64bd9fb84562c2",
+      "raw_published": false,
+      "hash_scope": "Raw school page digest captured for extraction; raw HTML is not distributed. The public pack contains derived team aggregates only."
+    },
+    {
+      "id": "sports-reference-1984-kansas",
+      "url": "https://www.sports-reference.com/cfb/schools/kansas/1984.html",
+      "capture_date": "2026-12-28",
+      "sha256": "b970e764cf7fdc814b39c3c21e82556c9b368680dbd7ecd671b5cafd23fc5c07",
+      "raw_published": false,
+      "hash_scope": "Raw school page digest captured for extraction; raw HTML is not distributed. The public pack contains derived team aggregates only."
+    },
+    {
+      "id": "sports-reference-1984-kansas-state",
+      "url": "https://www.sports-reference.com/cfb/schools/kansas-state/1984.html",
+      "capture_date": "2026-12-28",
+      "sha256": "e7a693508afd0f0ad2160c06fd62f97daf04cd9d1ced7c86e6f732727421645c",
+      "raw_published": false,
+      "hash_scope": "Raw school page digest captured for extraction; raw HTML is not distributed. The public pack contains derived team aggregates only."
+    },
+    {
+      "id": "sports-reference-1984-missouri",
+      "url": "https://www.sports-reference.com/cfb/schools/missouri/1984.html",
+      "capture_date": "2026-12-28",
+      "sha256": "c99a131e78a21d66ddbd9cc5e47bace113bc1c1e78989d81822c7b5db7c27d9d",
+      "raw_published": false,
+      "hash_scope": "Raw school page digest captured for extraction; raw HTML is not distributed. The public pack contains derived team aggregates only."
+    },
+    {
+      "id": "sports-reference-1984-nebraska",
+      "url": "https://www.sports-reference.com/cfb/schools/nebraska/1984.html",
+      "capture_date": "2026-12-28",
+      "sha256": "452b56881d7dadb5161d1f2a197bb37c723865b6312b0ef52410709a5d9accd2",
+      "raw_published": false,
+      "hash_scope": "Raw school page digest captured for extraction; raw HTML is not distributed. The public pack contains derived team aggregates only."
+    },
+    {
+      "id": "sports-reference-1984-oklahoma",
+      "url": "https://www.sports-reference.com/cfb/schools/oklahoma/1984.html",
+      "capture_date": "2026-12-28",
+      "sha256": "71267a0e6d8fb90b84a5c9f87d9923829e766f08368352ef2db792977f0f9208",
+      "raw_published": false,
+      "hash_scope": "Raw school page digest captured for extraction; raw HTML is not distributed. The public pack contains derived team aggregates only."
+    },
+    {
+      "id": "sports-reference-1984-oklahoma-state",
+      "url": "https://www.sports-reference.com/cfb/schools/oklahoma-state/1984.html",
+      "capture_date": "2026-12-28",
+      "sha256": "ff9ef4d2887853fbd812a87755acb60f6069de73c95f53077b118df82ef007b9",
+      "raw_published": false,
+      "hash_scope": "Raw school page digest captured for extraction; raw HTML is not distributed. The public pack contains derived team aggregates only."
+    }
+  ],
+  "rules_profile": {
+    "season_range": "1940-1985",
+    "kickoff_spot": "own-40",
+    "touchback_yard_line": 20,
+    "overtime": false,
+    "ties": true,
+    "advanced_ii": false,
+    "note": "Bowl Bound pre-PBP approximation profile. 1984 falls within the documented own-40 kickoff range (1940-1985) and the no-overtime/tie rules range (1940-1994); it is an era approximation, not a verified play-by-play reconstruction."
+  },
+  "generation": {
+    "source_filename": "generated-pre-pbp-1984-big-eight-v1.json",
+    "generation_seed": 1984,
+    "sparse_baseline_id": "bb-1984-special-baseline-v1",
+    "sparse_policy": {
+      "baseline_id": "bb-1984-special-baseline-v1",
+      "shapes": {
+        "kickoff": [
+          49.0,
+          7.0,
+          22
+        ],
+        "kickoff_return": [
+          20.5,
+          8.0,
+          -10
+        ],
+        "punt": [
+          38.0,
+          6.0,
+          5
+        ],
+        "punt_return": [
+          8.0,
+          8.0,
+          -10
+        ],
+        "interception_return": [
+          10.0,
+          11.0,
+          -12
+        ]
+      },
+      "prior_variation_yards": 3,
+      "return_fumble": 1,
+      "return_touchdown": 1,
+      "punt_block": 1,
+      "kick_fumble": 1,
+      "penalties": {
+        "kickoff": [
+          "OFF 5"
+        ],
+        "kickoff_return": [
+          "DEF 5"
+        ],
+        "punt": [
+          "OFF 5"
+        ],
+        "punt_return": [
+          "DEF 5"
+        ],
+        "interception_return": [
+          "DEF 5"
+        ]
+      },
+      "field_goal_attempt_shape": [
+        [
+          22,
+          0.18
+        ],
+        [
+          28,
+          0.23
+        ],
+        [
+          34,
+          0.24
+        ],
+        [
+          40,
+          0.2
+        ],
+        [
+          47,
+          0.11
+        ],
+        [
+          53,
+          0.04
+        ]
+      ],
+      "field_goal_maximum_chart_distance": 40,
+      "field_goal_search_ceiling": 1000,
+      "prior_field_goal_rate": 0.62,
+      "vary_measured_placement": true,
+      "recenter_measured_mean": true
+    },
+    "supplemental_policy": {
+      "run_tail_count": 21,
+      "pass_tail_count": 7,
+      "qr_count": 26,
+      "trapped_count": 28,
+      "run_tail_low": 0.62,
+      "run_tail_high": 0.99,
+      "pass_tail_low": 0.72,
+      "pass_tail_high": 0.99,
+      "qr_low": 0.42,
+      "qr_high": 0.99,
+      "trapped_low": 0.0,
+      "trapped_high": 0.85,
+      "breakaway_fumble_mean_ratio": 0.25,
+      "policy_text": "aggregate-offense pre-PBP 1984; run-first breakaway tail, rush-derived QR, pass-loss-derived QT; one row per declared feature"
+    },
+    "aggregate_priors": {
+      "offense": {
+        "rush_yards_per_attempt": 4.0,
+        "pass_yards_per_completion": 12.5,
+        "completion_rate": 0.52,
+        "interception_rate": 0.035,
+        "sack_rate": 0.06,
+        "scramble_rate": 0.006,
+        "fumble_rate": 0.012,
+        "penalty_rate": 0.024,
+        "pass_interference_rate": 0.008,
+        "breakaway_rate": 0.002,
+        "rush_touchdown_rate": 0.04,
+        "pass_touchdown_rate": 0.04,
+        "touchdown_cell_scale": 0.1,
+        "minimum_incomplete_rate": 0.05,
+        "points_for_pg_reference": 21.0,
+        "points_for_pg_touchdown_scale": 0.015,
+        "rush_yards_spread": 3.6,
+        "pass_yards_spread": 7.5,
+        "rush_yards_floor": -8,
+        "rush_yards_ceiling": 40,
+        "pass_yards_floor": -6,
+        "pass_yards_ceiling": 60,
+        "option_sop_rate": 0.015,
+        "option_blp_rate": 0.015,
+        "rush_play_scales": {
+          "1": 1.05,
+          "2": 0.95,
+          "3": 0.85,
+          "4": 1.0,
+          "5": 0.9
+        },
+        "pass_play_scales": {
+          "6": 0.7,
+          "7": 0.95,
+          "8": 1.05,
+          "9": 1.2
+        }
+      },
+      "defense": {
+        "rush_yards_per_attempt_allowed": 4.0,
+        "pass_yards_per_attempt_allowed": 6.5,
+        "completion_rate_allowed": 0.52,
+        "interception_rate": 0.035,
+        "sack_rate": 0.05,
+        "scramble_rate": 0.006,
+        "breakaway_rate": 0.006,
+        "fumble_rate": 0.008,
+        "touchdown_rate": 0.006,
+        "yards_scale": 0.6,
+        "points_against_pg_reference": 21.0,
+        "points_against_yards_scale": 0.08,
+        "srs_reference": 0.0,
+        "srs_yards_scale": 0.02,
+        "max_adjustment": 4,
+        "row_jitter": 0.45,
+        "pass_touchdown_rate_reference": 0.04,
+        "rush_touchdown_rate_reference": 0.04,
+        "pass_style_weights": {
+          "pass_yards": 0.45,
+          "completion": 0.20,
+          "touchdown": 0.20,
+          "interception": 0.15
+        },
+        "run_style_weights": {
+          "rush_yards": 0.70,
+          "touchdown": 0.30
+        },
+        "expression": {
+          "column_spread": 1.6,
+          "column_spread_clip": 3.4,
+          "column_adjustment_limit": 6.0,
+          "row_spread": 0.85,
+          "row_big_play_spread": 1.9,
+          "row_value_limit": 8,
+          "black_base": 3,
+          "black_scale": 35.0,
+          "response_threshold": 0.05,
+          "response_scale": 60.0,
+          "response_yard_spread": 2.0,
+          "response_floor": 4,
+          "response_ceiling": 20,
+          "interception_scale": 4.0,
+          "qt_base": 2,
+          "qt_scale": 2.0,
+          "qr_base": 1,
+          "pass_breakaway_base": 1,
+          "pass_breakaway_scale": 6.0,
+          "run_breakaway_base": 1,
+          "run_breakaway_scale": 10.0,
+          "fumble_base": 1,
+          "fumble_scale": 3.0,
+          "run_touchdown_scale": 5.0,
+          "run_loss_threshold": 0.15,
+          "run_loss_scale": 8.0,
+          "overall_srs_scale": 20.0
+        },
+        "formation_family_offsets": {
+          "A": {
+            "rush": 0.0,
+            "pass": 0.8
+          },
+          "B": {
+            "rush": -0.8,
+            "pass": 0.0
+          },
+          "C": {
+            "rush": 0.8,
+            "pass": -0.8
+          },
+          "D": {
+            "rush": 0.2,
+            "pass": -0.8
+          },
+          "E": {
+            "rush": -0.4,
+            "pass": 0.4
+          },
+          "F": {
+            "rush": 0.2,
+            "pass": 0.4
+          }
+        }
+      },
+      "recovery": {
+        "probability": 0.45,
+        "last_row": null
+      },
+      "prior_id": "bb-1984-aggregate-priors-v1"
+    },
+    "aggregate_policy": {
+      "minimum_numeric_rows_per_play": 3,
+      "maximum_special_probability": 0.8,
+      "offense_penalty_tokens": [
+        "OFF 5",
+        "DEF 5"
+      ],
+      "pass_interference_token": "PI 12",
+      "defense_pass_special_types": [
+        "BLACK",
+        "INT 0",
+        "QT",
+        "QR",
+        "(B)"
+      ],
+      "defense_run_special_types": [
+        "(B)",
+        "F",
+        "(TD)"
+      ],
+      "defense_special_rows": [
+        5,
+        4
+      ],
+      "defense_coverage_response": true,
+      "defense_run_loss_response": true,
+      "defense_run_loss_tokens": [
+        "(-1)",
+        "(-2)"
+      ],
+      "policy_id": "bb-1984-aggregate-policy-v1"
+    },
+    "audit": {
+      "run_first": true,
+      "strength_basis": "win_pct",
+      "min_strength_correlation": 0.7
+    }
+  },
+  "calibration": {
+    "games_per_team": 14,
+    "training_seeds": [
+      20311051,
+      20311052,
+      20311053,
+      20311054,
+      20311055,
+      20311056,
+      20311057,
+      20311058
+    ],
+    "validation_seeds": [
+      20311061,
+      20311062,
+      20311063,
+      20311064
+    ],
+    "thresholds": {
+      "min_win_pct_spearman": 0.7,
+      "min_points_for_spearman": 0.8,
+      "min_points_against_spearman": 0.8
+    },
+    "targets": {
+      "win_pct": "published Big Eight conference win percentage",
+      "points_for_pg": "Sports Reference overall points per game",
+      "points_against_pg": "Sports Reference overall points against per game",
+      "srs": "Sports Reference Simple Rating System (supplementary audit strength only)"
+    }
+  },
+  "missingness": [
+    "Sports Reference standings list 12 overall games for Nebraska, Oklahoma and Oklahoma State while the school team tables report g=10, 11 and 11; per-game offense and defense inputs use the school team tables as published.",
+    "Player-table sums differ from team per-game averages for Oklahoma (pass completions/attempts/yards, rush attempts/yards/TDs), Oklahoma State (rush yards) and Colorado (rush yards); the reconciliation failures are disclosed rather than silently adjusted.",
+    "Oklahoma passing totals differ from receiving totals (78 vs 80 completions, 1131 vs 1164 yards); Oklahoma State passing TDs differ from receiving TDs (8 vs 9); Oklahoma defensive-interception TDs differ between the defense table (2) and scoring table (0); Oklahoma and Oklahoma State TD totals differ from scoring-table component sums by 2.",
+    "No play-by-play source is available for 1984; cell-level placement, defensive variation, within-play run/pass allocation, special-team within-column shapes and supplemental B/QR/QT allocation are modeled from public aggregates and named priors rather than observed.",
+    "Kickoff totals are not published in the extracted season tables; the kickoff column uses the named bb-1984-special-baseline-v1 era prior with deterministic team variation.",
+    "All remaining special-event and procedure-penalty rows (return fumble, return touchdown, punt block, kickoff fumble, and the per-column procedure penalty) are owner-directed gameplay defaults, not measured 1984 facts; measured source events can increase represented mishap mass but never remove the baseline floor.",
+    "Field-goal block and fumble counts are not published; the owner baseline floor (one BK and one F row) is represented while made/attempts are measured.",
+    "Blank player-table cells in the private extraction were treated as zero for player-total reconciliation; nonblank values and team per-game aggregates were retained as published.",
+    "Most school player tables were wrapped in HTML comments; the private extractor unwrapped them for parsing, and no HTML markup or player rows were copied into this public pack.",
+    "Oklahoma State's passing tfoot reported 12 games while the team table reports 11; the footer was excluded and the visible tbody rows were used.",
+    "Raw Sports Reference pages are retained only in ignored private storage; this public pack records URLs, capture dates, SHA-256 digests and derived aggregates only.",
+    "1984 is a bounded Big Eight approximation using generated balanced schedules; it is not the historical schedule and not an exact historical reconstruction."
+  ],
+  "publication": {
+    "scope": "Bounded 1984 Big Eight aggregate approximation generated from public Sports Reference facts; raw historical pages remain excluded.",
+    "approved_for_release": false,
+    "raw_sources_excluded": true
+  },
+  "teams": {
+    "Colorado": {
+      "slug": "colorado",
+      "metadata": {
+        "source_sha256": "2379cdebbfb034b9ac41418d06666b5061b8e990b21a5ef7c9dc416f47a98970",
+        "source_filename": "generated-pre-pbp-1984-big-eight-v1.json",
+        "nickname": "1984 Big Eight aggregate approximation",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true,
+        "defense_chart_markers": []
+      },
+      "evidence": {
+        "offense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-colorado",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-offense"
+        },
+        "defense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-colorado",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-defense"
+        },
+        "supplemental": {
+          "tier": "derived",
+          "sources": [
+            "sports-reference-1984-colorado"
+          ],
+          "provenance_tier": "pre-pbp-1984-supplemental"
+        },
+        "special_teams": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-colorado"
+          ],
+          "provenance_tier": "pre-pbp-1984-special-teams"
+        },
+        "pat": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-colorado"
+          ],
+          "provenance_tier": "pre-pbp-1984-pat"
+        }
+      },
+      "standings": {
+        "conf_wins": 1,
+        "conf_losses": 6,
+        "conf_ties": 0,
+        "conference_record": "1-6-0",
+        "overall_wins": 1,
+        "overall_losses": 10,
+        "overall_ties": 0,
+        "overall_record": "1-10-0",
+        "points_for_pg": 15.6,
+        "points_against_pg": 33.1,
+        "srs": -8.99,
+        "sos": 4.74
+      },
+      "aggregate": {
+        "season": 1984,
+        "team": "Colorado",
+        "offense": {
+          "g": 11,
+          "pass_cmp": 17.4,
+          "pass_att": 36.0,
+          "pass_cmp_pct": 48.2,
+          "pass_yds": 233.7,
+          "pass_td": 1.3,
+          "rush_att": 35.5,
+          "rush_yds": 59.9,
+          "rush_yds_per_att": 1.7,
+          "rush_td": 0.6
+        },
+        "defense": {
+          "g": 11,
+          "opp_pass_cmp": 10.4,
+          "opp_pass_att": 18.0,
+          "opp_pass_cmp_pct": 57.6,
+          "opp_pass_yds": 138.1,
+          "opp_pass_td": 1.2,
+          "opp_rush_att": 55.7,
+          "opp_rush_yds": 257.1,
+          "opp_rush_yds_per_att": 4.6,
+          "opp_rush_td": 2.5
+        },
+        "totals": {
+          "pass_cmp": 191,
+          "pass_att": 396,
+          "pass_yds": 2571,
+          "pass_td": 14,
+          "pass_int": 16,
+          "rush_att": 390,
+          "rush_yds": 670,
+          "rush_td": 7,
+          "rec": 191,
+          "rec_yds": 2571,
+          "rec_td": 14,
+          "def_int": 3,
+          "def_int_yds": 26,
+          "def_int_td": 0,
+          "kick_ret": 29,
+          "kick_ret_yds": 432,
+          "kick_ret_td": 0,
+          "punt_ret": 39,
+          "punt_ret_yds": 354,
+          "punt_ret_td": 0,
+          "xpm": 15,
+          "xpa": 16,
+          "fgm": 9,
+          "fga": 18,
+          "punt": 72,
+          "punt_yds": 2510,
+          "td_total": 21
+        },
+        "standings": {
+          "conf_wins": 1,
+          "conf_losses": 6,
+          "conf_ties": 0,
+          "conference_record": "1-6-0",
+          "overall_wins": 1,
+          "overall_losses": 10,
+          "overall_ties": 0,
+          "overall_record": "1-10-0",
+          "points_for_pg": 15.6,
+          "points_against_pg": 33.1,
+          "srs": -8.99,
+          "sos": 4.74
+        }
+      },
+      "special": {
+        "columns": {
+          "kickoff_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-colorado"
+            ],
+            "count": 29,
+            "total_yards": 432
+          },
+          "punt": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-colorado"
+            ],
+            "count": 72,
+            "total_yards": 2510
+          },
+          "punt_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-colorado"
+            ],
+            "count": 39,
+            "total_yards": 354
+          },
+          "interception_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-colorado"
+            ],
+            "count": 3,
+            "total_yards": 26
+          },
+          "field_goal": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-colorado"
+            ],
+            "attempts": 18,
+            "made": 9
+          }
+        },
+        "pat": {
+          "tier": "measured-season-aggregate",
+          "sources": [
+            "sports-reference-1984-colorado"
+          ],
+          "attempts": 16,
+          "made": 15
+        },
+        "variation_seed": 1587359429
+      }
+    },
+    "Iowa State": {
+      "slug": "iowa-state",
+      "metadata": {
+        "source_sha256": "c550de975985dfdb8635eefd63b20c64766252e6297791be83d38310348a2ff1",
+        "source_filename": "generated-pre-pbp-1984-big-eight-v1.json",
+        "nickname": "1984 Big Eight aggregate approximation",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true,
+        "defense_chart_markers": []
+      },
+      "evidence": {
+        "offense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-iowa-state",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-offense"
+        },
+        "defense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-iowa-state",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-defense"
+        },
+        "supplemental": {
+          "tier": "derived",
+          "sources": [
+            "sports-reference-1984-iowa-state"
+          ],
+          "provenance_tier": "pre-pbp-1984-supplemental"
+        },
+        "special_teams": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-iowa-state"
+          ],
+          "provenance_tier": "pre-pbp-1984-special-teams"
+        },
+        "pat": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-iowa-state"
+          ],
+          "provenance_tier": "pre-pbp-1984-pat"
+        }
+      },
+      "standings": {
+        "conf_wins": 0,
+        "conf_losses": 5,
+        "conf_ties": 2,
+        "conference_record": "0-5-2",
+        "overall_wins": 2,
+        "overall_losses": 7,
+        "overall_ties": 2,
+        "overall_record": "2-7-2",
+        "points_for_pg": 13.5,
+        "points_against_pg": 23.9,
+        "srs": -7.62,
+        "sos": 0.38
+      },
+      "aggregate": {
+        "season": 1984,
+        "team": "Iowa State",
+        "offense": {
+          "g": 11,
+          "pass_cmp": 17.9,
+          "pass_att": 33.3,
+          "pass_cmp_pct": 53.8,
+          "pass_yds": 194.5,
+          "pass_td": 1.2,
+          "rush_att": 40.3,
+          "rush_yds": 94.9,
+          "rush_yds_per_att": 2.4,
+          "rush_td": 0.5
+        },
+        "defense": {
+          "g": 11,
+          "opp_pass_cmp": 9.3,
+          "opp_pass_att": 20.2,
+          "opp_pass_cmp_pct": 45.9,
+          "opp_pass_yds": 136.1,
+          "opp_pass_td": 1.5,
+          "opp_rush_att": 48.2,
+          "opp_rush_yds": 160.9,
+          "opp_rush_yds_per_att": 3.3,
+          "opp_rush_td": 1.5
+        },
+        "totals": {
+          "pass_cmp": 197,
+          "pass_att": 366,
+          "pass_yds": 2139,
+          "pass_td": 13,
+          "pass_int": 18,
+          "rush_att": 443,
+          "rush_yds": 1044,
+          "rush_td": 5,
+          "rec": 197,
+          "rec_yds": 2139,
+          "rec_td": 13,
+          "def_int": 8,
+          "def_int_yds": 42,
+          "def_int_td": 0,
+          "kick_ret": 35,
+          "kick_ret_yds": 607,
+          "kick_ret_td": 0,
+          "punt_ret": 29,
+          "punt_ret_yds": 220,
+          "punt_ret_td": 0,
+          "xpm": 16,
+          "xpa": 16,
+          "fgm": 7,
+          "fga": 20,
+          "punt": 85,
+          "punt_yds": 3157,
+          "td_total": 18
+        },
+        "standings": {
+          "conf_wins": 0,
+          "conf_losses": 5,
+          "conf_ties": 2,
+          "conference_record": "0-5-2",
+          "overall_wins": 2,
+          "overall_losses": 7,
+          "overall_ties": 2,
+          "overall_record": "2-7-2",
+          "points_for_pg": 13.5,
+          "points_against_pg": 23.9,
+          "srs": -7.62,
+          "sos": 0.38
+        }
+      },
+      "special": {
+        "columns": {
+          "kickoff_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-iowa-state"
+            ],
+            "count": 35,
+            "total_yards": 607
+          },
+          "punt": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-iowa-state"
+            ],
+            "count": 85,
+            "total_yards": 3157
+          },
+          "punt_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-iowa-state"
+            ],
+            "count": 29,
+            "total_yards": 220
+          },
+          "interception_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-iowa-state"
+            ],
+            "count": 8,
+            "total_yards": 42
+          },
+          "field_goal": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-iowa-state"
+            ],
+            "attempts": 20,
+            "made": 7
+          }
+        },
+        "pat": {
+          "tier": "measured-season-aggregate",
+          "sources": [
+            "sports-reference-1984-iowa-state"
+          ],
+          "attempts": 16,
+          "made": 16
+        },
+        "variation_seed": 409659546
+      }
+    },
+    "Kansas": {
+      "slug": "kansas",
+      "metadata": {
+        "source_sha256": "8dcc8fb68168133293218bd95b40346105d305bc50f800971e162aafe1803f15",
+        "source_filename": "generated-pre-pbp-1984-big-eight-v1.json",
+        "nickname": "1984 Big Eight aggregate approximation",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true,
+        "defense_chart_markers": []
+      },
+      "evidence": {
+        "offense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-kansas",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-offense"
+        },
+        "defense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-kansas",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-defense"
+        },
+        "supplemental": {
+          "tier": "derived",
+          "sources": [
+            "sports-reference-1984-kansas"
+          ],
+          "provenance_tier": "pre-pbp-1984-supplemental"
+        },
+        "special_teams": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-kansas"
+          ],
+          "provenance_tier": "pre-pbp-1984-special-teams"
+        },
+        "pat": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-kansas"
+          ],
+          "provenance_tier": "pre-pbp-1984-pat"
+        }
+      },
+      "standings": {
+        "conf_wins": 4,
+        "conf_losses": 3,
+        "conf_ties": 0,
+        "conference_record": "4-3-0",
+        "overall_wins": 5,
+        "overall_losses": 6,
+        "overall_ties": 0,
+        "overall_record": "5-6-0",
+        "points_for_pg": 19.8,
+        "points_against_pg": 27.1,
+        "srs": -1.25,
+        "sos": 2.3
+      },
+      "aggregate": {
+        "season": 1984,
+        "team": "Kansas",
+        "offense": {
+          "g": 11,
+          "pass_cmp": 15.4,
+          "pass_att": 27.6,
+          "pass_cmp_pct": 55.6,
+          "pass_yds": 195.7,
+          "pass_td": 0.9,
+          "rush_att": 41.1,
+          "rush_yds": 138.2,
+          "rush_yds_per_att": 3.4,
+          "rush_td": 1.3
+        },
+        "defense": {
+          "g": 11,
+          "opp_pass_cmp": 14.4,
+          "opp_pass_att": 26.8,
+          "opp_pass_cmp_pct": 53.6,
+          "opp_pass_yds": 193.9,
+          "opp_pass_td": 1.2,
+          "opp_rush_att": 45.5,
+          "opp_rush_yds": 194.4,
+          "opp_rush_yds_per_att": 4.3,
+          "opp_rush_td": 2.0
+        },
+        "totals": {
+          "pass_cmp": 169,
+          "pass_att": 304,
+          "pass_yds": 2153,
+          "pass_td": 10,
+          "pass_int": 11,
+          "rush_att": 452,
+          "rush_yds": 1520,
+          "rush_td": 14,
+          "rec": 169,
+          "rec_yds": 2153,
+          "rec_td": 10,
+          "def_int": 14,
+          "def_int_yds": 183,
+          "def_int_td": 1,
+          "kick_ret": 39,
+          "kick_ret_yds": 650,
+          "kick_ret_td": 0,
+          "punt_ret": 15,
+          "punt_ret_yds": 128,
+          "punt_ret_td": 0,
+          "xpm": 21,
+          "xpa": 22,
+          "fgm": 15,
+          "fga": 18,
+          "punt": 64,
+          "punt_yds": 2380,
+          "td_total": 25
+        },
+        "standings": {
+          "conf_wins": 4,
+          "conf_losses": 3,
+          "conf_ties": 0,
+          "conference_record": "4-3-0",
+          "overall_wins": 5,
+          "overall_losses": 6,
+          "overall_ties": 0,
+          "overall_record": "5-6-0",
+          "points_for_pg": 19.8,
+          "points_against_pg": 27.1,
+          "srs": -1.25,
+          "sos": 2.3
+        }
+      },
+      "special": {
+        "columns": {
+          "kickoff_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-kansas"
+            ],
+            "count": 39,
+            "total_yards": 650
+          },
+          "punt": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-kansas"
+            ],
+            "count": 64,
+            "total_yards": 2380
+          },
+          "punt_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-kansas"
+            ],
+            "count": 15,
+            "total_yards": 128
+          },
+          "interception_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-kansas"
+            ],
+            "count": 14,
+            "total_yards": 183
+          },
+          "field_goal": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-kansas"
+            ],
+            "attempts": 18,
+            "made": 15
+          }
+        },
+        "pat": {
+          "tier": "measured-season-aggregate",
+          "sources": [
+            "sports-reference-1984-kansas"
+          ],
+          "attempts": 22,
+          "made": 21
+        },
+        "variation_seed": 1529504946
+      }
+    },
+    "Kansas State": {
+      "slug": "kansas-state",
+      "metadata": {
+        "source_sha256": "46135a0cfa56618cc7cd366e88d9c162fc79cf17f0d291eb1eac7a7e4820b3e2",
+        "source_filename": "generated-pre-pbp-1984-big-eight-v1.json",
+        "nickname": "1984 Big Eight aggregate approximation",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true,
+        "defense_chart_markers": []
+      },
+      "evidence": {
+        "offense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-kansas-state",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-offense"
+        },
+        "defense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-kansas-state",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-defense"
+        },
+        "supplemental": {
+          "tier": "derived",
+          "sources": [
+            "sports-reference-1984-kansas-state"
+          ],
+          "provenance_tier": "pre-pbp-1984-supplemental"
+        },
+        "special_teams": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-kansas-state"
+          ],
+          "provenance_tier": "pre-pbp-1984-special-teams"
+        },
+        "pat": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-kansas-state"
+          ],
+          "provenance_tier": "pre-pbp-1984-pat"
+        }
+      },
+      "standings": {
+        "conf_wins": 2,
+        "conf_losses": 4,
+        "conf_ties": 1,
+        "conference_record": "2-4-1",
+        "overall_wins": 3,
+        "overall_losses": 7,
+        "overall_ties": 1,
+        "overall_record": "3-7-1",
+        "points_for_pg": 16.8,
+        "points_against_pg": 30.0,
+        "srs": -5.0,
+        "sos": 3.45
+      },
+      "aggregate": {
+        "season": 1984,
+        "team": "Kansas State",
+        "offense": {
+          "g": 11,
+          "pass_cmp": 8.8,
+          "pass_att": 19.4,
+          "pass_cmp_pct": 45.5,
+          "pass_yds": 99.2,
+          "pass_td": 0.5,
+          "rush_att": 45.0,
+          "rush_yds": 151.9,
+          "rush_yds_per_att": 3.4,
+          "rush_td": 1.0
+        },
+        "defense": {
+          "g": 11,
+          "opp_pass_cmp": 11.5,
+          "opp_pass_att": 21.2,
+          "opp_pass_cmp_pct": 54.5,
+          "opp_pass_yds": 144.3,
+          "opp_pass_td": 0.7,
+          "opp_rush_att": 54.5,
+          "opp_rush_yds": 246.3,
+          "opp_rush_yds_per_att": 4.5,
+          "opp_rush_td": 3.2
+        },
+        "totals": {
+          "pass_cmp": 97,
+          "pass_att": 213,
+          "pass_yds": 1091,
+          "pass_td": 6,
+          "pass_int": 10,
+          "rush_att": 495,
+          "rush_yds": 1671,
+          "rush_td": 11,
+          "rec": 97,
+          "rec_yds": 1091,
+          "rec_td": 6,
+          "def_int": 11,
+          "def_int_yds": 305,
+          "def_int_td": 4,
+          "kick_ret": 29,
+          "kick_ret_yds": 599,
+          "kick_ret_td": 1,
+          "punt_ret": 19,
+          "punt_ret_yds": 104,
+          "punt_ret_td": 0,
+          "xpm": 21,
+          "xpa": 21,
+          "fgm": 10,
+          "fga": 15,
+          "punt": 63,
+          "punt_yds": 2452,
+          "td_total": 22
+        },
+        "standings": {
+          "conf_wins": 2,
+          "conf_losses": 4,
+          "conf_ties": 1,
+          "conference_record": "2-4-1",
+          "overall_wins": 3,
+          "overall_losses": 7,
+          "overall_ties": 1,
+          "overall_record": "3-7-1",
+          "points_for_pg": 16.8,
+          "points_against_pg": 30.0,
+          "srs": -5.0,
+          "sos": 3.45
+        }
+      },
+      "special": {
+        "columns": {
+          "kickoff_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-kansas-state"
+            ],
+            "count": 29,
+            "total_yards": 599
+          },
+          "punt": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-kansas-state"
+            ],
+            "count": 63,
+            "total_yards": 2452
+          },
+          "punt_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-kansas-state"
+            ],
+            "count": 19,
+            "total_yards": 104
+          },
+          "interception_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-kansas-state"
+            ],
+            "count": 11,
+            "total_yards": 305
+          },
+          "field_goal": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-kansas-state"
+            ],
+            "attempts": 15,
+            "made": 10
+          }
+        },
+        "pat": {
+          "tier": "measured-season-aggregate",
+          "sources": [
+            "sports-reference-1984-kansas-state"
+          ],
+          "attempts": 21,
+          "made": 21
+        },
+        "variation_seed": 1577583645
+      }
+    },
+    "Missouri": {
+      "slug": "missouri",
+      "metadata": {
+        "source_sha256": "7f233d9df2cf932ec8cb786b265c0f95aad5ad8b5ebbe345c244cc6689d7abf8",
+        "source_filename": "generated-pre-pbp-1984-big-eight-v1.json",
+        "nickname": "1984 Big Eight aggregate approximation",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true,
+        "defense_chart_markers": []
+      },
+      "evidence": {
+        "offense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-missouri",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-offense"
+        },
+        "defense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-missouri",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-defense"
+        },
+        "supplemental": {
+          "tier": "derived",
+          "sources": [
+            "sports-reference-1984-missouri"
+          ],
+          "provenance_tier": "pre-pbp-1984-supplemental"
+        },
+        "special_teams": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-missouri"
+          ],
+          "provenance_tier": "pre-pbp-1984-special-teams"
+        },
+        "pat": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-missouri"
+          ],
+          "provenance_tier": "pre-pbp-1984-pat"
+        }
+      },
+      "standings": {
+        "conf_wins": 2,
+        "conf_losses": 4,
+        "conf_ties": 1,
+        "conference_record": "2-4-1",
+        "overall_wins": 3,
+        "overall_losses": 7,
+        "overall_ties": 1,
+        "overall_record": "3-7-1",
+        "points_for_pg": 28.2,
+        "points_against_pg": 27.4,
+        "srs": 2.19,
+        "sos": 4.19
+      },
+      "aggregate": {
+        "season": 1984,
+        "team": "Missouri",
+        "offense": {
+          "g": 11,
+          "pass_cmp": 12.4,
+          "pass_att": 23.9,
+          "pass_cmp_pct": 51.7,
+          "pass_yds": 186.5,
+          "pass_td": 1.1,
+          "rush_att": 52.5,
+          "rush_yds": 239.9,
+          "rush_yds_per_att": 4.6,
+          "rush_td": 2.6
+        },
+        "defense": {
+          "g": 11,
+          "opp_pass_cmp": 13.5,
+          "opp_pass_att": 24.7,
+          "opp_pass_cmp_pct": 54.4,
+          "opp_pass_yds": 204.7,
+          "opp_pass_td": 1.2,
+          "opp_rush_att": 44.9,
+          "opp_rush_yds": 164.7,
+          "opp_rush_yds_per_att": 3.7,
+          "opp_rush_td": 2.1
+        },
+        "totals": {
+          "pass_cmp": 136,
+          "pass_att": 263,
+          "pass_yds": 2051,
+          "pass_td": 12,
+          "pass_int": 17,
+          "rush_att": 578,
+          "rush_yds": 2639,
+          "rush_td": 29,
+          "rec": 136,
+          "rec_yds": 2051,
+          "rec_td": 12,
+          "def_int": 12,
+          "def_int_yds": 117,
+          "def_int_td": 1,
+          "kick_ret": 35,
+          "kick_ret_yds": 626,
+          "kick_ret_td": 0,
+          "punt_ret": 16,
+          "punt_ret_yds": 78,
+          "punt_ret_td": 0,
+          "xpm": 33,
+          "xpa": 37,
+          "fgm": 7,
+          "fga": 14,
+          "punt": 49,
+          "punt_yds": 2089,
+          "td_total": 42
+        },
+        "standings": {
+          "conf_wins": 2,
+          "conf_losses": 4,
+          "conf_ties": 1,
+          "conference_record": "2-4-1",
+          "overall_wins": 3,
+          "overall_losses": 7,
+          "overall_ties": 1,
+          "overall_record": "3-7-1",
+          "points_for_pg": 28.2,
+          "points_against_pg": 27.4,
+          "srs": 2.19,
+          "sos": 4.19
+        }
+      },
+      "special": {
+        "columns": {
+          "kickoff_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-missouri"
+            ],
+            "count": 35,
+            "total_yards": 626
+          },
+          "punt": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-missouri"
+            ],
+            "count": 49,
+            "total_yards": 2089
+          },
+          "punt_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-missouri"
+            ],
+            "count": 16,
+            "total_yards": 78
+          },
+          "interception_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-missouri"
+            ],
+            "count": 12,
+            "total_yards": 117
+          },
+          "field_goal": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-missouri"
+            ],
+            "attempts": 14,
+            "made": 7
+          }
+        },
+        "pat": {
+          "tier": "measured-season-aggregate",
+          "sources": [
+            "sports-reference-1984-missouri"
+          ],
+          "attempts": 37,
+          "made": 33
+        },
+        "variation_seed": 1510964358
+      }
+    },
+    "Nebraska": {
+      "slug": "nebraska",
+      "metadata": {
+        "source_sha256": "4782d2155849391e8448f3861e993ae276b9f7e3d12a03f688e4ba47641bec45",
+        "source_filename": "generated-pre-pbp-1984-big-eight-v1.json",
+        "nickname": "1984 Big Eight aggregate approximation",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true,
+        "defense_chart_markers": []
+      },
+      "evidence": {
+        "offense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-nebraska",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-offense"
+        },
+        "defense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-nebraska",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-defense"
+        },
+        "supplemental": {
+          "tier": "derived",
+          "sources": [
+            "sports-reference-1984-nebraska"
+          ],
+          "provenance_tier": "pre-pbp-1984-supplemental"
+        },
+        "special_teams": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-nebraska"
+          ],
+          "provenance_tier": "pre-pbp-1984-special-teams"
+        },
+        "pat": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-nebraska"
+          ],
+          "provenance_tier": "pre-pbp-1984-pat"
+        }
+      },
+      "standings": {
+        "conf_wins": 6,
+        "conf_losses": 1,
+        "conf_ties": 0,
+        "conference_record": "6-1-0",
+        "overall_wins": 10,
+        "overall_losses": 2,
+        "overall_ties": 0,
+        "overall_record": "10-2-0",
+        "points_for_pg": 32.3,
+        "points_against_pg": 9.6,
+        "srs": 17.57,
+        "sos": 2.15
+      },
+      "aggregate": {
+        "season": 1984,
+        "team": "Nebraska",
+        "offense": {
+          "g": 10,
+          "pass_cmp": 9.0,
+          "pass_att": 16.0,
+          "pass_cmp_pct": 56.3,
+          "pass_yds": 128.1,
+          "pass_td": 0.8,
+          "rush_att": 69.5,
+          "rush_yds": 342.2,
+          "rush_yds_per_att": 4.9,
+          "rush_td": 3.9
+        },
+        "defense": {
+          "g": 10,
+          "opp_pass_cmp": 11.5,
+          "opp_pass_att": 25.6,
+          "opp_pass_cmp_pct": 44.9,
+          "opp_pass_yds": 136.9,
+          "opp_pass_td": 0.7,
+          "opp_rush_att": 43.8,
+          "opp_rush_yds": 86.7,
+          "opp_rush_yds_per_att": 2.0,
+          "opp_rush_td": 0.6
+        },
+        "totals": {
+          "pass_cmp": 90,
+          "pass_att": 160,
+          "pass_yds": 1281,
+          "pass_td": 8,
+          "pass_int": 9,
+          "rush_att": 695,
+          "rush_yds": 3422,
+          "rush_td": 39,
+          "rec": 90,
+          "rec_yds": 1281,
+          "rec_td": 8,
+          "def_int": 17,
+          "def_int_yds": 295,
+          "def_int_td": 1,
+          "kick_ret": 18,
+          "kick_ret_yds": 420,
+          "kick_ret_td": 0,
+          "punt_ret": 45,
+          "punt_ret_yds": 555,
+          "punt_ret_td": 1,
+          "xpm": 42,
+          "xpa": 45,
+          "fgm": 5,
+          "fga": 12,
+          "punt": 50,
+          "punt_yds": 2056,
+          "td_total": 49
+        },
+        "standings": {
+          "conf_wins": 6,
+          "conf_losses": 1,
+          "conf_ties": 0,
+          "conference_record": "6-1-0",
+          "overall_wins": 10,
+          "overall_losses": 2,
+          "overall_ties": 0,
+          "overall_record": "10-2-0",
+          "points_for_pg": 32.3,
+          "points_against_pg": 9.6,
+          "srs": 17.57,
+          "sos": 2.15
+        }
+      },
+      "special": {
+        "columns": {
+          "kickoff_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-nebraska"
+            ],
+            "count": 18,
+            "total_yards": 420
+          },
+          "punt": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-nebraska"
+            ],
+            "count": 50,
+            "total_yards": 2056
+          },
+          "punt_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-nebraska"
+            ],
+            "count": 45,
+            "total_yards": 555
+          },
+          "interception_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-nebraska"
+            ],
+            "count": 17,
+            "total_yards": 295
+          },
+          "field_goal": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-nebraska"
+            ],
+            "attempts": 12,
+            "made": 5
+          }
+        },
+        "pat": {
+          "tier": "measured-season-aggregate",
+          "sources": [
+            "sports-reference-1984-nebraska"
+          ],
+          "attempts": 45,
+          "made": 42
+        },
+        "variation_seed": 1558074334
+      }
+    },
+    "Oklahoma": {
+      "slug": "oklahoma",
+      "metadata": {
+        "source_sha256": "9dee1a1f5417ab9f0f0d2d7d2165c340d964ddde735acab266e49e17faf23a5a",
+        "source_filename": "generated-pre-pbp-1984-big-eight-v1.json",
+        "nickname": "1984 Big Eight aggregate approximation",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true,
+        "defense_chart_markers": []
+      },
+      "evidence": {
+        "offense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-oklahoma",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-offense"
+        },
+        "defense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-oklahoma",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-defense"
+        },
+        "supplemental": {
+          "tier": "derived",
+          "sources": [
+            "sports-reference-1984-oklahoma"
+          ],
+          "provenance_tier": "pre-pbp-1984-supplemental"
+        },
+        "special_teams": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-oklahoma"
+          ],
+          "provenance_tier": "pre-pbp-1984-special-teams"
+        },
+        "pat": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-oklahoma"
+          ],
+          "provenance_tier": "pre-pbp-1984-pat"
+        }
+      },
+      "standings": {
+        "conf_wins": 6,
+        "conf_losses": 1,
+        "conf_ties": 0,
+        "conference_record": "6-1-0",
+        "overall_wins": 9,
+        "overall_losses": 2,
+        "overall_ties": 1,
+        "overall_record": "9-2-1",
+        "points_for_pg": 25.5,
+        "points_against_pg": 13.7,
+        "srs": 13.27,
+        "sos": 3.27
+      },
+      "aggregate": {
+        "season": 1984,
+        "team": "Oklahoma",
+        "offense": {
+          "g": 11,
+          "pass_cmp": 7.4,
+          "pass_att": 15.5,
+          "pass_cmp_pct": 47.4,
+          "pass_yds": 106.5,
+          "pass_td": 0.8,
+          "rush_att": 60.2,
+          "rush_yds": 219.4,
+          "rush_yds_per_att": 3.6,
+          "rush_td": 2.4
+        },
+        "defense": {
+          "g": 11,
+          "opp_pass_cmp": 14.4,
+          "opp_pass_att": 30.8,
+          "opp_pass_cmp_pct": 46.6,
+          "opp_pass_yds": 156.4,
+          "opp_pass_td": 0.7,
+          "opp_rush_att": 35.2,
+          "opp_rush_yds": 68.1,
+          "opp_rush_yds_per_att": 1.9,
+          "opp_rush_td": 0.5
+        },
+        "totals": {
+          "pass_cmp": 78,
+          "pass_att": 162,
+          "pass_yds": 1131,
+          "pass_td": 9,
+          "pass_int": 9,
+          "rush_att": 644,
+          "rush_yds": 2411,
+          "rush_td": 24,
+          "rec": 80,
+          "rec_yds": 1164,
+          "rec_td": 9,
+          "def_int": 11,
+          "def_int_yds": 114,
+          "def_int_td": 2,
+          "kick_ret": 14,
+          "kick_ret_yds": 302,
+          "kick_ret_td": 0,
+          "punt_ret": 37,
+          "punt_ret_yds": 243,
+          "punt_ret_td": 0,
+          "xpm": 33,
+          "xpa": 34,
+          "fgm": 10,
+          "fga": 13,
+          "punt": 73,
+          "punt_yds": 2850,
+          "td_total": 35
+        },
+        "standings": {
+          "conf_wins": 6,
+          "conf_losses": 1,
+          "conf_ties": 0,
+          "conference_record": "6-1-0",
+          "overall_wins": 9,
+          "overall_losses": 2,
+          "overall_ties": 1,
+          "overall_record": "9-2-1",
+          "points_for_pg": 25.5,
+          "points_against_pg": 13.7,
+          "srs": 13.27,
+          "sos": 3.27
+        }
+      },
+      "special": {
+        "columns": {
+          "kickoff_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-oklahoma"
+            ],
+            "count": 14,
+            "total_yards": 302
+          },
+          "punt": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-oklahoma"
+            ],
+            "count": 73,
+            "total_yards": 2850
+          },
+          "punt_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-oklahoma"
+            ],
+            "count": 37,
+            "total_yards": 243
+          },
+          "interception_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-oklahoma"
+            ],
+            "count": 11,
+            "total_yards": 114
+          },
+          "field_goal": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-oklahoma"
+            ],
+            "attempts": 13,
+            "made": 10
+          }
+        },
+        "pat": {
+          "tier": "measured-season-aggregate",
+          "sources": [
+            "sports-reference-1984-oklahoma"
+          ],
+          "attempts": 34,
+          "made": 33
+        },
+        "variation_seed": 2037636484
+      }
+    },
+    "Oklahoma State": {
+      "slug": "oklahoma-state",
+      "metadata": {
+        "source_sha256": "aff5b905f41824c678a97296bb8996340af43faad8f611b773fb1a0843d1298a",
+        "source_filename": "generated-pre-pbp-1984-big-eight-v1.json",
+        "nickname": "1984 Big Eight aggregate approximation",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true,
+        "defense_chart_markers": []
+      },
+      "evidence": {
+        "offense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-oklahoma-state",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-offense"
+        },
+        "defense": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-oklahoma-state",
+            "sports-reference-1984-big-eight"
+          ],
+          "provenance_tier": "pre-pbp-1984-defense"
+        },
+        "supplemental": {
+          "tier": "derived",
+          "sources": [
+            "sports-reference-1984-oklahoma-state"
+          ],
+          "provenance_tier": "pre-pbp-1984-supplemental"
+        },
+        "special_teams": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-oklahoma-state"
+          ],
+          "provenance_tier": "pre-pbp-1984-special-teams"
+        },
+        "pat": {
+          "tier": "public-team-aggregate",
+          "sources": [
+            "sports-reference-1984-oklahoma-state"
+          ],
+          "provenance_tier": "pre-pbp-1984-pat"
+        }
+      },
+      "standings": {
+        "conf_wins": 5,
+        "conf_losses": 2,
+        "conf_ties": 0,
+        "conference_record": "5-2-0",
+        "overall_wins": 10,
+        "overall_losses": 2,
+        "overall_ties": 0,
+        "overall_record": "10-2-0",
+        "points_for_pg": 26.0,
+        "points_against_pg": 12.3,
+        "srs": 13.69,
+        "sos": 2.44
+      },
+      "aggregate": {
+        "season": 1984,
+        "team": "Oklahoma State",
+        "offense": {
+          "g": 11,
+          "pass_cmp": 13.8,
+          "pass_att": 23.2,
+          "pass_cmp_pct": 59.6,
+          "pass_yds": 179.2,
+          "pass_td": 0.7,
+          "rush_att": 48.5,
+          "rush_yds": 183.0,
+          "rush_yds_per_att": 3.8,
+          "rush_td": 2.0
+        },
+        "defense": {
+          "g": 11,
+          "opp_pass_cmp": 12.5,
+          "opp_pass_att": 26.4,
+          "opp_pass_cmp_pct": 47.2,
+          "opp_pass_yds": 155.6,
+          "opp_pass_td": 0.5,
+          "opp_rush_att": 44.0,
+          "opp_rush_yds": 116.1,
+          "opp_rush_yds_per_att": 2.6,
+          "opp_rush_td": 0.7
+        },
+        "totals": {
+          "pass_cmp": 152,
+          "pass_att": 255,
+          "pass_yds": 1971,
+          "pass_td": 8,
+          "pass_int": 5,
+          "rush_att": 533,
+          "rush_yds": 2014,
+          "rush_td": 22,
+          "rec": 152,
+          "rec_yds": 1971,
+          "rec_td": 9,
+          "def_int": 21,
+          "def_int_yds": 444,
+          "def_int_td": 4,
+          "kick_ret": 24,
+          "kick_ret_yds": 425,
+          "kick_ret_td": 0,
+          "punt_ret": 21,
+          "punt_ret_yds": 164,
+          "punt_ret_td": 0,
+          "xpm": 29,
+          "xpa": 33,
+          "fgm": 16,
+          "fga": 22,
+          "punt": 74,
+          "punt_yds": 2800,
+          "td_total": 37
+        },
+        "standings": {
+          "conf_wins": 5,
+          "conf_losses": 2,
+          "conf_ties": 0,
+          "conference_record": "5-2-0",
+          "overall_wins": 10,
+          "overall_losses": 2,
+          "overall_ties": 0,
+          "overall_record": "10-2-0",
+          "points_for_pg": 26.0,
+          "points_against_pg": 12.3,
+          "srs": 13.69,
+          "sos": 2.44
+        }
+      },
+      "special": {
+        "columns": {
+          "kickoff_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-oklahoma-state"
+            ],
+            "count": 24,
+            "total_yards": 425
+          },
+          "punt": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-oklahoma-state"
+            ],
+            "count": 74,
+            "total_yards": 2800
+          },
+          "punt_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-oklahoma-state"
+            ],
+            "count": 21,
+            "total_yards": 164
+          },
+          "interception_return": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-oklahoma-state"
+            ],
+            "count": 21,
+            "total_yards": 444
+          },
+          "field_goal": {
+            "tier": "measured-season-aggregate",
+            "sources": [
+              "sports-reference-1984-oklahoma-state"
+            ],
+            "attempts": 22,
+            "made": 16
+          }
+        },
+        "pat": {
+          "tier": "measured-season-aggregate",
+          "sources": [
+            "sports-reference-1984-oklahoma-state"
+          ],
+          "attempts": 33,
+          "made": 29
+        },
+        "variation_seed": 664263392
+      }
+    }
+  }
+}

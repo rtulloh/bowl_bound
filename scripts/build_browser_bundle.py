@@ -95,6 +95,14 @@ PYTHON_FILES = frozenset(
         "bowl_bound/variable_yardage.py",
     }
 )
+RELEASE_NOTICES = frozenset(
+    {
+        "seasons/GENERATED-LICENSE.md",
+        "docs/generated-charts.md",
+        "docs/generated-charts-1972.md",
+        "docs/season-schedules.md",
+    }
+)
 
 
 def _inventory(name: str, content: bytes) -> dict[str, str | int]:
@@ -122,12 +130,7 @@ def _python_archive(
             **release.get("generated_sha256", {}),
             **release.get("roster_sha256", {}),
         }
-        notices = {
-            "seasons/GENERATED-LICENSE.md",
-            "docs/generated-charts.md",
-            "docs/generated-charts-1972.md",
-            "docs/season-schedules.md",
-        }
+        notices = set(RELEASE_NOTICES)
     seasons: dict[str, list[str]] = {}
     for name in sorted(hashes):
         if name.endswith("/team.yaml"):

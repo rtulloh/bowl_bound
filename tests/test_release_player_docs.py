@@ -4,7 +4,17 @@ import json
 import re
 from pathlib import Path
 
+from scripts import build_browser_bundle as browser
+from scripts.release_package import PUBLIC_FILES
+
 ROOT = Path(__file__).resolve().parents[1]
+DEVELOPER_DOCS = {
+    "docs/generated-chart-audits.md",
+    "docs/pre-pbp-charts.md",
+}
+LEAK_PATTERN = re.compile(
+    r"private-data/|/Users/|/private/var/|(?:DATA|DEV|FLOW)-\d+|ses_[a-zA-Z0-9]"
+)
 PLAYER_FILES = {
     "README.md",
     "RELEASE_NOTES.md",
@@ -20,6 +30,18 @@ PLAYER_FILES = {
 }
 
 
+def packaged_documents(manifest: dict[str, object]) -> set[str]:
+    runtime = manifest["runtime"]
+    assert isinstance(runtime, list)
+    return {
+        name
+        for name in runtime
+        if isinstance(name, str)
+        and name.endswith(".md")
+        and not name.endswith("/roster-sources.md")
+    } | set(browser.RELEASE_NOTICES)
+
+
 def test_player_documents_are_selected_without_developer_material() -> None:
     manifest = json.loads((ROOT / "release/manifest.json").read_text(encoding="utf-8"))
     assert PLAYER_FILES <= set(manifest["runtime"])
@@ -28,13 +50,38 @@ def test_player_documents_are_selected_without_developer_material() -> None:
     )
     for name in PLAYER_FILES:
         text = (ROOT / name).read_text(encoding="utf-8")
-        assert not re.search(r"/Users/|/private/var/|DEV-\d+|FLOW-\d+|ses_[a-zA-Z0-9]", text), name
+        assert not LEAK_PATTERN.search(text), name
         for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", text):
             if "://" in target or target.startswith(("mailto:", "#")):
                 continue
             resolved = (ROOT / name).parent.joinpath(target.split("#", 1)[0]).resolve()
             assert resolved.is_file(), (name, target)
             assert resolved.relative_to(ROOT).as_posix() in manifest["runtime"], (name, target)
+
+
+def test_packaged_documents_exclude_developer_material_and_leaks() -> None:
+    manifest = json.loads((ROOT / "release/manifest.json").read_text(encoding="utf-8"))
+    assert not (DEVELOPER_DOCS & set(manifest["runtime"]))
+    assert not (DEVELOPER_DOCS & PUBLIC_FILES)
+    assert not (DEVELOPER_DOCS & set(browser.RELEASE_NOTICES))
+    for name in sorted(packaged_documents(manifest)):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert not LEAK_PATTERN.search(text), name
+        for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", text):
+            if "://" in target or target.startswith(("mailto:", "#")):
+                continue
+            resolved = (ROOT / name).parent.joinpath(target.split("#", 1)[0]).resolve()
+            packaged_target = resolved.relative_to(ROOT).as_posix()
+            assert packaged_target not in DEVELOPER_DOCS, (name, target)
+            assert not packaged_target.startswith("docs/dev-notes/"), (name, target)
+
+
+def test_release_manifest_excludes_unapproved_1984_and_developer_docs() -> None:
+    manifest = json.loads((ROOT / "release/manifest.json").read_text(encoding="utf-8"))
+    for section in ("generated_sha256", "runtime"):
+        entries = manifest[section]
+        assert isinstance(entries, (dict, list))
+        assert not any(name.startswith("seasons/1984/") for name in entries)
 
 
 def test_bug_report_contact_and_browser_or_cli_guidance() -> None:
@@ -82,7 +129,13 @@ def test_player_documents_state_manifest_catalog_counts() -> None:
     playable = generated | teams("sample_sha256")
     assert (len(generated), len(playable)) == (179, 181)
 
-    for name in ("RELEASE_NOTES.md", "docs/generated-charts.md", "docs/installation.md"):
+    for name in (
+        "RELEASE_NOTES.md",
+        "docs/generated-charts.md",
+        "seasons/README.md",
+        "docs/installation.md",
+        "docs/playing.md",
+    ):
         text = " ".join((ROOT / name).read_text(encoding="utf-8").split())
         assert f"{len(generated)} generated teams" in text, name
         assert f"{len(playable)} playable teams" in text, name

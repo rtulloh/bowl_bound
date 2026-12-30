@@ -71,6 +71,13 @@ def test_compare_standings_accepts_ordered_simulation() -> None:
     }
     assert report["teams"]["Beta"]["sim"]["ties"] == 1
     assert report["teams"]["Beta"]["sim"]["win_pct"] == (6 + 0.5) / 14
+    assert report["teams"]["Beta"]["source"] == {
+        "conference_wins": 4.0,
+        "conference_win_pct": (4 + 0.5) / 7,
+        "points_for_pg": 26.0,
+        "points_against_pg": 18.0,
+        "srs": 12.0,
+    }
 
 
 def test_compare_standings_rejects_reversed_strength() -> None:

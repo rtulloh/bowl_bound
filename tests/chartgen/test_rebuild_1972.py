@@ -1,14 +1,17 @@
 """1972 supplemental derivation and profile rebuild preserve the run-first shape."""
 
 import csv
+import hashlib
 import io
 import json
+import shutil
 from pathlib import Path
 
 import pytest
 
 from bowl_bound.models import ResultKind, SpecialTeamsColumn, SupplementalColumn
 from bowl_bound.team_csv import team_from_files
+from tools.chartgen import pre_pbp, rebuild_1972
 from tools.chartgen.historical_supplemental import derive_supplemental
 from tools.chartgen.rebuild_1972 import _rebuild_team, load_profile, load_source
 
@@ -101,6 +104,47 @@ def test_rebuild_uses_profile_and_produces_the_full_chart(tmp_path: Path) -> Non
     assert "team-offense-csv" in str(receipt["supplemental"])
 
 
+def test_rebuild_generates_each_team_once_and_matches_receipt_digest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    outputs_by_slug: dict[str, dict[str, str]] = {}
+    generation_calls = 0
+    original_outputs = pre_pbp._team_outputs
+
+    def counting_outputs(pack, name, record, *, profile=None, source=None):
+        nonlocal generation_calls
+        generation_calls += 1
+        result = original_outputs(pack, name, record, profile=profile, source=source)
+        outputs_by_slug[record["slug"]] = result[0]
+        return result
+
+    pack_loads = 0
+    original_load_pack = rebuild_1972._load_pack
+
+    def counting_load_pack():
+        nonlocal pack_loads
+        pack_loads += 1
+        return original_load_pack()
+
+    monkeypatch.setattr(pre_pbp, "_team_outputs", counting_outputs)
+    monkeypatch.setattr(rebuild_1972, "_load_pack", counting_load_pack)
+
+    receipts = {
+        record["slug"]: record for record in rebuild_1972.rebuild(tmp_path / "seasons" / "1972")
+    }
+
+    assert len(outputs_by_slug) == len(receipts) == 8
+    assert generation_calls == 8
+    assert pack_loads == 1
+    for slug, record in receipts.items():
+        expected = hashlib.sha256(
+            "".join(
+                f"{name}:{text}" for name, text in sorted(outputs_by_slug[slug].items())
+            ).encode()
+        ).hexdigest()
+        assert record["sha256"] == expected
+
+
 def test_rebuild_rejects_an_incomplete_profile(tmp_path: Path) -> None:
     source, _ = load_source()
     profile = load_profile()
@@ -130,3 +174,30 @@ def test_rebuilt_team_loads_with_floor_and_preserved_source_identity(tmp_path: P
     assert any(cell.kind is ResultKind.FUMBLE for cell in field_goal)
     assert not any(cell.kind is ResultKind.YARDS and cell.yards == 0 for cell in field_goal)
     assert any(cell.cell.kind is ResultKind.PENALTY for cell in chart.special_teams)
+
+
+def test_rebuild_updates_manifest_beside_custom_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_main = tmp_path / "main"
+    shutil.copytree(
+        Path(__file__).resolve().parents[2] / "tools/chartgen/sources",
+        fake_main / "tools/chartgen/sources",
+    )
+    (fake_main / "release").mkdir(parents=True)
+    main_manifest = fake_main / "release/manifest.json"
+    main_manifest.write_text('{"generated_sha256": {}}\n', encoding="utf-8")
+    monkeypatch.setattr(rebuild_1972, "REPOSITORY_ROOT", fake_main)
+
+    repository = tmp_path / "staged"
+    root = repository / "seasons" / "1972"
+    (repository / "release").mkdir(parents=True)
+    manifest = repository / "release/manifest.json"
+    manifest.write_text('{"generated_sha256": {}, "runtime": []}\n', encoding="utf-8")
+
+    rebuild_1972.rebuild(root, write=True, update_manifest=True)
+
+    staged = json.loads(manifest.read_text(encoding="utf-8"))
+    assert all(key.startswith("seasons/1972/") for key in staged["generated_sha256"])
+    assert len(staged["generated_sha256"]) == 40
+    assert main_manifest.read_text(encoding="utf-8") == '{"generated_sha256": {}}\n'

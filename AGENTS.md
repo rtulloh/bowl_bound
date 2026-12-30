@@ -113,6 +113,36 @@ Each project-plan milestone must end with:
 
 Do not mix unrelated work into a milestone commit. Do not start the next milestone until the current milestone is reviewed and committed.
 
+### Independent code review
+
+For nontrivial changes, request a separate read-only Codex review after author
+self-review and focused validation, and before the milestone is considered
+complete. Use the installed review profiles from the repository root:
+
+- `codex --profile review-kimi review --uncommitted` (preferred for multi-file,
+  behavior-changing, or ongoing branch work),
+- `codex --profile review-mistral review --uncommitted` (routine, small,
+  documentation or test-only diffs),
+- `codex --profile review-opus review --uncommitted` (only when deep
+  architecture, statistical modeling, or ambiguous debugging justifies the
+  cost).
+
+Use `--base main` for a branch review or `--commit <sha>` for a specific commit.
+Prefer a reviewer model different from the implementing model. Give the
+reviewer a bounded, read-only prompt: read `AGENTS.md` first, inspect the
+changed files, callers and relevant tests, do not edit files, and return only
+severity-ranked actionable findings with `file:line`, failure scenario and
+recommended fix; if none are found, state that and list residual risks or
+validation gaps.
+
+Triage every finding against the code and tests. Fix confirmed defects with a
+failing-first regression, rerun affected checks, and repeat the review after
+substantial revisions. Record accepted findings, rejected suggestions and
+residual risks in the milestone or change summary. Reviews supplement
+test-first development, local validation, CI and owner review; they do not
+replace them. Never include private charts, raw historical source data,
+credentials, ignored local audits or private logs in a review prompt or diff.
+
 ### Issue tracking
 
 Create or update a [GitHub issue](https://github.com/rtulloh/bowl_bound/issues)

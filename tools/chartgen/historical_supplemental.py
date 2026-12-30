@@ -39,6 +39,86 @@ COLUMN_FEATURES = {
     SupplementalColumn.QUARTERBACK_TRAPPED: {"fumble": 1, "penalty": ("DEF 5", 1)},
 }
 
+DEFAULT_POLICY_TEXT = (
+    "team-offense-csv; run-first breakaway tail, rush-derived QR, "
+    "pass-loss-derived QT; one row per declared feature"
+)
+
+
+@dataclass(frozen=True)
+class SupplementalPolicy:
+    """Named era policy used to derive B, QR and QT from one offense table.
+
+    The defaults preserve the reviewed 1972 run-first policy. A source pack may
+    declare another named policy without adding season branches to production
+    code.
+    """
+
+    run_tail_count: int = 21
+    pass_tail_count: int = 7
+    qr_count: int = 26
+    trapped_count: int = 28
+    run_tail_low: float = 0.62
+    run_tail_high: float = 0.99
+    pass_tail_low: float = 0.72
+    pass_tail_high: float = 0.99
+    qr_low: float = 0.42
+    qr_high: float = 0.99
+    trapped_low: float = 0.0
+    trapped_high: float = 0.85
+    breakaway_fumble_mean_ratio: float = 0.25
+    policy_text: str = DEFAULT_POLICY_TEXT
+
+    def __post_init__(self) -> None:
+        for label, value in (
+            ("run_tail_count", self.run_tail_count),
+            ("pass_tail_count", self.pass_tail_count),
+            ("qr_count", self.qr_count),
+            ("trapped_count", self.trapped_count),
+        ):
+            if type(value) is not int or not 1 <= value <= 30:
+                raise ValueError(f"{label} must be an integer within 1..30")
+        for label, value in (
+            ("run_tail_low", self.run_tail_low),
+            ("run_tail_high", self.run_tail_high),
+            ("pass_tail_low", self.pass_tail_low),
+            ("pass_tail_high", self.pass_tail_high),
+            ("qr_low", self.qr_low),
+            ("qr_high", self.qr_high),
+            ("trapped_low", self.trapped_low),
+            ("trapped_high", self.trapped_high),
+        ):
+            if not math.isfinite(float(value)) or not 0 <= float(value) <= 1:
+                raise ValueError(f"{label} must be finite within [0, 1]")
+        for label, low, high in (
+            ("run tail", self.run_tail_low, self.run_tail_high),
+            ("pass tail", self.pass_tail_low, self.pass_tail_high),
+            ("QR", self.qr_low, self.qr_high),
+            ("QT", self.trapped_low, self.trapped_high),
+        ):
+            if low > high:
+                raise ValueError(f"{label} percentile bounds must be ascending")
+        if (
+            not math.isfinite(float(self.breakaway_fumble_mean_ratio))
+            or self.breakaway_fumble_mean_ratio < 0
+        ):
+            raise ValueError("breakaway fumble ratio must be finite and nonnegative")
+        if not isinstance(self.policy_text, str) or not self.policy_text.strip():
+            raise ValueError("supplemental policy text must be nonempty")
+
+    @classmethod
+    def from_mapping(cls, value: Mapping[str, Any] | None) -> SupplementalPolicy:
+        """Build a policy from a source-pack mapping, rejecting unknown keys."""
+        if value is None:
+            return cls()
+        if not isinstance(value, Mapping):
+            raise ValueError("supplemental policy must be a mapping")
+        allowed = set(cls.__dataclass_fields__)
+        unknown = set(value) - allowed
+        if unknown:
+            raise ValueError(f"unknown supplemental policy fields: {sorted(unknown)}")
+        return cls(**dict(value))
+
 
 @dataclass(frozen=True)
 class SupplementalDerivation:
@@ -148,8 +228,10 @@ def derive_supplemental(
     team: str,
     season: int,
     seed: int = 1,
+    policy: SupplementalPolicy | None = None,
 ) -> SupplementalDerivation:
     """Rebuild B, QR and QT from one team's encoded offense table."""
+    policy = policy or SupplementalPolicy()
     if not isinstance(offense_csv, str) or not offense_csv.strip():
         raise ValueError("supplemental derivation requires offense.csv text")
     rows = list(csv.DictReader(io.StringIO(offense_csv, newline="")))
@@ -174,11 +256,19 @@ def derive_supplemental(
     seed = _seed(_seed(seed, team), f"supplemental:{season}")
     # A run-first breakaway mix: three quarters of the tail from rushing and the
     # rest from completions, matching the era rather than a modern pass spread.
-    run_tail = _percentile_pick(positive_runs, 21, 0.62, 0.99)
-    pass_tail = _percentile_pick(positive_passes, 7, 0.72, 0.99)
+    run_tail = _percentile_pick(
+        positive_runs, policy.run_tail_count, policy.run_tail_low, policy.run_tail_high
+    )
+    pass_tail = _percentile_pick(
+        positive_passes, policy.pass_tail_count, policy.pass_tail_low, policy.pass_tail_high
+    )
     breakaway = sorted([*run_tail, *pass_tail])
-    qr_values = _percentile_pick(positive_runs, 26, 0.42, 0.99)
-    trapped = _percentile_pick(pass_losses, 28, 0.0, 0.85)
+    qr_values = _percentile_pick(
+        positive_runs, policy.qr_count, policy.qr_low, policy.qr_high
+    )
+    trapped = _percentile_pick(
+        pass_losses, policy.trapped_count, policy.trapped_low, policy.trapped_high
+    )
     rng = Random(seed)
     rng.shuffle(breakaway)
     rng.shuffle(qr_values)
@@ -191,7 +281,9 @@ def derive_supplemental(
         (SupplementalColumn.QUARTERBACK_TRAPPED, trapped, -20),
     ):
         if column is SupplementalColumn.BREAKAWAY:
-            fumble_location = max(1, round(mean(values) * 0.25))
+            fumble_location = max(
+                1, round(mean(values) * policy.breakaway_fumble_mean_ratio)
+            )
         else:
             fumble_location = -max(1, int(math.floor(abs(mean(values)))))
         tokens, detail = _column(
@@ -208,8 +300,5 @@ def derive_supplemental(
         "".join(f"{c.value}:{sorted(v.values())}" for c, v in columns.items()).encode()
     ).hexdigest()
     receipt["derivation_sha256"] = digest
-    receipt["policy"] = (
-        "team-offense-csv; run-first breakaway tail, rush-derived QR, "
-        "pass-loss-derived QT; one row per declared feature"
-    )
+    receipt["policy"] = policy.policy_text
     return SupplementalDerivation(season, team, columns, receipt)

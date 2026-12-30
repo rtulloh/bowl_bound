@@ -25,9 +25,13 @@ The 116 generated 2007 teams are statistical transformations of ESPN-derived
 individual-play data supplied through SportsDataverse/cfbfastR. SportsDataverse
 labels its data-release store CC BY 4.0. The generated content retains credit,
 license and modification notices under [CC BY 4.0](../seasons/GENERATED-LICENSE.md).
-See [generation provenance and limits](generated-charts.md). This narrow scope
-does not assert rights to source narratives, private benchmark charts, historical
-rosters or logos, or endorsement by the data providers or schools.
+The 55 generated 2002 teams use separately retained ESPN-derived inputs and
+official-gamebook corrections; the eight 1972 and eight 1984 Big Eight teams use
+reviewed profiles or public Sports Reference aggregate facts. The 1984 cohort is
+a disclosed aggregate approximation, not play-by-play reconstruction. See
+[generation provenance and limits](generated-charts.md). This narrow scope does not assert rights
+to source narratives, private benchmark charts, historical rosters or logos,
+or endorsement by the data providers or schools.
 
 ## Runtime dependencies
 

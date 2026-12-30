@@ -6,7 +6,7 @@ A fresh catalog check runs before the longer CI regression and again against
 the selected browser inputs. It does not use private source qualification
 records.
 
-The catalog check enforces the DATA-073 field-goal contract on every pinned
+The catalog check enforces the field-goal contract on every pinned
 team: no numeric zero range, at least one `BK` and one `F`, and both mishap
 locations at `-7`. It fails closed with the team key. The semantic chart audit
 performs the same checks before a candidate can claim structural readiness; the
@@ -58,6 +58,35 @@ The full audit requires reviewed expectations in
 qualification fails the full audit. A build can compile and package a valid
 catalog while that independent historical and gameplay review is pending.
 Neither audit consumes a prior pass report.
+
+## Pre-PBP source-pack audits
+
+Cohorts generated from public aggregates or reviewed profiles use a separate
+structural gate:
+
+```sh
+.venv/bin/python -m scripts.pre_pbp_charts audit \
+  --pack tools/chartgen/sources/1984-source-pack.json
+```
+
+This audit checks required chart features, run-first shape when declared,
+special-team marginals and event floors, distinct team charts, sample isolation
+and the pack's coarse strength correlation. It records the pack identity and
+`catalog_sha256`; it does not assert play-by-play truth or exact historical
+fit. The 1972 `scripts.audit_1972_charts` entry point is a compatibility
+wrapper over this gate.
+
+The `--catalog-only` generated-chart audit still runs on the combined pinned
+catalog, so pre-PBP and PBP cohorts share byte-integrity, loading and universal
+floor checks. The full schema 1-4 qualification in
+`release/generated-chart-audit.json` remains specific to cohorts with an
+independently reviewed model/source contract. The local-only 1984 Big Eight
+aggregate cohort can be checked with the pre-PBP audit but is not part of the
+pinned release catalog and is not covered by a full schema 1-4 qualification;
+its source and modeling limits are recorded in
+[the generated-team guide](generated-charts.md#generated-1984-big-eight-cohort).
+The existing tracked full-qualification expectations also remain blocked by the
+pre-existing DATA-079 audit gap.
 
 ## What the local qualification audit proves
 

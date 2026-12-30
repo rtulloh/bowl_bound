@@ -1,8 +1,12 @@
 """The scoped 1972 audit accepts the rebuild and rejects clone regressions."""
 
+import hashlib
+import json
 import shutil
 from dataclasses import replace
 from pathlib import Path
+
+import pytest
 
 from bowl_bound.team_csv import load_team, provenance_to_csv, team_to_files
 from scripts.audit_1972_charts import audit
@@ -19,6 +23,26 @@ def test_rebuilt_cohort_passes_the_scoped_audit() -> None:
     for team in report["teams"]:
         masses = team["run_first_numeric_mass"]
         assert masses["rush"] > masses["pass"], team["name"]
+
+
+def test_audit_preserves_legacy_1972_report_fields() -> None:
+    report = audit(ROOT)
+    assert report["strength_basis"] == (
+        "net mass-weighted offense yardage vs conference win percentage"
+    )
+    assert report["teams"][0]["field_goal_rows"]
+    assert (
+        report["catalog_sha256"]
+        == hashlib.sha256(
+            json.dumps(
+                {
+                    path.name: hashlib.sha256(path.read_bytes()).hexdigest()
+                    for path in sorted(ROOT.rglob("*.csv"))
+                },
+                sort_keys=True,
+            ).encode()
+        ).hexdigest()
+    )
 
 
 def test_audit_detects_a_cloned_special_column(tmp_path: Path) -> None:
@@ -107,3 +131,10 @@ def test_audit_uses_the_published_post_reversion_standings() -> None:
     assert "sports-reference.com" in source
     report = audit(ROOT)
     assert {team["name"]: tuple(team["conference_record"]) for team in report["teams"]} == records
+
+
+def test_audit_rejects_a_root_that_is_not_the_1972_season(tmp_path: Path) -> None:
+    other_season = tmp_path / "2007"
+    other_season.mkdir()
+    with pytest.raises(ValueError, match="1972 audit root must be a seasons/1972 directory"):
+        audit(other_season)

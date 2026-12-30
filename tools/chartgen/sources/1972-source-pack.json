@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "pack_id": "big-eight-1972-reviewed-v1",
+  "season": 1972,
+  "conference": "Big Eight",
+  "inputs": {
+    "profile": "tools/chartgen/sources/1972-profile.json",
+    "special": "tools/chartgen/sources/1972-special.json",
+    "scoring": "tools/chartgen/sources/1972-scoring.json"
+  },
+  "sources": [
+    {
+      "id": "ncaa-1972-archive",
+      "url": "https://web1.ncaa.org/app_data/statsPDFArchive/MFB1/1972/521.00_H_434.00_19721007_17_16.pdf",
+      "capture_date": "2026-11-29",
+      "sha256": "c2c1efe01cd4acd8404e6f44edb62e072ff80a76d85e3a3a3b917f77d5975d41",
+      "raw_published": false,
+      "hash_scope": "checked-in public-safe reviewed profile extract; raw scan not distributed"
+    },
+    {
+      "id": "colorado-1972-season-report",
+      "url": "https://cu_ftp.sidearmsports.com/custompages/www.cubuffs.com/fls/600/football/season_stats/1972.pdf",
+      "capture_date": "2026-11-29",
+      "sha256": "8796662219fb35ae9ba50addff007855095e5b8f27b1246b0a1606ffd36c0d9b",
+      "raw_published": false,
+      "hash_scope": "checked-in public-safe sparse special-teams extract; raw report not distributed"
+    },
+    {
+      "id": "iowa-state-media-guide",
+      "url": "https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/isuni.sidearmsports.com/documents/2026/7/7/2026_FB_MediaGuide.pdf",
+      "capture_date": "2026-11-29",
+      "sha256": "8796662219fb35ae9ba50addff007855095e5b8f27b1246b0a1606ffd36c0d9b",
+      "raw_published": false,
+      "hash_scope": "checked-in public-safe sparse special-teams extract; raw guide not distributed"
+    },
+    {
+      "id": "kansas-missouri-clipping",
+      "url": "https://www.newspapers.com/article/the-des-moines-register-kansas-passes-s/181959713/",
+      "capture_date": "2026-11-29",
+      "sha256": "8796662219fb35ae9ba50addff007855095e5b8f27b1246b0a1606ffd36c0d9b",
+      "raw_published": false,
+      "hash_scope": "checked-in public-safe one-game punting extract; raw clipping not distributed"
+    },
+    {
+      "id": "soonerstats-1972-game-log",
+      "url": "https://soonerstats.com/football/seasons/stats-team.cfm?seasonid=1972",
+      "capture_date": "2026-11-29",
+      "sha256": "c2c1efe01cd4acd8404e6f44edb62e072ff80a76d85e3a3a3b917f77d5975d41",
+      "raw_published": false,
+      "hash_scope": "checked-in public-safe reviewed profile extract; raw game log not distributed"
+    },
+    {
+      "id": "sports-reference-1972-big-eight",
+      "url": "https://www.sports-reference.com/cfb/conferences/big-8/1972.html",
+      "capture_date": "2026-11-29",
+      "sha256": "3c6ca80ffe2a42bfa8acd4d8a70c41cf723489ea629a76aac3a72801372a9e42",
+      "raw_published": false,
+      "hash_scope": "checked-in public-safe standings/scoring extract; raw page not distributed"
+    }
+  ],
+  "rules_profile": {
+    "season_range": "1940-1985",
+    "kickoff_spot": "own-40",
+    "overtime": false,
+    "ties": true,
+    "advanced_ii": false,
+    "note": "Bowl Bound pre-PBP approximation profile; 1972 is within the documented own-40 kickoff range (1940-1985) and the no-overtime/tie rules range (1940-1994)."
+  },
+  "generation": {
+    "source_filename": "generated-authored-formation-dispersion-v2",
+    "generation_seed": 1972,
+    "audit": {
+      "run_first": true,
+      "strength_basis": "win_pct",
+      "min_strength_correlation": 0.70
+    }
+  },
+  "calibration": {
+    "games_per_team": 14,
+    "training_seeds": [
+      20311031,
+      20311032,
+      20311033,
+      20311034,
+      20311035,
+      20311036,
+      20311037,
+      20311038
+    ],
+    "validation_seeds": [
+      20311041,
+      20311042,
+      20311043,
+      20311044
+    ],
+    "thresholds": {
+      "min_win_pct_spearman": 0.70,
+      "min_points_for_spearman": 0.80,
+      "min_points_against_spearman": 0.80
+    },
+    "targets": {
+      "win_pct": "published post-reversion conference win percentage",
+      "points_for_pg": "published season points per game",
+      "points_against_pg": "published season points against per game"
+    }
+  },
+  "missingness": [
+    "Only sparse special-teams marginals were reviewed for 1972; missing columns use the named bb-1972-special-baseline-v1 prior.",
+    "Cell-level placement and supplemental allocation are modeled rather than observed play-by-play.",
+    "No raw PDFs, scans, clippings or tables are published; source hashes bind the checked-in public-safe extracts."
+  ],
+  "publication": {
+    "scope": "Existing owner-reviewed generated 1972 Big Eight selection; raw historical sources remain excluded.",
+    "approved_for_release": true,
+    "raw_sources_excluded": true
+  },
+  "teams": {
+    "Colorado": {
+      "slug": "colorado",
+      "metadata": {
+        "source_sha256": "9811ea546340f0d8093195852b0aeccd81c79d3c25f786c6bde87ca91c7aa622",
+        "source_filename": "generated-authored-formation-dispersion-v2",
+        "nickname": "Uncalibrated aggregate prototype",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true
+      },
+      "evidence": {
+        "offense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-offense"},
+        "defense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-defense"},
+        "supplemental": {"tier": "derived", "sources": ["ncaa-1972-archive"], "provenance_tier": "preserved-1972-supplemental"},
+        "special_teams": {"tier": "public-team-aggregate", "sources": ["colorado-1972-season-report"], "provenance_tier": "preserved-1972-special_teams"},
+        "pat": {"tier": "public-team-aggregate", "sources": ["colorado-1972-season-report"], "provenance_tier": "sparse-pat"}
+      }
+    },
+    "Iowa State": {
+      "slug": "iowa-state",
+      "metadata": {
+        "source_sha256": "2d7f9e40ffd76ecb62f3be935203dea332d80c37bc9bd96c367040f1bef27ec9",
+        "source_filename": "generated-authored-formation-dispersion-v2",
+        "nickname": "Uncalibrated aggregate prototype",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true
+      },
+      "evidence": {
+        "offense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-offense"},
+        "defense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-defense"},
+        "supplemental": {"tier": "derived", "sources": ["ncaa-1972-archive"], "provenance_tier": "preserved-1972-supplemental"},
+        "special_teams": {"tier": "public-team-aggregate", "sources": ["iowa-state-media-guide"], "provenance_tier": "preserved-1972-special_teams"},
+        "pat": {"tier": "named-prior", "provenance_tier": "sparse-pat"}
+      }
+    },
+    "Kansas": {
+      "slug": "kansas",
+      "metadata": {
+        "source_sha256": "ad4983e01dbf9a94c60055ce263a0912315c71a342bd6a89c351304aaa920f0d",
+        "source_filename": "generated-authored-formation-dispersion-v2",
+        "nickname": "Uncalibrated aggregate prototype",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true
+      },
+      "evidence": {
+        "offense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-offense"},
+        "defense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-defense"},
+        "supplemental": {"tier": "derived", "sources": ["ncaa-1972-archive"], "provenance_tier": "preserved-1972-supplemental"},
+        "special_teams": {"tier": "public-team-aggregate", "sources": ["kansas-missouri-clipping"], "provenance_tier": "preserved-1972-special_teams"},
+        "pat": {"tier": "named-prior", "provenance_tier": "sparse-pat"}
+      }
+    },
+    "Kansas State": {
+      "slug": "kansas-state",
+      "metadata": {
+        "source_sha256": "f33024cd0931388b4dd433b3e7f8eb5fc3d44da5c911335387cfd93d555abcb9",
+        "source_filename": "generated-authored-formation-dispersion-v2",
+        "nickname": "Uncalibrated aggregate prototype",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true
+      },
+      "evidence": {
+        "offense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-offense"},
+        "defense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-defense"},
+        "supplemental": {"tier": "derived", "sources": ["ncaa-1972-archive"], "provenance_tier": "preserved-1972-supplemental"},
+        "special_teams": {"tier": "named-prior", "provenance_tier": "preserved-1972-special_teams"},
+        "pat": {"tier": "named-prior", "provenance_tier": "sparse-pat"}
+      }
+    },
+    "Missouri": {
+      "slug": "missouri",
+      "metadata": {
+        "source_sha256": "1607b8ec7c7099a034e86cb13e45128959f6688290d08370088d0f499b5602fe",
+        "source_filename": "generated-authored-formation-dispersion-v2",
+        "nickname": "Uncalibrated aggregate prototype",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true
+      },
+      "evidence": {
+        "offense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-offense"},
+        "defense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-defense"},
+        "supplemental": {"tier": "derived", "sources": ["ncaa-1972-archive"], "provenance_tier": "preserved-1972-supplemental"},
+        "special_teams": {"tier": "public-team-aggregate", "sources": ["kansas-missouri-clipping"], "provenance_tier": "preserved-1972-special_teams"},
+        "pat": {"tier": "named-prior", "provenance_tier": "sparse-pat"}
+      }
+    },
+    "Nebraska": {
+      "slug": "nebraska",
+      "metadata": {
+        "source_sha256": "0e97e90727ee702c26c9a72ac55a10388cc7d9449c84b77f217218896d1c81c3",
+        "source_filename": "generated-authored-formation-dispersion-v2",
+        "nickname": "Uncalibrated aggregate prototype",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true
+      },
+      "evidence": {
+        "offense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-offense"},
+        "defense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-defense"},
+        "supplemental": {"tier": "derived", "sources": ["ncaa-1972-archive"], "provenance_tier": "preserved-1972-supplemental"},
+        "special_teams": {"tier": "named-prior", "provenance_tier": "preserved-1972-special_teams"},
+        "pat": {"tier": "named-prior", "provenance_tier": "sparse-pat"}
+      }
+    },
+    "Oklahoma": {
+      "slug": "oklahoma",
+      "metadata": {
+        "source_sha256": "733a66a3d6ffbd3a3493220de85476bfbf9f1e92aa005c01a5bee41aad04337b",
+        "source_filename": "generated-authored-formation-dispersion-v2",
+        "nickname": "Uncalibrated aggregate prototype",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true
+      },
+      "evidence": {
+        "offense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-offense"},
+        "defense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-defense"},
+        "supplemental": {"tier": "derived", "sources": ["ncaa-1972-archive"], "provenance_tier": "preserved-1972-supplemental"},
+        "special_teams": {"tier": "named-prior", "provenance_tier": "preserved-1972-special_teams"},
+        "pat": {"tier": "named-prior", "provenance_tier": "sparse-pat"}
+      }
+    },
+    "Oklahoma State": {
+      "slug": "oklahoma-state",
+      "metadata": {
+        "source_sha256": "e4cb3e0b02459cf55f6557a3e010fee972a5e87eab2bda660b7e746604cf8b36",
+        "source_filename": "generated-authored-formation-dispersion-v2",
+        "nickname": "Uncalibrated aggregate prototype",
+        "power_rating": 200.0,
+        "power_rating_is_placeholder": true
+      },
+      "evidence": {
+        "offense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-offense"},
+        "defense": {"tier": "reviewed-profile", "sources": ["ncaa-1972-archive", "soonerstats-1972-game-log"], "provenance_tier": "preserved-1972-defense"},
+        "supplemental": {"tier": "derived", "sources": ["ncaa-1972-archive"], "provenance_tier": "preserved-1972-supplemental"},
+        "special_teams": {"tier": "named-prior", "provenance_tier": "preserved-1972-special_teams"},
+        "pat": {"tier": "named-prior", "provenance_tier": "sparse-pat"}
+      }
+    }
+  }
+}

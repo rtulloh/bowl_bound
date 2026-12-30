@@ -190,7 +190,9 @@ calls for missing observations.
 
 ## Generate a candidate
 
-Supported execution seasons for this recovered pipeline are 2002 and 2007:
+Supported execution seasons for this recovered play-by-play pipeline are 2002
+and 2007. Pre-PBP cohorts such as 1972 and 1984 use the shared
+[pre-PBP workflow](pre-pbp-charts.md) instead:
 
 ```sh
 .venv/bin/python -m tools.chartgen generate \
@@ -367,6 +369,10 @@ For the selected 2002 example, see the
 Its shared 1.15 rushing setting is cohort-specific evidence, not a default for
 future seasons. Documentation-only edits do not require a fresh numerical run
 and must not claim one.
+
+For the aggregate 1984 cohort, see the
+[1984 limits](generated-charts.md#generated-1984-big-eight-cohort) and the
+[pre-PBP workflow](pre-pbp-charts.md).
 
 ## Validation and research tools
 

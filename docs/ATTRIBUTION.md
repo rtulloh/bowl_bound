@@ -108,9 +108,9 @@ for the privacy policy.
 
 ### Historical charts and rosters
 
-The original fictional samples and the separately approved generated selections
-below define the public tracking and distribution scope. A historical PDF
-filename containing "free" is not a license.
+The original fictional samples and the generated selections below record the
+current public-tracking scope and each cohort's distribution status. A
+historical PDF filename containing "free" is not a license.
 Historical PDFs, converted charts, provenance, verification expectations and
 rosters remain private unless distribution rights and explicit current approval
 are separately established. The code license grants no rights to that material.
@@ -129,16 +129,19 @@ approved for public tracking/release on 2026-10-29 (DEV-042). Their
 content is dedicated under [CC0-1.0](../seasons/SAMPLE-LICENSE.md); all historical material
 remains subject to its separate privacy and redistribution restrictions.
 
-### Current release-packaging direction (2026-10-26)
+### Historical release-packaging direction (2026-10-26)
 
-The owner has directed that the 2002 Ohio State and Miami (Florida) teams remain
-unpublished in game packaging when GitHub release builds are introduced. This
-supersedes treating the earlier “marked free” statement as permission to bundle
-them. Keep local charts intact but exclude both teams, historical provenance and
-rosters from public release archives/runtime bundles. Only the original fictional
-Cedar Valley and Harbor Tech samples are currently allowlisted for tracking and
-public game distribution. Do not package the whole local `seasons/` directory.
-Milestone 24 must inspect built artifacts, not rely on `.gitignore` alone.
+The owner directed on 2026-10-26 that the 2002 Ohio State and Miami (Florida)
+teams remain unpublished in game packaging when GitHub release builds were
+introduced. This superseded treating the earlier “marked free” statement as
+permission to bundle them. Keep local charts intact but exclude both teams,
+historical provenance and rosters from public release archives/runtime bundles.
+At that point only the original fictional Cedar Valley and Harbor Tech samples
+were allowlisted for tracking and public game distribution; later scoped cohort
+approvals recorded below superseded that initial sample-only scope only for
+their exact manifest-pinned files. Do not package the whole local `seasons/`
+directory. Milestone 24 must inspect built artifacts, not rely on `.gitignore`
+alone.
 
 ### Generated statistical outputs approved for Alpha 6 (2026-11-05)
 
@@ -212,3 +215,29 @@ Model and source limitations remain disclosed in the
 ## 1972 Big Eight charts and commentary rosters
 
 See the [1972 source credits and distribution scope](generated-charts-1972.md).
+
+## 1984 Big Eight aggregate charts
+
+The 1984 selection covers Colorado, Iowa State, Kansas, Kansas State, Missouri,
+Nebraska, Oklahoma and Oklahoma State. `release/manifest.json` does not pin this
+cohort: its 32 chart files and eight virtual-cell provenance CSVs remain
+local-only in the source checkout pending the owner's explicit publication
+approval. Do not commit or publish these files as approved material until that
+decision is recorded.
+The public-safe source pack
+[`tools/chartgen/sources/1984-source-pack.json`](../tools/chartgen/sources/1984-source-pack.json)
+records nine Sports Reference conference and school pages captured on
+2026-12-28, with HTTPS URLs and SHA-256 digests. Raw historical pages, tables,
+extraction reports and detailed audits remain excluded.
+
+The source facts are public team/opponent season aggregates and standings. The
+distribution basis is Bowl Bound's independently authored quantization,
+supplemental derivation and named special-teams priors, together with factual
+team identifiers and public aggregate values. This is not a license grant from
+Sports Reference or any school, and it does not assert clearance of
+source-access terms. No source expression, downloaded pages, play narratives,
+photos, logos, private benchmark charts, saves or detailed audits are included.
+These are aggregate approximations, not official charts, and no source
+organization, school or publisher endorses them. The pack's missingness list and
+the [1984 cohort guide](generated-charts.md#generated-1984-big-eight-cohort)
+record the source inconsistencies and modeled limits.

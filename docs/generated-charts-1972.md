@@ -9,9 +9,9 @@ Bowl Bound independently authored the chart model and encoded its results as
 gameplay tables. The offense play columns preserve the original run-first 1972
 shape built from team and opponent totals for the 28-game Big Eight round robin,
 with all eight schools at seven observed conference games. That source remains
-the basis for the preserved rushing and passing columns; DATA-074 did not
-replace those football facts with a modern pass mix or with fictional sample
-bytes. `scripts.calibrate_1972_charts` replays a generated, balanced panel with
+the basis for the preserved rushing and passing columns; the supplemental
+update did not replace those football facts with a modern pass mix or with
+fictional sample bytes. `scripts.calibrate_1972_charts` replays a generated, balanced panel with
 the real engine and baseline coaching and checks that the charts preserve the
 published relative team strength; it is a strength sanity check, not a replay of
 the 1972 schedule.
@@ -22,15 +22,19 @@ reports, Colorado Athletics, Iowa State Athletics, the Kansas–Missouri
 chart reviews informed presentation and model structure. Historical fit remains
 incomplete, and cell-level placement is modeled rather than measured.
 
-DATA-074 rebuilt the supplemental `B`/`QR`/`QT` columns and the special-teams
+The supplemental update rebuilt the `B`/`QR`/`QT` columns and the special-teams
 and PAT outcomes from real 1972 evidence plus the named
 `bb-1972-special-baseline-v1` prior. `scripts.audit_1972_charts` reads the
 published post-reversion standings from
 `tools/chartgen/sources/1972-scoring.json`; the scorer checks net mass-weighted
 offense yardage against conference win percentage.
 `scripts.calibrate_1972_charts` provides the stronger real-engine check and
-emits a public-safe summary. `tools.chartgen.rebuild_1972` regenerates
-them; `tools.chartgen.historical_supplemental` derives B/QR/QT from each team's
+emits a public-safe summary. These three entry points are compatibility
+wrappers over the shared pre-PBP pipeline (`docs/pre-pbp-charts.md` in the
+source checkout); the reviewed `tools/chartgen/sources/1972-source-pack.json`
+regenerates all 40 pinned chart and provenance files byte-for-byte through
+`scripts.pre_pbp_charts`.
+`tools.chartgen.historical_supplemental` derives B/QR/QT from each team's
 own encoded offense, and `tools.chartgen.sparse_special` fits the special-team
 and PAT columns. Colorado supplies season kicking and return aggregates; Iowa
 State supplies field-goal attempts and a kickoff-return average; Kansas and
@@ -39,9 +43,9 @@ Missouri supply one game's punting averages. A column is marked
 source. Missing team evidence uses the explicit shared prior, and average-only
 or attempts-only records are reported as partially modeled.
 
-DATA-073's field-goal floor remains in every column: one owner-directed `BK -7`
-and one `F - 7`. DATA-074 also adds the declared baseline spice rows (one punt
-block, one kickoff fumble, one return fumble, one return touchdown, and a
+The field-goal floor remains in every column: one owner-directed `BK -7` and
+one `F - 7`. The supplemental baseline also adds the declared spice rows (one
+punt block, one kickoff fumble, one return fumble, one return touchdown, and a
 procedure penalty where applicable). These are gameplay defaults, not measured
 1972 block, fumble, touchdown, or penalty rates. A measured source can increase
 the represented mishap mass; it never removes the floor. Generated cell

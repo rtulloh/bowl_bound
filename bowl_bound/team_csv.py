@@ -721,7 +721,7 @@ def team_from_files(
                     _parse_cell_at(z, prov["supplemental", c.value, "", r], "offense.csv", n),
                 )
             )
-    if not rec or rec != list(range(10, max(rec) + 1)) or not 10 <= max(rec) < 39:
+    if not rec or rec != list(range(10, max(rec) + 1)) or not 10 <= max(rec) <= 39:
         raise _err("offense.csv", 0, "invalid recovery range")
     de = []
     for n, row in enumerate(d, 2):

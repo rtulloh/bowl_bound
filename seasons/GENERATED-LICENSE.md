@@ -1,7 +1,14 @@
-# Generated 2007 statistical charts
+# Generated statistical charts
 
-The reviewed generated 2007 chart resources listed in `release/manifest.json`
-are offered under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+This notice covers the generated statistical chart resources listed in
+`release/manifest.json`. The sections below record each released cohort's
+sports-data attribution and grant limits, followed by a local-only 1984 cohort
+pending approval.
+
+## Generated 2007 cohort
+
+The reviewed generated 2007 chart resources are offered under
+[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 Copyright 2026 rtulloh for original chart encoding and modifications, to the
 extent copyright applies. This license does not cover separately licensed
 fictional samples or private imported charts.
@@ -39,15 +46,15 @@ statistical estimates use factual ESPN core API events and reviewed official
 gamebook corrections. Roster files contain factual names and explicit positions;
 each pair identifies its season-specific sources and coverage limits.
 
-DATA-073 refreshed the pinned 1972, 2002 and 2007 field-goal columns and the
-fictional samples. Every column gained one owner-directed `BK -7` and one
+A field-goal update refreshed the pinned 1972, 2002 and 2007 field-goal columns
+and the fictional samples. Every column gained one owner-directed `BK -7` and one
 `F - 7` gameplay row; in the 2002, 2007 and sample columns, explicit `NG`
 replaced numeric zero, while 1972 had no numeric-zero field-goal rows. This is
 a model/gameplay change, not new source expression, a measured block/fumble rate
 or broader rights.
 
-DATA-074 then rebuilt the 1972 supplemental `B`/`QR`/`QT` and special-teams
-columns. The published 1972 CSVs no longer inherit the fictional Cedar Valley
+A supplemental update then rebuilt the 1972 supplemental `B`/`QR`/`QT` and
+special-teams columns. The published 1972 CSVs no longer inherit the fictional Cedar Valley
 sample bytes: supplemental columns are derived from each team's own encoded
 offense, and special teams come from the sparse resolver plus the named
 `bb-1972-special-baseline-v1` prior. The public 1972 source facts are the
@@ -59,8 +66,8 @@ prior cohort. This is still a modeled reconstruction, not a measured 1972
 special-teams chart, and the grant above does not extend to any source
 narrative or private scan.
 
-DATA-075 then added one owner-directed `SOP` and one `BLP` gameplay row to each
-generated 2002/2007 Option column that lacked either branch. It changed 170
+An Option-floor update then added one owner-directed `SOP` and one `BLP` gameplay
+row to each generated 2002/2007 Option column that lacked either branch. It changed 170
 generated teams, preserved all source-supported branches and did not alter
 defense, special-teams or other play columns. These rows are gameplay defaults,
 not measured historical rates, and they do not broaden the rights described
@@ -78,3 +85,24 @@ No raw narratives, source pages/PDFs, biographies, logos, photos, private
 PDF-imported charts or detailed audits are included. No endorsement by ESPN,
 schools or the game publisher is implied. These are experimental statistical
 reconstructions, not official charts or a certification of historical accuracy.
+
+## Local-only 1984 Big Eight aggregate approximation
+
+The 40 generated 1984 chart and virtual-cell provenance files are not listed in
+`release/manifest.json` and are not included in release or browser bundles;
+they remain local-only pending the owner's explicit publication approval. The
+local charts are independently authored Bowl Bound encodings and model
+transformations of public sports-reference aggregate facts. Copyright 2026
+rtulloh for original encoding and modifications, to the extent copyright
+applies, is offered under CC BY 4.0 for those project-owned contributions once
+that approval is recorded. This does not assert a Sports Reference or school
+license grant or clear separate source-access terms. The 2007 SportsDataverse
+CC BY grant does not extend to this 1984 selection.
+
+The public-safe source pack
+`tools/chartgen/sources/1984-source-pack.json` records the nine captured HTTPS
+URLs, capture date 2026-12-28 and SHA-256 digests. Raw pages, tables, extraction
+reports, private logs and detailed audits remain excluded. The charts are
+aggregate approximations with named-prior kickoff and field-goal mishap
+defaults, disclosed source inconsistencies and no play-by-play evidence. No
+Sports Reference, school, NCAA or publisher endorsement is implied.
