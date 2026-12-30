@@ -26,6 +26,16 @@ Treat Paydirt as design input, not Bowl Bound authority: verify every reused ide
 against Bowl Bound rules, architecture and privacy requirements. Do not inherit
 NFL behavior, copy private team data or add a runtime dependency on Paydirt.
 
+### Use EverythingMemory as the project knowledge store
+
+Consult EverythingMemory before planning or changing work that may have prior
+decisions, findings or validation history. Record durable decisions,
+implementation and calibration outcomes, open risks and verification identities
+as concise records, and link evolving facts to earlier records instead of
+relying on chat history. Keep private charts, raw historical source data,
+credentials and ignored local audits out of memory; cite public-safe paths and
+digests only.
+
 ### Test-first behavior changes
 
 For every bug fix and new behavior:
