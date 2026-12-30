@@ -298,8 +298,15 @@ gain positive completion responses `(N)` on deep rows, and strong run defenses
 gain `(-1)`/`(-2)` run-loss cells. Each team also receives zero-mean
 per-column offsets across formations and plays plus a probability-centered row
 fan within each column, which keeps team strength while giving charts PBP-like
-weak spots and ratio of stops to big plays. The generation manifest records
-each team's style scores, archetype, expression counts and spread settings.
+weak spots and ratio of stops to big plays. Formation E (`Pass prevent
+(long)`) overrides its pass offset by play so Screen/Sprint Out stay leaky
+while Boot-leg/Drop Back become the strongest pass columns. The 1984 policy
+also applies an opt-in stop floor: any formation/play column with no defensive
+priority stop gets `BLACK` (pass) or `(-1)` (rush) in an available row,
+alternating rows 5/4 before falling back to 3-1 and preserving response blocks
+and specials. Plain `-N` is additive and does not satisfy the floor. The
+generation manifest records each team's style scores, archetype, expression
+counts, stop-floor usage and spread settings.
 
 The pack discloses its source inconsistencies rather than silently correcting
 them: standings list 12 overall games for Nebraska, Oklahoma and Oklahoma State
@@ -312,12 +319,13 @@ variation, supplemental allocation and special-team shapes are modeled.
 The declared calibration uses 14 generated games per team with balanced
 schedules and baseline coaching. Eight training seeds (448 games) produced
 Spearman correlations of 0.909 for conference win percentage, 0.905 for points
-for and 0.952 for points against, with cohort MAE of 4.43 points for and 4.04
-points against. Four unused validation seeds (224 games) produced 0.909, 0.905
-and 0.922 against the declared thresholds of 0.70, 0.80 and 0.80, with cohort
-MAE of 4.45 and 3.88. Both panels pass. Residuals are not hidden: Nebraska and
-Oklahoma State are over-scored by roughly 7-11 points per game while Colorado
-concedes roughly 10-12 points per game above its source target.
+for and 0.905 for points against, with cohort MAE of 2.81 points for and 1.62
+points against. Four unused validation seeds (224 games) produced 0.909, 0.929
+and 0.905 against the declared thresholds of 0.70, 0.80 and 0.80, with cohort
+MAE of 3.01 and 1.66. Both panels pass. Residuals are not hidden: Iowa State and
+Nebraska concede roughly 3-4 points per game above their source targets, while
+Oklahoma State is over-scored by roughly 5 points per game and Colorado is
+under-scored by roughly 3-4 points per game.
 The balanced panel measures relative strength and scoring shape; it is not the
 1984 schedule and does not establish exact team-level fit. The public-safe
 calibration report is `release/calibration/1984-big-eight.json` in the source

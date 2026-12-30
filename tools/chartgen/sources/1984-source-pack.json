@@ -268,11 +268,79 @@
           "row_value_limit": 8,
           "black_base": 3,
           "black_scale": 35.0,
-          "response_threshold": 0.05,
-          "response_scale": 60.0,
-          "response_yard_spread": 2.0,
+          "response_tiers": [
+            {
+              "max_pass_strength": -0.25,
+              "inclusive": true,
+              "rows": [
+                4,
+                5
+              ],
+              "value_bands": [
+                {
+                  "row": 4,
+                  "floor": 6,
+                  "ceiling": 12
+                },
+                {
+                  "row": 5,
+                  "floor": 16,
+                  "ceiling": 22
+                }
+              ]
+            },
+            {
+              "max_pass_strength": -0.14,
+              "inclusive": true,
+              "rows": [
+                4
+              ],
+              "value_bands": [
+                {
+                  "row": 4,
+                  "floor": 6,
+                  "ceiling": 12
+                }
+              ]
+            },
+            {
+              "max_pass_strength": -0.10,
+              "inclusive": false,
+              "rows": [
+                5
+              ],
+              "value_bands": [
+                {
+                  "row": 5,
+                  "floor": 6,
+                  "ceiling": 12
+                }
+              ]
+            }
+          ],
+          "response_column_offsets": [
+            {
+              "play": 6,
+              "offset": -1.5
+            },
+            {
+              "play": 7,
+              "offset": -0.5
+            },
+            {
+              "play": 8,
+              "offset": 0.5
+            },
+            {
+              "play": 9,
+              "offset": 1.5
+            }
+          ],
+          "response_completion_yards_reference": 14.0,
+          "response_completion_yards_scale": 1.0,
+          "response_jitter": 0.75,
           "response_floor": 4,
-          "response_ceiling": 20,
+          "response_ceiling": 28,
           "interception_scale": 4.0,
           "qt_base": 2,
           "qt_scale": 2.0,
@@ -307,7 +375,13 @@
           },
           "E": {
             "rush": -0.4,
-            "pass": 0.4
+            "pass": 0.4,
+            "plays": {
+              "6": 0.6,
+              "7": 0.4,
+              "8": -2.4,
+              "9": -2.8
+            }
           },
           "F": {
             "rush": 0.2,
@@ -345,8 +419,14 @@
         5,
         4
       ],
+      "defense_pass_spill_rows": [
+        3,
+        2,
+        1
+      ],
       "defense_coverage_response": true,
       "defense_run_loss_response": true,
+      "defense_required_stop_per_play": true,
       "defense_run_loss_tokens": [
         "(-1)",
         "(-2)"

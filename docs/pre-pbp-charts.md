@@ -64,10 +64,23 @@ strength scores from the same opponent rates and a reporting archetype
 reporting; chart expression uses the continuous scores. Coverage cells
 (`BLACK`), interceptions (`INT 0`), sack/scramble tokens, breakaways and
 fumbles scale with defensive strength and the declared rates. Weak pass
-defenses gain positive
-completion responses (`(N)`) on the deep pass rows, strong run defenses gain
-`(-1)`/`(-2)` run-loss cells, and rows 4-5 carry a wider big-play row fan than
-rows 1-3.
+defenses select a `(N)` response block from `response_tiers`: the tiers are
+ordered from weakest to strongest by `max_pass_strength`, each declares an
+`inclusive` ceiling and the full dice rows to reserve, and the 1984 pack maps
+pass strength at or below -0.25 to rows 4-5, at or below -0.14 to row 4, and
+below -0.10 to row 5. Selected response rows are reserved across every
+formation and pass play before other pass specials are placed; pass specials
+prefer `defense_special_rows` and spill through `defense_pass_spill_rows`
+when a response block consumes those rows. Each tier declares the
+`value_bands` for its reserved rows: a rows 4-5 block uses a short row-4 band
+and longer row-5 band, while a standalone row-4 or row-5 block uses the short
+band. Values are scaled by completion yards against
+`response_completion_yards_reference` through
+`response_completion_yards_scale`, adjusted by per-play
+`response_column_offsets` and deterministic per-formation/play
+`response_jitter`, and clamped to `response_floor`/`response_ceiling`.
+Strong run defenses keep their `(-1)`/`(-2)` run-loss cells, and rows 4-5
+carry a wider big-play row fan than rows 1-3.
 
 Each team also receives deterministic per-column offsets (one per formation and
 play) centered to zero separately for rush and pass, so the team mean strength
@@ -78,6 +91,28 @@ named knobs are `column_spread`, `column_spread_clip`,
 `column_adjustment_limit`, `row_spread`, `row_big_play_spread` and
 `row_value_limit`. Each generation receipt records the style scores, archetype,
 expression counts and spread settings so the modeled intent can be inspected.
+
+Formation offsets may include a `plays` mapping keyed by play number (`"1"`
+through `"9"`) that overrides the family offset for that column. The 1984 pack
+uses this for formation E (`Pass prevent (long)`): Screen and Sprint Out use
+`+0.6`/`+0.4`, while Boot-leg and Drop Back use `-2.4`/`-2.8`, so E is leaky
+against short passes and a genuine long-pass prevent. The 1972 reviewed
+profile does not use aggregate formation offsets and remains byte-identical.
+
+`defense_required_stop_per_play` is an opt-in policy knob (default `false`;
+enabled in the 1984 pack). After chart expression, each formation/play column
+is checked for a defensive priority stop: `BLACK`, `QT`, `INT*`, a fumble `F`
+(with or without a signed distance), or a parenthesized/bracketed negative
+`(-N)`/`[-N]`. Plain `-N` is additive in the Priority Chart and is not a stop.
+If none exists, the floor injects `BLACK` for a pass column or the first
+configured run-loss token (`(-1)`) for a rush column. Placement deterministically
+alternates low-probability rows 5 and 4, then falls back through 3, 2, 1 while
+skipping existing overrides; a column with no available row raises rather than
+overwriting a response block or special. The receipt records
+`defense_expression.stop_floor` and increments `BLACK`/`run_loss` counts. This
+guarantees a non-zero priority stop chance without rewriting response blocks or
+specials; 1984 injections range from 29 (Nebraska/Oklahoma State) to 48
+(Colorado/Iowa State) cells.
 
 ## Commands
 

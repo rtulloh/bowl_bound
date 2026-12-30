@@ -61,7 +61,7 @@
     "training": {
       "comparison": {
         "correlations": {
-          "points_against_pg": 0.9523809523809523,
+          "points_against_pg": 0.9047619047619048,
           "points_for_pg": 0.9047619047619048,
           "win_pct": 0.9092412093166349
         },
@@ -69,8 +69,8 @@
         "games_per_team": 14,
         "interpretation": "Generated balanced schedules with baseline coaching; a coarse team-strength sanity check, not a historical schedule fit.",
         "mae": {
-          "points_against_pg": 4.036607142857143,
-          "points_for_pg": 4.433928571428572
+          "points_against_pg": 1.6216517857142858,
+          "points_for_pg": 2.8145089285714286
         },
         "passed": true,
         "schema_version": 1,
@@ -78,16 +78,16 @@
         "seasons": 8,
         "teams": {
           "Colorado": {
-            "residual_pa_pg": 11.480357142857144,
-            "residual_pf_pg": -1.4571428571428573,
+            "residual_pa_pg": 1.033928571428568,
+            "residual_pf_pg": -4.144642857142857,
             "sim": {
               "games": 112,
-              "losses": 106,
-              "points_against_pg": 44.580357142857146,
-              "points_for_pg": 14.142857142857142,
+              "losses": 101,
+              "points_against_pg": 34.13392857142857,
+              "points_for_pg": 11.455357142857142,
               "ties": 0,
-              "win_pct": 0.05357142857142857,
-              "wins": 6
+              "win_pct": 0.09821428571428571,
+              "wins": 11
             },
             "source": {
               "conf_losses": 6,
@@ -106,16 +106,16 @@
             }
           },
           "Iowa State": {
-            "residual_pa_pg": 4.2785714285714285,
-            "residual_pf_pg": 0.6517857142857135,
+            "residual_pa_pg": 3.2160714285714285,
+            "residual_pf_pg": -1.8482142857142865,
             "sim": {
               "games": 112,
-              "losses": 83,
-              "points_against_pg": 28.178571428571427,
-              "points_for_pg": 14.151785714285714,
-              "ties": 2,
-              "win_pct": 0.25,
-              "wins": 27
+              "losses": 88,
+              "points_against_pg": 27.116071428571427,
+              "points_for_pg": 11.651785714285714,
+              "ties": 0,
+              "win_pct": 0.21428571428571427,
+              "wins": 24
             },
             "source": {
               "conf_losses": 5,
@@ -134,16 +134,16 @@
             }
           },
           "Kansas": {
-            "residual_pa_pg": 2.917857142857141,
-            "residual_pf_pg": 5.039285714285715,
+            "residual_pa_pg": -1.2964285714285744,
+            "residual_pf_pg": 2.6285714285714263,
             "sim": {
               "games": 112,
-              "losses": 62,
-              "points_against_pg": 30.017857142857142,
-              "points_for_pg": 24.839285714285715,
-              "ties": 3,
-              "win_pct": 0.4330357142857143,
-              "wins": 47
+              "losses": 59,
+              "points_against_pg": 25.803571428571427,
+              "points_for_pg": 22.428571428571427,
+              "ties": 2,
+              "win_pct": 0.4642857142857143,
+              "wins": 51
             },
             "source": {
               "conf_losses": 3,
@@ -162,16 +162,16 @@
             }
           },
           "Kansas State": {
-            "residual_pa_pg": 3.9017857142857153,
-            "residual_pf_pg": 5.432142857142857,
+            "residual_pa_pg": 1.2857142857142847,
+            "residual_pf_pg": 1.0749999999999993,
             "sim": {
               "games": 112,
-              "losses": 75,
-              "points_against_pg": 33.901785714285715,
-              "points_for_pg": 22.232142857142858,
-              "ties": 2,
-              "win_pct": 0.32142857142857145,
-              "wins": 35
+              "losses": 81,
+              "points_against_pg": 31.285714285714285,
+              "points_for_pg": 17.875,
+              "ties": 0,
+              "win_pct": 0.2767857142857143,
+              "wins": 31
             },
             "source": {
               "conf_losses": 4,
@@ -190,15 +190,15 @@
             }
           },
           "Missouri": {
-            "residual_pa_pg": 2.198214285714286,
-            "residual_pf_pg": -0.43214285714285694,
+            "residual_pa_pg": -1.3464285714285715,
+            "residual_pf_pg": -2.3160714285714263,
             "sim": {
               "games": 112,
-              "losses": 61,
-              "points_against_pg": 29.598214285714285,
-              "points_for_pg": 27.767857142857142,
-              "ties": 1,
-              "win_pct": 0.45089285714285715,
+              "losses": 59,
+              "points_against_pg": 26.053571428571427,
+              "points_for_pg": 25.883928571428573,
+              "ties": 3,
+              "win_pct": 0.45982142857142855,
               "wins": 50
             },
             "source": {
@@ -218,16 +218,16 @@
             }
           },
           "Nebraska": {
-            "residual_pa_pg": 3.944642857142858,
-            "residual_pf_pg": 8.021428571428572,
+            "residual_pa_pg": 3.2214285714285715,
+            "residual_pf_pg": 2.4053571428571487,
             "sim": {
               "games": 112,
-              "losses": 9,
-              "points_against_pg": 13.544642857142858,
-              "points_for_pg": 40.32142857142857,
-              "ties": 2,
-              "win_pct": 0.9107142857142857,
-              "wins": 101
+              "losses": 15,
+              "points_against_pg": 12.821428571428571,
+              "points_for_pg": 34.705357142857146,
+              "ties": 1,
+              "win_pct": 0.8616071428571429,
+              "wins": 96
             },
             "source": {
               "conf_losses": 1,
@@ -246,15 +246,15 @@
             }
           },
           "Oklahoma": {
-            "residual_pa_pg": 2.5232142857142854,
-            "residual_pf_pg": 3.4017857142857153,
+            "residual_pa_pg": 0.9785714285714295,
+            "residual_pf_pg": 2.991071428571427,
             "sim": {
               "games": 112,
-              "losses": 30,
-              "points_against_pg": 16.223214285714285,
-              "points_for_pg": 28.901785714285715,
-              "ties": 0,
-              "win_pct": 0.7321428571428571,
+              "losses": 28,
+              "points_against_pg": 14.678571428571429,
+              "points_for_pg": 28.491071428571427,
+              "ties": 2,
+              "win_pct": 0.7410714285714286,
               "wins": 82
             },
             "source": {
@@ -274,16 +274,16 @@
             }
           },
           "Oklahoma State": {
-            "residual_pa_pg": 1.0482142857142858,
-            "residual_pf_pg": 11.035714285714285,
+            "residual_pa_pg": -0.5946428571428584,
+            "residual_pf_pg": 5.107142857142858,
             "sim": {
               "games": 112,
-              "losses": 16,
-              "points_against_pg": 13.348214285714286,
-              "points_for_pg": 37.035714285714285,
-              "ties": 2,
-              "win_pct": 0.8482142857142857,
-              "wins": 94
+              "losses": 13,
+              "points_against_pg": 11.705357142857142,
+              "points_for_pg": 31.107142857142858,
+              "ties": 0,
+              "win_pct": 0.8839285714285714,
+              "wins": 99
             },
             "source": {
               "conf_losses": 2,
@@ -328,16 +328,16 @@
     "validation": {
       "comparison": {
         "correlations": {
-          "points_against_pg": 0.9221722216732094,
-          "points_for_pg": 0.9047619047619048,
+          "points_against_pg": 0.9047619047619048,
+          "points_for_pg": 0.9285714285714286,
           "win_pct": 0.9092412093166349
         },
         "failures": [],
         "games_per_team": 14,
         "interpretation": "Generated balanced schedules with baseline coaching; a coarse team-strength sanity check, not a historical schedule fit.",
         "mae": {
-          "points_against_pg": 3.880357142857143,
-          "points_for_pg": 4.451785714285714
+          "points_against_pg": 1.6629464285714288,
+          "points_for_pg": 3.0120535714285714
         },
         "passed": true,
         "schema_version": 1,
@@ -345,16 +345,16 @@
         "seasons": 4,
         "teams": {
           "Colorado": {
-            "residual_pa_pg": 9.774999999999999,
-            "residual_pf_pg": -2.189285714285713,
+            "residual_pa_pg": -0.2607142857142861,
+            "residual_pf_pg": -2.635714285714286,
             "sim": {
               "games": 56,
-              "losses": 54,
-              "points_against_pg": 42.875,
-              "points_for_pg": 13.410714285714286,
-              "ties": 0,
-              "win_pct": 0.03571428571428571,
-              "wins": 2
+              "losses": 45,
+              "points_against_pg": 32.839285714285715,
+              "points_for_pg": 12.964285714285714,
+              "ties": 2,
+              "win_pct": 0.17857142857142858,
+              "wins": 9
             },
             "source": {
               "conf_losses": 6,
@@ -373,16 +373,16 @@
             }
           },
           "Iowa State": {
-            "residual_pa_pg": 4.885714285714286,
-            "residual_pf_pg": 0.7321428571428577,
+            "residual_pa_pg": 3.832142857142859,
+            "residual_pf_pg": -3.3928571428571423,
             "sim": {
               "games": 56,
-              "losses": 44,
-              "points_against_pg": 28.785714285714285,
-              "points_for_pg": 14.232142857142858,
-              "ties": 0,
-              "win_pct": 0.21428571428571427,
-              "wins": 12
+              "losses": 49,
+              "points_against_pg": 27.732142857142858,
+              "points_for_pg": 10.107142857142858,
+              "ties": 2,
+              "win_pct": 0.10714285714285714,
+              "wins": 5
             },
             "source": {
               "conf_losses": 5,
@@ -401,16 +401,16 @@
             }
           },
           "Kansas": {
-            "residual_pa_pg": 2.2214285714285715,
-            "residual_pf_pg": 4.753571428571426,
+            "residual_pa_pg": -1.832142857142859,
+            "residual_pf_pg": 2.7892857142857146,
             "sim": {
               "games": 56,
-              "losses": 32,
-              "points_against_pg": 29.321428571428573,
-              "points_for_pg": 24.553571428571427,
-              "ties": 2,
-              "win_pct": 0.4107142857142857,
-              "wins": 22
+              "losses": 30,
+              "points_against_pg": 25.267857142857142,
+              "points_for_pg": 22.589285714285715,
+              "ties": 1,
+              "win_pct": 0.45535714285714285,
+              "wins": 25
             },
             "source": {
               "conf_losses": 3,
@@ -429,16 +429,16 @@
             }
           },
           "Kansas State": {
-            "residual_pa_pg": 5.160714285714285,
-            "residual_pf_pg": 5.539285714285715,
+            "residual_pa_pg": -0.14285714285714235,
+            "residual_pf_pg": 3.0749999999999993,
             "sim": {
               "games": 56,
-              "losses": 38,
-              "points_against_pg": 35.160714285714285,
-              "points_for_pg": 22.339285714285715,
-              "ties": 1,
-              "win_pct": 0.3125,
-              "wins": 17
+              "losses": 33,
+              "points_against_pg": 29.857142857142858,
+              "points_for_pg": 19.875,
+              "ties": 4,
+              "win_pct": 0.375,
+              "wins": 19
             },
             "source": {
               "conf_losses": 4,
@@ -457,16 +457,16 @@
             }
           },
           "Missouri": {
-            "residual_pa_pg": 1.207142857142859,
-            "residual_pf_pg": -0.39642857142857224,
+            "residual_pa_pg": -1.3642857142857139,
+            "residual_pf_pg": -3.4142857142857146,
             "sim": {
               "games": 56,
-              "losses": 27,
-              "points_against_pg": 28.607142857142858,
-              "points_for_pg": 27.803571428571427,
-              "ties": 0,
-              "win_pct": 0.5178571428571429,
-              "wins": 29
+              "losses": 28,
+              "points_against_pg": 26.035714285714285,
+              "points_for_pg": 24.785714285714285,
+              "ties": 1,
+              "win_pct": 0.49107142857142855,
+              "wins": 27
             },
             "source": {
               "conf_losses": 4,
@@ -485,16 +485,16 @@
             }
           },
           "Nebraska": {
-            "residual_pa_pg": 3.882142857142858,
-            "residual_pf_pg": 7.271428571428572,
+            "residual_pa_pg": 3.5250000000000004,
+            "residual_pf_pg": 2.7357142857142875,
             "sim": {
               "games": 56,
-              "losses": 3,
-              "points_against_pg": 13.482142857142858,
-              "points_for_pg": 39.57142857142857,
+              "losses": 5,
+              "points_against_pg": 13.125,
+              "points_for_pg": 35.035714285714285,
               "ties": 1,
-              "win_pct": 0.9375,
-              "wins": 52
+              "win_pct": 0.9017857142857143,
+              "wins": 50
             },
             "source": {
               "conf_losses": 1,
@@ -513,16 +513,16 @@
             }
           },
           "Oklahoma": {
-            "residual_pa_pg": 2.7285714285714278,
-            "residual_pf_pg": 4.214285714285715,
+            "residual_pa_pg": -0.14642857142857046,
+            "residual_pf_pg": 1.053571428571427,
             "sim": {
               "games": 56,
-              "losses": 13,
-              "points_against_pg": 16.428571428571427,
-              "points_for_pg": 29.714285714285715,
+              "losses": 16,
+              "points_against_pg": 13.553571428571429,
+              "points_for_pg": 26.553571428571427,
               "ties": 1,
-              "win_pct": 0.7589285714285714,
-              "wins": 42
+              "win_pct": 0.7053571428571429,
+              "wins": 39
             },
             "source": {
               "conf_losses": 1,
@@ -541,16 +541,16 @@
             }
           },
           "Oklahoma State": {
-            "residual_pa_pg": 1.182142857142857,
-            "residual_pf_pg": 10.517857142857146,
+            "residual_pa_pg": 2.1999999999999993,
+            "residual_pf_pg": 5.0,
             "sim": {
               "games": 56,
-              "losses": 10,
-              "points_against_pg": 13.482142857142858,
-              "points_for_pg": 36.517857142857146,
-              "ties": 1,
-              "win_pct": 0.8125,
-              "wins": 45
+              "losses": 12,
+              "points_against_pg": 14.5,
+              "points_for_pg": 31.0,
+              "ties": 0,
+              "win_pct": 0.7857142857142857,
+              "wins": 44
             },
             "source": {
               "conf_losses": 2,
@@ -593,7 +593,7 @@
   "schema_version": 1,
   "season": 1984,
   "source_identity": {
-    "catalog_sha256": "c62c987d1e3dd9bbf692f4731fef72048e2c13dd56a0857dfb41bdc656c4185f",
+    "catalog_sha256": "8563829e85abbaf28b1bb7b379785544d561affb08acf051fe9786ce67de3c61",
     "code": {
       "bowl_bound/__init__.py": "c11eb9e6ef6ce506768f5e8b3a1fbd310ec9e26090aa620c7f58c131754e482b",
       "bowl_bound/__main__.py": "165645fcad27942647105a289e0f951da5bdaff4f8048129d5fc5cf60c9cad36",
@@ -673,7 +673,7 @@
       "tools/chartgen/option_floor.py": "6b69913ac186dec864acce82337b7e02b24763780b3239b0b0f09a627b4f7103",
       "tools/chartgen/optional_flags.py": "3153c6cac9764cfe3e79309f129f75f97b97465b9bfdfbd815275d5587cd390c",
       "tools/chartgen/pre_pbp.py": "1ac663abf4696070152088abd597034403216e83f12de5eba06808ee34246b17",
-      "tools/chartgen/pre_pbp_aggregate.py": "5eebc0295230e7c0c29f82f3a8d0dc125d85d75dcf8047126f2872a746b6e9f9",
+      "tools/chartgen/pre_pbp_aggregate.py": "b73b464cd8fcf741b7b5f248bfc7b3a717acb49fbb9eeb96c5cbd78aa5502e59",
       "tools/chartgen/prepare.py": "32fd80e56de89b70893c33a2d110cf14a5304226c5dd37f5a1c0d33f89009a32",
       "tools/chartgen/primary_fumbles.py": "3429385ce8c93ad7d9397c4cbe588f0d8dcb10a7a4269aa0e5016d16620a1a39",
       "tools/chartgen/private_bundle.py": "d045df18202e11b79357e2f12fbc41ba0ab5b154c4624442a373dd8a67d5f60f",
@@ -700,6 +700,6 @@
     },
     "inputs": {},
     "path": "1984-source-pack.json",
-    "sha256": "b6b2887c6c09917ea85243cc564659ac7be11c96cb77eaf7425649c266cb25f1"
+    "sha256": "84698bfdaeedda2925336247298841773afcb6ab175fdbfcd4e8479a147f4001"
   }
 }

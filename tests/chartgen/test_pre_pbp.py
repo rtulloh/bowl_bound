@@ -573,12 +573,12 @@ def test_strong_pass_defense_resembles_pbp_coverage_and_weak_gets_responses() ->
 
     def pass_row4_mean(defense):
         values = [
-            int(token)
+            int(token.strip("()"))
             for formation in defense.values()
             for row, plays in formation.items()
             if row == 4
             for play, token in plays.items()
-            if play.value >= 6 and re.fullmatch(r"[+-]?\d+", token)
+            if play.value >= 6 and re.fullmatch(r"[+-]?\d+|\(\d+\)", token)
         ]
         return sum(values) / len(values)
 
@@ -590,23 +590,498 @@ def test_strong_pass_defense_resembles_pbp_coverage_and_weak_gets_responses() ->
     assert pass_row4_mean(strong.defense) < pass_row4_mean(weak.defense) - 1.0
 
 
+def test_formation_play_offsets_override_pass_family_offset() -> None:
+    from bowl_bound.models import Defense, Play
+    from tools.chartgen.pre_pbp_aggregate import build_aggregate_tokens
+
+    pack = load_source_pack(PACK_1984, repository_root=ROOT)
+    priors = deepcopy(pack.aggregate_priors)
+    defense = priors["defense"]
+    defense["formation_family_offsets"]["E"]["plays"] = {
+        "6": 4.0,
+        "7": 4.0,
+        "8": -4.0,
+        "9": -4.0,
+    }
+    expression = defense["expression"]
+    expression["column_spread"] = 0.0
+    expression["row_spread"] = 0.0
+    expression["row_big_play_spread"] = 0.0
+    defense["row_jitter"] = 0.0
+    expression["black_base"] = 0
+    expression["black_scale"] = 0.0
+    expression["interception_scale"] = 0.0
+    expression["qt_base"] = 0
+    expression["qt_scale"] = 0.0
+    expression["qr_base"] = 0
+    expression["pass_breakaway_base"] = 0
+    expression["pass_breakaway_scale"] = 0.0
+    expression["response_tiers"] = []
+    policy = deepcopy(pack.aggregate_policy)
+    policy["defense_coverage_response"] = False
+    policy["defense_required_stop_per_play"] = False
+
+    tokens = build_aggregate_tokens(
+        season=pack.season,
+        team_name="Kansas State",
+        aggregate=pack.teams["Kansas State"]["aggregate"],
+        priors=priors,
+        policy=policy,
+    )
+
+    def e_values(play: Play) -> list[int]:
+        return [int(tokens.defense[Defense.E][row][play]) for row in range(1, 6)]
+
+    assert max(e_values(Play.EIGHT)) < min(e_values(Play.SIX)) - 4
+    assert max(e_values(Play.NINE)) < min(e_values(Play.SEVEN)) - 4
+
+
+def test_1984_formations_always_have_a_defensive_stop_per_play() -> None:
+    from tools.chartgen.pre_pbp_aggregate import build_aggregate_tokens
+
+    def is_stop(token: str) -> bool:
+        token = token.strip().rstrip("*")
+        if not token:
+            return False
+        if token in {"BLACK", "QT"} or token.startswith("INT"):
+            return True
+        if token == "F" or token.startswith(("F ", "F+", "F-")):
+            return True
+        if (token.startswith("(") and token.endswith(")")) or (
+            token.startswith("[") and token.endswith("]")
+        ):
+            try:
+                return int(token[1:-1]) < 0
+            except ValueError:
+                return False
+        return False
+
+    pack = load_source_pack(PACK_1984, repository_root=ROOT)
+    no_floor_policy = deepcopy(pack.aggregate_policy)
+    no_floor_policy["defense_required_stop_per_play"] = False
+    for team_name, record in pack.teams.items():
+        baseline = build_aggregate_tokens(
+            season=pack.season,
+            team_name=team_name,
+            aggregate=record["aggregate"],
+            priors=pack.aggregate_priors,
+            policy=no_floor_policy,
+        )
+        tokens = build_aggregate_tokens(
+            season=pack.season,
+            team_name=team_name,
+            aggregate=record["aggregate"],
+            priors=pack.aggregate_priors,
+            policy=pack.aggregate_policy,
+        )
+        for formation, rows in tokens.defense.items():
+            for play in rows[1]:
+                assert any(is_stop(rows[row][play]) for row in range(1, 6)), (
+                    team_name,
+                    formation.value,
+                    play.name,
+                    [rows[row][play] for row in range(1, 6)],
+                )
+        unstopped = sum(
+            1
+            for formation_rows in baseline.defense.values()
+            for play in formation_rows[1]
+            if not any(is_stop(formation_rows[row][play]) for row in range(1, 6))
+        )
+        summary = tokens.defense_expression["stop_floor"]
+        counts = tokens.defense_expression["counts"]
+        baseline_counts = baseline.defense_expression["counts"]
+        assert summary["cells"] == summary["pass"] + summary["run"] == unstopped
+        assert counts.get("run_loss", 0) == baseline_counts.get("run_loss", 0) + summary["run"]
+        assert counts.get("BLACK", 0) == baseline_counts.get("BLACK", 0) + summary["pass"]
+        floor_rows = {
+            row
+            for formation in tokens.defense
+            for play in tokens.defense[formation][1]
+            for row in range(1, 6)
+            if tokens.defense[formation][row][play] != baseline.defense[formation][row][play]
+        }
+        assert {4, 5} <= floor_rows
+
+
+def test_kansas_state_e_prevents_long_passes() -> None:
+    from bowl_bound.models import Defense, Play
+    from tools.chartgen.pre_pbp_aggregate import build_aggregate_tokens
+
+    def is_stop(token: str) -> bool:
+        token = token.strip().rstrip("*")
+        if not token:
+            return False
+        if token in {"BLACK", "QT"} or token.startswith("INT"):
+            return True
+        if token == "F" or token.startswith(("F ", "F+", "F-")):
+            return True
+        if (token.startswith("(") and token.endswith(")")) or (
+            token.startswith("[") and token.endswith("]")
+        ):
+            try:
+                return int(token[1:-1]) < 0
+            except ValueError:
+                return False
+        return False
+
+    pack = load_source_pack(PACK_1984, repository_root=ROOT)
+    tokens = build_aggregate_tokens(
+        season=pack.season,
+        team_name="Kansas State",
+        aggregate=pack.teams["Kansas State"]["aggregate"],
+        priors=pack.aggregate_priors,
+        policy=pack.aggregate_policy,
+    )
+    e_rows = tokens.defense[Defense.E]
+
+    for play in (Play.EIGHT, Play.NINE):
+        column = [e_rows[row][play] for row in range(1, 6)]
+        assert any(is_stop(token) for token in column), (play.name, column)
+        numeric = [int(token) for token in column if re.fullmatch(r"[+-]?\d+", token)]
+        assert numeric and sum(numeric) / len(numeric) < 0.0
+
+    short_means = []
+    for play in (Play.SIX, Play.SEVEN):
+        numeric = [
+            int(e_rows[row][play])
+            for row in range(1, 6)
+            if re.fullmatch(r"[+-]?\d+", e_rows[row][play])
+        ]
+        assert numeric
+        short_means.append(sum(numeric) / len(numeric))
+    long_means = []
+    for play in (Play.EIGHT, Play.NINE):
+        numeric = [
+            int(e_rows[row][play])
+            for row in range(1, 6)
+            if re.fullmatch(r"[+-]?\d+", e_rows[row][play])
+        ]
+        assert numeric
+        long_means.append(sum(numeric) / len(numeric))
+    assert all(mean_value < short_means[0] - 2.0 for mean_value in long_means)
+    assert sum(long_means) / len(long_means) < sum(short_means) / len(short_means) - 2.0
+
+
+def test_defense_stop_tokens_match_priority_chart_semantics() -> None:
+    from tools.chartgen.pre_pbp_aggregate import _is_defensive_stop
+
+    assert _is_defensive_stop("BLACK")
+    assert _is_defensive_stop("QT")
+    assert _is_defensive_stop("INT 0")
+    assert _is_defensive_stop("F")
+    assert _is_defensive_stop("F - 7")
+    assert _is_defensive_stop("F-2")
+    assert _is_defensive_stop("F+0")
+    assert _is_defensive_stop("F-DS")
+    assert _is_defensive_stop("(-1)")
+    assert _is_defensive_stop("[-2]")
+    assert not _is_defensive_stop("-1")
+    assert not _is_defensive_stop("0")
+    assert not _is_defensive_stop("(B)")
+    assert not _is_defensive_stop("(8)")
+    assert not _is_defensive_stop("QR")
+
+
+def test_stop_floor_rejects_columns_with_no_available_row() -> None:
+    from tools.chartgen.pre_pbp_aggregate import build_aggregate_tokens
+
+    pack = load_source_pack(PACK_1984, repository_root=ROOT)
+    priors = deepcopy(pack.aggregate_priors)
+    expression = priors["defense"]["expression"]
+    expression["response_tiers"] = [
+        {
+            "max_pass_strength": 5.0,
+            "inclusive": True,
+            "rows": [1, 2, 3, 4, 5],
+            "value_bands": [{"row": row, "floor": 6, "ceiling": 12} for row in range(1, 6)],
+        }
+    ]
+
+    with pytest.raises(ValueError, match="stop floor"):
+        build_aggregate_tokens(
+            season=pack.season,
+            team_name="Colorado",
+            aggregate=pack.teams["Colorado"]["aggregate"],
+            priors=priors,
+            policy=pack.aggregate_policy,
+        )
+
+
+def test_pass_response_tiers_reserve_full_deep_rows_and_spill_specials() -> None:
+    from bowl_bound.models import Play
+    from tools.chartgen.pre_pbp_aggregate import build_aggregate_tokens
+
+    pack = load_source_pack(PACK_1984, repository_root=ROOT)
+    pass_special_types = set(pack.aggregate_policy["defense_pass_special_types"])
+    policy = deepcopy(pack.aggregate_policy)
+    policy["defense_required_stop_per_play"] = False
+    expected_rows = {
+        "Colorado": {4, 5},
+        "Iowa State": {4},
+        "Missouri": {5},
+        "Kansas": set(),
+        "Nebraska": set(),
+    }
+
+    for team_name, expected in expected_rows.items():
+        tokens = build_aggregate_tokens(
+            season=pack.season,
+            team_name=team_name,
+            aggregate=pack.teams[team_name]["aggregate"],
+            priors=pack.aggregate_priors,
+            policy=policy,
+        )
+        responses = [
+            (formation, row, play, token)
+            for formation, rows in tokens.defense.items()
+            for row, plays in rows.items()
+            for play, token in plays.items()
+            if play.value >= 6 and re.fullmatch(r"\(\d+\)", token)
+        ]
+        response_rows = {row for _formation, row, _play, _token in responses}
+        response_cells = {(formation, row, play) for formation, row, play, _token in responses}
+
+        assert response_rows == expected
+        assert len(responses) == 24 * len(expected)
+        assert tokens.defense_expression["counts"].get("(N)", 0) == len(responses)
+        for row in expected:
+            expected_cells = {
+                (formation, row, play)
+                for formation in tokens.defense
+                for play in Play
+                if play.value >= 6
+            }
+            assert expected_cells <= response_cells
+
+        pass_specials = [
+            (formation, row, play, token)
+            for formation, rows in tokens.defense.items()
+            for row, plays in rows.items()
+            for play, token in plays.items()
+            if play.value >= 6 and token in pass_special_types
+        ]
+        if expected == {4, 5}:
+            assert all(row == 3 for _formation, row, _play, _token in pass_specials)
+        elif expected == {4}:
+            assert all(row == 5 for _formation, row, _play, _token in pass_specials)
+        elif expected == {5}:
+            assert all(row == 4 for _formation, row, _play, _token in pass_specials)
+
+
+def test_pass_response_values_follow_row_bands_columns_and_completion_scale() -> None:
+    from bowl_bound.models import Play
+    from tools.chartgen.pre_pbp_aggregate import build_aggregate_tokens
+
+    pack = load_source_pack(PACK_1984, repository_root=ROOT)
+    colorado = build_aggregate_tokens(
+        season=pack.season,
+        team_name="Colorado",
+        aggregate=pack.teams["Colorado"]["aggregate"],
+        priors=pack.aggregate_priors,
+        policy=pack.aggregate_policy,
+    )
+    values: dict[tuple[str, int, int], int] = {
+        (formation.value, row, play.value): int(token[1:-1])
+        for formation, rows in colorado.defense.items()
+        for row, plays in rows.items()
+        for play, token in plays.items()
+        if play.value >= 6 and re.fullmatch(r"\(\d+\)", token)
+    }
+    row4 = [value for (_formation, row, _play), value in values.items() if row == 4]
+    row5 = [value for (_formation, row, _play), value in values.items() if row == 5]
+
+    assert 4 <= min(row4)
+    assert max(row4) <= 13
+    assert 15 <= min(row5)
+    assert max(row5) <= 23
+    assert min(row5) > max(row4)
+    assert len(set(row4)) >= 3
+    assert len(set(row5)) >= 3
+    for formation in colorado.defense:
+        for play in Play:
+            if play.value < 6:
+                continue
+            assert (
+                values[(formation.value, 5, play.value)] - values[(formation.value, 4, play.value)]
+                >= 7
+            )
+
+    def column_mean(row: int, play: Play) -> float:
+        selected = [
+            value
+            for (_formation, value_row, value_play), value in values.items()
+            if value_row == row and value_play == play.value
+        ]
+        return sum(selected) / len(selected)
+
+    assert column_mean(4, Play.SIX) < column_mean(4, Play.NINE) - 1.0
+    assert column_mean(5, Play.SIX) < column_mean(5, Play.NINE) - 1.0
+
+    knobs = deepcopy(pack.aggregate_priors)
+    expression = knobs["defense"]["expression"]
+    expression["response_tiers"][0]["value_bands"] = [
+        {"row": 4, "floor": 20, "ceiling": 20},
+        {"row": 5, "floor": 26, "ceiling": 26},
+    ]
+    expression["response_column_offsets"] = [
+        {"play": play.value, "offset": 0.0} for play in Play if play.value >= 6
+    ]
+    expression["response_completion_yards_scale"] = 0.0
+    expression["response_jitter"] = 0.0
+    fixed = build_aggregate_tokens(
+        season=pack.season,
+        team_name="Colorado",
+        aggregate=pack.teams["Colorado"]["aggregate"],
+        priors=knobs,
+        policy=pack.aggregate_policy,
+    )
+    fixed_values = [
+        (row, int(token[1:-1]))
+        for formation in fixed.defense.values()
+        for row, plays in formation.items()
+        for play, token in plays.items()
+        if play.value >= 6 and re.fullmatch(r"\(\d+\)", token)
+    ]
+    assert all(value == 20 for row, value in fixed_values if row == 4)
+    assert all(value == 26 for row, value in fixed_values if row == 5)
+
+    scaled = deepcopy(pack.aggregate_priors)
+    expression = scaled["defense"]["expression"]
+    expression["response_completion_yards_reference"] = 7.0
+    expression["response_column_offsets"] = [
+        {"play": play.value, "offset": 0.0} for play in Play if play.value >= 6
+    ]
+    expression["response_jitter"] = 0.0
+    inflated = build_aggregate_tokens(
+        season=pack.season,
+        team_name="Colorado",
+        aggregate=pack.teams["Colorado"]["aggregate"],
+        priors=scaled,
+        policy=pack.aggregate_policy,
+    )
+    inflated_row4 = [
+        int(token[1:-1])
+        for formation in inflated.defense.values()
+        for row, plays in formation.items()
+        if row == 4
+        for play, token in plays.items()
+        if play.value >= 6 and re.fullmatch(r"\(\d+\)", token)
+    ]
+    inflated_row5 = [
+        int(token[1:-1])
+        for formation in inflated.defense.values()
+        for row, plays in formation.items()
+        if row == 5
+        for play, token in plays.items()
+        if play.value >= 6 and re.fullmatch(r"\(\d+\)", token)
+    ]
+    assert min(inflated_row4) > max(row4)
+    assert all(value == expression["response_ceiling"] for value in inflated_row5)
+
+
+def test_pass_response_tier_boundary_respects_inclusive_flag() -> None:
+    from tools.chartgen.pre_pbp_aggregate import (
+        build_aggregate_tokens,
+        derive_defense_style,
+    )
+
+    pack = load_source_pack(PACK_1984, repository_root=ROOT)
+    style = derive_defense_style(
+        aggregate=pack.teams["Iowa State"]["aggregate"],
+        priors=pack.aggregate_priors,
+    )
+    priors = deepcopy(pack.aggregate_priors)
+    priors["defense"]["expression"]["response_tiers"] = [
+        {
+            "max_pass_strength": style.pass_strength,
+            "inclusive": True,
+            "rows": [5],
+            "value_bands": [{"row": 5, "floor": 6, "ceiling": 12}],
+        }
+    ]
+    inclusive = build_aggregate_tokens(
+        season=pack.season,
+        team_name="Iowa State",
+        aggregate=pack.teams["Iowa State"]["aggregate"],
+        priors=priors,
+        policy=pack.aggregate_policy,
+    )
+    inclusive_rows = {
+        row
+        for formation in inclusive.defense.values()
+        for row, plays in formation.items()
+        for play, token in plays.items()
+        if play.value >= 6 and re.fullmatch(r"\(\d+\)", token)
+    }
+
+    assert inclusive_rows == {5}
+    assert inclusive.defense_expression["counts"]["(N)"] == 24
+
+    priors["defense"]["expression"]["response_tiers"][0]["inclusive"] = False
+    exclusive = build_aggregate_tokens(
+        season=pack.season,
+        team_name="Iowa State",
+        aggregate=pack.teams["Iowa State"]["aggregate"],
+        priors=priors,
+        policy=pack.aggregate_policy,
+    )
+    assert exclusive.defense_expression["counts"].get("(N)", 0) == 0
+
+
+def test_pass_response_bands_depend_on_selected_row_set() -> None:
+    from tools.chartgen.pre_pbp_aggregate import build_aggregate_tokens
+
+    pack = load_source_pack(PACK_1984, repository_root=ROOT)
+
+    def response_values(team_name: str) -> list[tuple[int, int]]:
+        tokens = build_aggregate_tokens(
+            season=pack.season,
+            team_name=team_name,
+            aggregate=pack.teams[team_name]["aggregate"],
+            priors=pack.aggregate_priors,
+            policy=pack.aggregate_policy,
+        )
+        return [
+            (row, int(token[1:-1]))
+            for formation in tokens.defense.values()
+            for row, plays in formation.items()
+            for play, token in plays.items()
+            if play.value >= 6 and re.fullmatch(r"\(\d+\)", token)
+        ]
+
+    iowa = response_values("Iowa State")
+    missouri = response_values("Missouri")
+    colorado = response_values("Colorado")
+    colorado_row4 = [value for row, value in colorado if row == 4]
+    colorado_row5 = [value for row, value in colorado if row == 5]
+
+    assert max(value for _row, value in iowa) <= 13
+    assert max(value for _row, value in missouri) <= 13
+    assert min(colorado_row5) >= 15
+    assert max(value for _row, value in missouri) < min(colorado_row5)
+    assert min(colorado_row5) > max(colorado_row4)
+
+
 def test_strong_run_defense_gets_stuffs_while_weak_run_defense_leaks_big_plays() -> None:
     from tools.chartgen.pre_pbp_aggregate import build_aggregate_tokens
 
     pack = load_source_pack(PACK_1984, repository_root=ROOT)
+    policy = deepcopy(pack.aggregate_policy)
+    policy["defense_required_stop_per_play"] = False
     strong = build_aggregate_tokens(
         season=pack.season,
         team_name="Nebraska",
         aggregate=pack.teams["Nebraska"]["aggregate"],
         priors=pack.aggregate_priors,
-        policy=pack.aggregate_policy,
+        policy=policy,
     )
     weak = build_aggregate_tokens(
         season=pack.season,
         team_name="Kansas State",
         aggregate=pack.teams["Kansas State"]["aggregate"],
         priors=pack.aggregate_priors,
-        policy=pack.aggregate_policy,
+        policy=policy,
     )
 
     def run_tokens(defense, predicate):

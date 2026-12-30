@@ -103,6 +103,151 @@ yards per team. Repetition dropped as well: the dominant rows 1-3 numeric
 pattern occurs at most 5 times per 1984 chart, versus 10-16 times in 2007
 charts, and each 1984 chart has 18-21 distinct column means.
 
+## Tiered PBP-style response blocks
+
+The first spread candidate had only 36 parenthesized cells across the 1984
+cohort (28 pass `(N)` and 8 run losses), so weak pass defenses still had sparse
+coverage signals. The second prototype maps continuous pass strength to full
+deep-row `(N)` blocks using pack knobs only (no season branches):
+
+- `pass_strength <= -0.25`: rows 4 and 5 (48 cells; Colorado `-0.322`).
+- `-0.25 < pass_strength <= -0.14`: row 4 (24 cells; Iowa State `-0.161`).
+- `-0.14 < pass_strength < -0.10`: row 5 (24 cells; Missouri `-0.138`).
+- `pass_strength >= -0.10`: no response block (Kansas, Kansas State,
+  Nebraska, Oklahoma, Oklahoma State).
+
+Selected response rows are reserved across all formations and pass plays
+before other pass specials are allocated. Remaining pass specials prefer rows
+5/4 through `defense_special_rows` and spill through
+`defense_pass_spill_rows` (`3, 2, 1`) when a response block consumes those
+rows. Each tier declares its own `value_bands`: a rows 4-5 block uses 6-12 on
+row 4 and 16-22 on row 5, while a standalone row-4 or row-5 block uses the
+short 6-12 band. Values scale by completion yards against
+`response_completion_yards_reference` (`14.0`), add per-play
+`response_column_offsets` (Screen `-1.5`, Sprint Out `-0.5`, Boot-leg `+0.5`,
+Drop Back `+1.5`) and deterministic per-formation/play `response_jitter`
+(`0.75`), and clamp to `response_floor`/`response_ceiling` (`4`/`28`). Run-loss
+responses and the 1972 reviewed profile are unchanged.
+
+The regenerated 1984 cohort contains 96 pass `(N)` cells (4.44% of pass
+cells) plus the existing 8 run-loss cells (104 total parenthesized cells,
+4.81%), with 3 of 8 teams showing a visible pass block: Colorado rows 4-5,
+Iowa State row 4, Missouri row 5. Generated row-4 response values span 7-11,
+Colorado's row-5 values span 16-20, and Missouri's standalone row-5 values
+span 8-12, preserving the short/long PBP-shaped split and strength ordering
+while keeping all other pass specials and run outcomes intact.
+
+A chart-shape audit against the 2007 benchmark found standalone row-5 teams
+use short values (5-13), not the long band; Missouri previously received
+19-22 despite being less weak than Colorado, which inverted the intended
+severity. Tiers now own their bands and standalone row-5 tiers use the short
+band. Regression: `test_pass_response_bands_depend_on_selected_row_set`.
+
+### Calibration after tiering
+
+Both declared panels pass (Spearman floors 0.70 win%, 0.80 PF/PA):
+
+| Panel | Metric | Previous spread | Tiered `(N)` blocks |
+| --- | --- | --- | --- |
+| Training (448 games) | Spearman PA / PF / win% | 0.952 / 0.905 / 0.909 | 0.905 / 0.952 / 0.909 |
+| Training | MAE PA / PF | 4.04 / 4.43 | 3.80 / 4.70 |
+| Validation (224 games) | Spearman PA / PF / win% | 0.922 / 0.905 / 0.909 | 0.929 / 0.905 / 0.909 |
+| Validation | MAE PA / PF | 3.88 / 4.45 | 3.49 / 4.55 |
+
+Training projected records: Colorado 0.8-11.1-0.1 (actual 1-10-0), Iowa State
+2.7-9.1-0.2 (2-7-2), Kansas 5.0-6.8-0.2 (5-6-0), Kansas State 3.3-8.4-0.3
+(3-7-1), Missouri 5.8-5.9-0.3 (3-7-1), Nebraska 10.8-1.0-0.2 (10-2-0),
+Oklahoma 8.7-3.2-0.1 (9-2-1) and Oklahoma State 10.1-1.7-0.2 (10-2-0).
+Colorado remains the largest defensive residual (`+7.8` PA training,
+`+8.3` validation); the tiered response block improves PA MAE and keeps both
+panels above the declared strength thresholds, while PF ordering remains
+above the 0.80 floor.
+
+## Long-pass prevent and stop floor
+
+Review of the regenerated 1984 charts found formation E (`Pass prevent
+(long)`) did not prevent long passes: K-State Boot-leg was `3,2,2,3,1` with no
+defensive stop, and Drop Back had only one. D therefore looked like the better
+pass defense despite its short-pass label. Missouri and Oklahoma had a similar
+row-5 inversion, while Nebraska was already consistently strong. The expression
+had only family-level formation offsets, so every formation shared the same
+Screen-to-Drop-Back slope.
+
+Two season-agnostic knobs address this without changing 1972:
+
+- `formation_family_offsets.<formation>.plays` overrides the family offset for
+  a play number. The 1984 pack sets E Screen/Sprint Out to `+0.6`/`+0.4` and
+  Boot-leg/Drop Back to `-2.4`/`-2.8`, keeping family offsets `rush=-0.4` and
+  `pass=+0.4`. Before the floor, K-State E Boot-leg is `.,-1,-1,1,-2` and Drop
+  Back `-4,-3,-4,-3,-3`, versus Screen `2,4,4,4,8`; E is leaky on short passes
+  and a real long-pass prevent. After the floor, Boot-leg is
+  `.,-1,-1,1,BLACK`, Drop Back `-4,-3,-4,BLACK,-3`, and Screen
+  `2,4,4,4,BLACK`. The same slope applies cohort-wide (for example Oklahoma E
+  Boot-leg `-6,-5,-6,BLACK,-3` and Nebraska E Drop Back
+  `-6,-6,-5,-5,BLACK`).
+- `defense_required_stop_per_play` defaults to `false` and is enabled in the
+  1984 pack. After chart expression, every formation/play column is checked
+  for a defensive priority stop: `BLACK`, `QT`, `INT*`, a fumble `F` (bare or
+  with signed distance) or a parenthesized/bracketed negative `(-N)`/`[-N]`.
+  Plain `-N` is additive in the Priority Chart and is not a stop. If none
+  exists, the floor injects `BLACK` for pass or the first configured run-loss
+  token (`(-1)`) for rush. Placement deterministically alternates low-probability
+  rows 5 and 4, falls back through 3, 2, 1, skips existing overrides, and raises
+  if no unoverridden row remains. The 1984 cohort injects 29
+  (Nebraska/Oklahoma State) to 48 (Colorado/Iowa State) cells, 44 for K-State,
+  so every formation/play column has a non-zero priority stop chance without
+  overwriting response blocks or specials. Receipts record `stop_floor` and
+  increment `BLACK`/`run_loss` counts.
+
+The five failing-first regressions are
+`test_formation_play_offsets_override_pass_family_offset`,
+`test_1984_formations_always_have_a_defensive_stop_per_play`,
+`test_kansas_state_e_prevents_long_passes`,
+`test_defense_stop_tokens_match_priority_chart_semantics` and
+`test_stop_floor_rejects_columns_with_no_available_row`. The response-allocation
+and run-strength tests now disable the floor so they continue to isolate their
+original behavior. Focused run: `test_pre_pbp.py` passed all 86 tests.
+
+### Calibration after E offsets and stop floor
+
+The prior tiered-response report was preserved locally under ignored
+`private-data/pre-pbp-calibration/1984-history/` before rerunning the declared
+commands. The first stop-floor candidate used plain `-1` for rush stops; an
+independent side review found that plain `-N` is additive rather than a
+Priority Chart stop, so that failed intermediate was preserved as
+`first-stop-floor-additive-negatives.json` and replaced with `(-1)`. Both final
+panels pass every declared threshold (Spearman floors 0.70 win%, 0.80 PF/PA).
+Seeds are the pack-declared training seeds `20311051`-`20311058` (8 seeds, 448
+games) and validation seeds `20311061`-`20311064` (4 seeds, 224 games), 14
+games per team.
+
+| Panel | Metric | Tiered `(N)` blocks | Additive-negative floor | Priority stops |
+| --- | --- | --- | --- | --- |
+| Training (448 games) | Spearman PA / PF / win% | 0.905 / 0.952 / 0.909 | 0.905 / 0.905 / 0.909 | 0.905 / 0.905 / 0.909 |
+| Training | MAE PA / PF | 3.80 / 4.70 | 1.93 / 3.15 | 1.62 / 2.81 |
+| Validation (224 games) | Spearman PA / PF / win% | 0.929 / 0.905 / 0.909 | 0.905 / 0.929 / 0.982 | 0.905 / 0.929 / 0.909 |
+| Validation | MAE PA / PF | 3.49 / 4.55 | 2.62 / 3.06 | 1.66 / 3.01 |
+
+PA MAE improves by 2.18 training and 1.83 validation versus the tiered block,
+and another 0.31/0.96 versus the failed additive-negative intermediate. PF
+training Spearman drops from 0.952 to 0.905 but remains above the 0.80 floor.
+Largest PA residuals are Iowa State `+3.22`, Nebraska `+3.22`, Kansas State
+`+1.29` and Colorado `+1.03` training, and Iowa State `+3.83`, Nebraska
+`+3.53` and Oklahoma State `+2.20` validation. PF residuals are Oklahoma State
+`+5.11`/`+5.00`, Oklahoma `+2.99`/`+1.05`, Nebraska `+2.41`/`+2.74` and
+Colorado `-4.14`/`-2.64` (training/validation). Twelve-game-equivalent training
+projections: Colorado 1.2-10.8-0.0 (actual 1-10-0), Iowa State 2.6-9.4-0.0
+(2-7-2), Kansas 5.5-6.3-0.2 (5-6-0), Kansas State 3.3-8.7-0.0 (3-7-1),
+Missouri 5.4-6.3-0.3 (3-7-1), Nebraska 10.3-1.6-0.1 (10-2-0), Oklahoma
+8.8-3.0-0.2 (9-2-1) and Oklahoma State 10.6-1.4-0.0 (10-2-0).
+
+The public report is `release/calibration/1984-big-eight.json`; source identity
+binds pack `84698bfd`, catalog `8563829e` and aggregate code `b73b464c`.
+The balanced generated schedule measures relative strength and scoring shape,
+not exact historical schedule fit; unused validation seeds are not held-out
+historical data. The 1972 reviewed profile remains byte-identical and does not
+enable the stop floor or play overrides.
+
 ## Independent review
 
 `codex --profile review-kimi review --uncommitted` returned one P2 finding:
@@ -265,9 +410,67 @@ with zero code-identity mismatches; the 1984 structural audit passes; 1972
 release pins regenerate byte-for-byte; and no 1984 pins enter
 `release/manifest.json`.
 
+### Tiered response review
+
+`codex --profile review-kimi review --uncommitted` returned one P1 after the
+tiered prototype: the checked-in calibration report still carried the
+pre-tier pack/code/catalog identities. The full training and validation panels
+were rerun against the final standalone-row-5 band correction; the report now
+records pack `3f02db4a`, catalog `9ec5c493` and aggregate code `eb74337c`.
+A follow-up `review-kimi` pass found no actionable defects. Its read-only
+sandbox could not create temporary directories for its pytest invocation; the
+same focused and cumulative tests are run directly in this workspace.
+
+Cumulative validation for the tiered response candidate: `pytest tests/chartgen
+tests/test_browser_bundle.py tests/test_release_player_docs.py` passed all
+1,350 tests (including 1972 byte parity); `pytest
+tests/chartgen/test_current_runtime.py` passed all 26 tests; ruff lint/format
+are clean; the 1984 structural audit passes; and the final calibration report
+passes both panels with matching pack, code and catalog identities.
+
+### Stop-floor review
+
+A read-only side review of the stop-floor implementation found three defects,
+all fixed with failing-first regressions before the final review:
+
+1. (P1) Plain `-1` was treated as a defensive stop, but plain `-N` is additive
+   in the Priority Chart. The floor now injects and recognizes only true stops
+   (`BLACK`, `QT`, `INT*`, fumble `F`, parenthesized/bracketed negative values);
+   the failed additive-negative candidate is preserved locally in
+   `private-data/pre-pbp-calibration/1984-history/`.
+2. (P2) The fallback could overwrite existing response/special overrides and
+   left stale summary counts. It now raises when no unoverridden row remains
+   and increments `BLACK`/`run_loss` counts for injected cells.
+3. (P3) Signed and no-space fumble tokens (`F-2`, `F+0`, `F-DS`) were missed by
+   stop detection. All documented zero-space fumble forms are now recognized.
+
+The final `codex --profile review-kimi review --uncommitted` pass on the E
+offsets, stop floor and tiered response candidate returned no actionable
+defects. It independently verified the 86 focused tests and the updated
+calibration identities. Final cumulative validation passed all 1,355 tests in
+`tests/chartgen`, `tests/test_browser_bundle.py` and
+`tests/test_release_player_docs.py`; `tests/chartgen/test_current_runtime.py`
+passed all 26 tests; ruff check/format are clean; the 1984 structural audit
+passes; all 40 `seasons/1972` release manifest pins regenerate byte-for-byte
+with zero mismatches; and no 1984 pin enters `release/manifest.json`. Residual
+risks remain the balanced-schedule limitation, unused seeds not being held-out
+historical data, the pending owner visual/play-test review of 1984, and the
+deferred 1972 rollout.
+
 ## Open decisions
 
+- The owner reviewed the regenerated 1984 charts on 2026-12-30 and approved
+  the visual direction; proceed to the 1972 rollout and recalibration.
 - Keep these spread defaults or tune `column_spread`/`row_spread` further
   after visual review; Colorado remains the largest defensive residual.
+- Let the owner inspect the regenerated 1984 charts and play-test the
+  tiered blocks, K-State E and the Missouri/Oklahoma D/E comparison; keep
+  `defense_pass_spill_rows` and response bands pack-level knobs for further
+  visual tuning if needed.
+- Decide whether to change pass-special formation ordering/interleaving next;
+  the deferred issue is visible where K-State C still holds four row-5 `BLACK`
+  cells while E relies on play offsets and the stop floor.
+- Apply the approved E/stop-floor approach to 1972 only after the 1984 charts
+  pass owner visual review.
 - Approve or reject the local 1984 cohort later; it must not enter
   `release/manifest.json` without explicit publication approval.

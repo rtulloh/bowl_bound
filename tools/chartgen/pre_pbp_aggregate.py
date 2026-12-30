@@ -88,11 +88,40 @@ DEFAULT_PRIORS: dict[str, Any] = {
             "row_value_limit": 8,
             "black_base": 3,
             "black_scale": 35.0,
-            "response_threshold": 0.05,
-            "response_scale": 60.0,
-            "response_yard_spread": 2.0,
+            "response_tiers": (
+                {
+                    "max_pass_strength": -0.25,
+                    "inclusive": True,
+                    "rows": (4, 5),
+                    "value_bands": (
+                        {"row": 4, "floor": 6, "ceiling": 12},
+                        {"row": 5, "floor": 16, "ceiling": 22},
+                    ),
+                },
+                {
+                    "max_pass_strength": -0.14,
+                    "inclusive": True,
+                    "rows": (4,),
+                    "value_bands": ({"row": 4, "floor": 6, "ceiling": 12},),
+                },
+                {
+                    "max_pass_strength": -0.10,
+                    "inclusive": False,
+                    "rows": (5,),
+                    "value_bands": ({"row": 5, "floor": 6, "ceiling": 12},),
+                },
+            ),
+            "response_column_offsets": (
+                {"play": 6, "offset": -1.5},
+                {"play": 7, "offset": -0.5},
+                {"play": 8, "offset": 0.5},
+                {"play": 9, "offset": 1.5},
+            ),
+            "response_completion_yards_reference": 14.0,
+            "response_completion_yards_scale": 1.0,
+            "response_jitter": 0.75,
             "response_floor": 4,
-            "response_ceiling": 20,
+            "response_ceiling": 28,
             "interception_scale": 4.0,
             "qt_base": 2,
             "qt_scale": 2.0,
@@ -131,9 +160,11 @@ DEFAULT_POLICY: dict[str, Any] = {
     "defense_pass_special_types": ("BLACK", "INT 0", "QT", "QR", "(B)"),
     "defense_run_special_types": ("(B)", "F", "(TD)"),
     "defense_special_rows": (5, 4),
+    "defense_pass_spill_rows": (3, 2, 1),
     "defense_coverage_response": True,
     "defense_run_loss_response": True,
     "defense_run_loss_tokens": ("(-1)", "(-2)"),
+    "defense_required_stop_per_play": False,
 }
 
 
@@ -178,6 +209,21 @@ class _DefenseRates:
     rush_touchdown_rate: float
     points_against: float | None
     srs: float | None
+
+
+@dataclass(frozen=True)
+class _DefenseResponseBand:
+    row: int
+    floor: int
+    ceiling: int
+
+
+@dataclass(frozen=True)
+class _DefenseResponseTier:
+    max_pass_strength: float
+    inclusive: bool
+    rows: tuple[int, ...]
+    value_bands: tuple[_DefenseResponseBand, ...]
 
 
 def build_aggregate_tokens(
@@ -816,6 +862,18 @@ def _build_defense(
     row_value_limit = _integer_in(
         expression["row_value_limit"], "defense.expression.row_value_limit", 1, 20
     )
+    required_stop_per_play = _boolean(
+        policy["defense_required_stop_per_play"],
+        "policy.defense_required_stop_per_play",
+    )
+    run_loss_tokens = _token_sequence(
+        policy["defense_run_loss_tokens"], "policy.defense_run_loss_tokens"
+    )
+    if required_stop_per_play and not _is_defensive_stop(run_loss_tokens[0]):
+        raise ValueError(
+            "policy.defense_run_loss_tokens[0] must be a defensive stop when "
+            "policy.defense_required_stop_per_play is enabled"
+        )
     overall_effect = 0.0
     if rates.points_against is not None:
         overall_effect += (rates.points_against - points_reference) * points_scale
@@ -872,13 +930,13 @@ def _build_defense(
         for play in Play:
             family = "rush" if play.value <= 5 else "pass"
             base_effect = rush_effect if family == "rush" else pass_effect
+            formation_offset = formation_offsets[formation].get(
+                str(play.value), formation_offsets[formation][family]
+            )
             play_seed = _seed(season, team_name, f"defense:{formation.value}:{play.value}")
             jitter = Random(play_seed).uniform(-row_jitter, row_jitter)
             effect = _clamp(
-                base_effect
-                + formation_offsets[formation][family]
-                + jitter
-                + column_offsets[family][(formation, play)],
+                base_effect + formation_offset + jitter + column_offsets[family][(formation, play)],
                 -column_adjustment_limit,
                 column_adjustment_limit,
             )
@@ -898,6 +956,15 @@ def _build_defense(
                 value = values.get(row, 0)
                 rows[row][play] = "" if value == 0 else str(value)
         output[formation] = rows
+    if required_stop_per_play:
+        _apply_defense_stop_floor(
+            output,
+            overrides,
+            expression_summary,
+            season=season,
+            team_name=team_name,
+            run_loss_token=run_loss_tokens[0],
+        )
     return output, style, expression_summary
 
 
@@ -1030,6 +1097,9 @@ def _plan_defense_expression(
         policy["defense_run_loss_tokens"], "policy.defense_run_loss_tokens"
     )
     special_rows = _special_row_sequence(policy["defense_special_rows"])
+    pass_spill_rows = _row_sequence(
+        policy["defense_pass_spill_rows"], "policy.defense_pass_spill_rows"
+    )
     coverage_response = _boolean(
         policy["defense_coverage_response"], "policy.defense_coverage_response"
     )
@@ -1059,17 +1129,27 @@ def _plan_defense_expression(
     black_scale = _number_in(
         expression["black_scale"], "defense.expression.black_scale", 0.0, 500.0
     )
-    response_threshold = _number_in(
-        expression["response_threshold"], "defense.expression.response_threshold", 0.0, 5.0
+    response_tiers = _response_tiers(
+        expression["response_tiers"], "defense.expression.response_tiers"
     )
-    response_scale = _number_in(
-        expression["response_scale"], "defense.expression.response_scale", 0.0, 500.0
+    response_column_offsets = _response_column_offsets(
+        expression["response_column_offsets"],
+        "defense.expression.response_column_offsets",
     )
-    response_yard_spread = _number_in(
-        expression["response_yard_spread"],
-        "defense.expression.response_yard_spread",
+    response_completion_reference = _number_in(
+        expression["response_completion_yards_reference"],
+        "defense.expression.response_completion_yards_reference",
+        0.001,
+        100.0,
+    )
+    response_completion_scale = _number_in(
+        expression["response_completion_yards_scale"],
+        "defense.expression.response_completion_yards_scale",
         0.0,
-        20.0,
+        10.0,
+    )
+    response_jitter = _number_in(
+        expression["response_jitter"], "defense.expression.response_jitter", 0.0, 20.0
     )
     response_floor = _integer_in(
         expression["response_floor"], "defense.expression.response_floor", 1, 80
@@ -1154,10 +1234,12 @@ def _plan_defense_expression(
         ),
     ]
     pass_counts = [(token, count) for token, count in pass_counts if token in pass_types and count]
-    response_count = (
-        _rounded_count(response_scale * max(0.0, -style.pass_strength - response_threshold))
-        if coverage_response
-        else 0
+    response_tier = (
+        _select_response_tier(style.pass_strength, response_tiers) if coverage_response else None
+    )
+    response_rows = response_tier.rows if response_tier is not None else ()
+    pass_candidate_rows = tuple(
+        dict.fromkeys(row for row in (*special_rows, *pass_spill_rows) if row not in response_rows)
     )
     run_touchdown_ratio = (
         max(0.0, (rates.rush_touchdown_rate - rush_touchdown_reference) / rush_touchdown_reference)
@@ -1193,7 +1275,7 @@ def _plan_defense_expression(
         else 0
     )
 
-    def ordered_candidates(family: str) -> list[tuple[Defense, Play, int]]:
+    def ordered_candidates(family: str, rows: Sequence[int]) -> list[tuple[Defense, Play, int]]:
         plays = [
             play for play in Play if (play.value >= 6 if family == "pass" else play.value <= 5)
         ]
@@ -1216,14 +1298,14 @@ def _plan_defense_expression(
             shuffled[formation] = values
         ordered: list[tuple[Defense, Play, int]] = []
         if family == "pass":
-            for row in special_rows:
+            for row in rows:
                 for formation in formations:
                     for play in shuffled[formation]:
                         ordered.append((formation, play, row))
         else:
             for formation in formations:
                 for play in shuffled[formation]:
-                    for row in special_rows:
+                    for row in rows:
                         ordered.append((formation, play, row))
         return ordered
 
@@ -1244,35 +1326,56 @@ def _plan_defense_expression(
             selected.append(cell)
         return selected, start
 
-    pass_candidates = ordered_candidates("pass")
-    cursor = 0
-    for token, count in pass_counts:
-        cells, cursor = take_cells(pass_candidates, cursor, count)
-        for cell in cells:
-            overrides[cell] = token
-        counts[token] = counts.get(token, 0) + len(cells)
-    remaining_pass = len(pass_candidates) - cursor
-    if response_count and remaining_pass > 0:
+    if response_tier is not None and response_rows:
         if rates.completion_allowed > 0.01:
             completion_yards = rates.pass_allowed / rates.completion_allowed
         elif completion_reference > 0:
             completion_yards = pass_reference / completion_reference
         else:
             completion_yards = pass_reference
-        response_values = _quantile_values(
-            completion_yards,
-            response_yard_spread,
-            response_floor,
-            response_ceiling,
-            min(response_count, remaining_pass),
+        yard_factor = (
+            1.0
+            + (completion_yards / response_completion_reference - 1.0) * response_completion_scale
         )
-        Random(_seed(season, team_name, "defense:response-values")).shuffle(response_values)
-        cells, cursor = take_cells(pass_candidates, cursor, len(response_values))
-        for cell, value in zip(cells, response_values, strict=False):
-            overrides[cell] = f"({value})"
-        counts["(N)"] = len(cells)
+        bands_by_row = {band.row: (band.floor, band.ceiling) for band in response_tier.value_bands}
+        pass_plays = tuple(play for play in Play if play.value >= 6)
+        for row in response_rows:
+            band_floor, band_ceiling = bands_by_row[row]
+            band_mean = (band_floor + band_ceiling) / 2.0
+            for formation in Defense:
+                for play in pass_plays:
+                    jitter = Random(
+                        _seed(
+                            season,
+                            team_name,
+                            f"defense:response:{formation.value}:{play.value}",
+                        )
+                    ).uniform(-response_jitter, response_jitter)
+                    value = _round_signed(
+                        band_mean * yard_factor + response_column_offsets.get(play, 0.0) + jitter
+                    )
+                    value = max(response_floor, min(response_ceiling, value))
+                    cell = (formation, play, row)
+                    overrides[cell] = f"({value})"
+                    used.add(cell)
+        counts["(N)"] = len(response_rows) * len(Defense) * len(pass_plays)
+        response_summary = {
+            "rows": sorted(response_rows),
+            "completion_yards": round(completion_yards, 3),
+            "yard_factor": round(yard_factor, 4),
+        }
+    else:
+        response_summary = {"rows": [], "completion_yards": None, "yard_factor": None}
 
-    run_candidates = ordered_candidates("run")
+    pass_candidates = ordered_candidates("pass", pass_candidate_rows)
+    cursor = 0
+    for token, count in pass_counts:
+        cells, cursor = take_cells(pass_candidates, cursor, count)
+        for cell in cells:
+            overrides[cell] = token
+        counts[token] = counts.get(token, 0) + len(cells)
+
+    run_candidates = ordered_candidates("run", special_rows)
     cursor = 0
     for token, count in run_counts:
         cells, cursor = take_cells(run_candidates, cursor, count)
@@ -1292,6 +1395,7 @@ def _plan_defense_expression(
         "takeaway_strength": round(style.takeaway_strength, 4),
         "overall_strength": round(style.overall_strength, 4),
         "counts": counts,
+        "response": response_summary,
         "rate_scales": {name: round(value, 4) for name, value in rate_scales.items()},
     }
 
@@ -1365,7 +1469,92 @@ def _formation_offsets(raw: Any) -> dict[Defense, dict[str, float]]:
             "rush": _number(entry.get("rush", 0.0), f"formation offset {formation.value}.rush"),
             "pass": _number(entry.get("pass", 0.0), f"formation offset {formation.value}.pass"),
         }
+        plays = entry.get("plays", {})
+        if not isinstance(plays, Mapping):
+            raise TypeError(
+                f"defense.formation_family_offsets[{formation.value}].plays must be a mapping"
+            )
+        valid_plays = {play.value for play in Play}
+        for raw_play, raw_offset in plays.items():
+            try:
+                play_value = int(raw_play)
+            except (TypeError, ValueError) as error:
+                raise ValueError(
+                    f"formation offset {formation.value}.plays key must be a play number"
+                ) from error
+            if str(play_value) != str(raw_play) or play_value not in valid_plays:
+                raise ValueError(
+                    f"formation offset {formation.value}.plays key must be within [1, 9]"
+                )
+            offsets[formation][str(play_value)] = _number_in(
+                raw_offset,
+                f"formation offset {formation.value}.plays[{play_value}]",
+                -20.0,
+                20.0,
+            )
     return offsets
+
+
+def _is_defensive_stop(token: str) -> bool:
+    token = token.strip().rstrip("*")
+    if token in {"BLACK", "QT"} or token.startswith("INT"):
+        return True
+    if token == "F" or token.startswith(("F ", "F+", "F-")):
+        return True
+    if (token.startswith("(") and token.endswith(")")) or (
+        token.startswith("[") and token.endswith("]")
+    ):
+        try:
+            return int(token[1:-1]) < 0
+        except ValueError:
+            return False
+    return False
+
+
+def _apply_defense_stop_floor(
+    output: dict[Defense, dict[int, dict[Play, str]]],
+    overrides: Mapping[tuple[Defense, Play, int], str],
+    expression_summary: dict[str, Any],
+    *,
+    season: int,
+    team_name: str,
+    run_loss_token: str,
+) -> None:
+    counts = expression_summary["counts"]
+    injected = {"pass": 0, "run": 0}
+    all_rows = (3, 2, 1)
+    for formation in Defense:
+        for play in Play:
+            if any(_is_defensive_stop(output[formation][row][play]) for row in range(1, 6)):
+                continue
+            family = "pass" if play.value >= 6 else "run"
+            alternate = (
+                _seed(season, team_name, f"defense:stop-floor:{formation.value}:{play.value}") % 2
+                == 0
+            )
+            top_rows = (5, 4) if alternate else (4, 5)
+            rows = [
+                row for row in (*top_rows, *all_rows) if (formation, play, row) not in overrides
+            ]
+            if not rows:
+                raise ValueError(
+                    "defense stop floor has no available row for "
+                    f"{formation.value} {play.name}: reduce response or special allocations"
+                )
+            row = rows[0]
+            if family == "pass":
+                output[formation][row][play] = "BLACK"
+                counts["BLACK"] = counts.get("BLACK", 0) + 1
+                injected["pass"] += 1
+            else:
+                output[formation][row][play] = run_loss_token
+                counts["run_loss"] = counts.get("run_loss", 0) + 1
+                injected["run"] += 1
+    expression_summary["stop_floor"] = {
+        "cells": injected["pass"] + injected["run"],
+        "pass": injected["pass"],
+        "run": injected["run"],
+    }
 
 
 def _quantile_values(mean: float, spread: float, floor: int, ceiling: int, count: int) -> list[int]:
@@ -1514,12 +1703,104 @@ def _token_sequence(value: Any, label: str) -> tuple[str, ...]:
 
 
 def _special_row_sequence(value: Any) -> tuple[int, ...]:
+    return _row_sequence(value, "policy.defense_special_rows")
+
+
+def _row_sequence(value: Any, label: str, *, require_nonempty: bool = True) -> tuple[int, ...]:
     if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
-        raise ValueError("policy.defense_special_rows must be a sequence of rows")
-    rows = tuple(_integer_in(item, "policy.defense_special_rows", 1, 5) for item in value)
-    if not rows:
-        raise ValueError("policy.defense_special_rows must contain at least one row")
+        raise ValueError(f"{label} must be a sequence of rows")
+    rows = tuple(_integer_in(item, label, 1, 5) for item in value)
+    if require_nonempty and not rows:
+        raise ValueError(f"{label} must contain at least one row")
+    if len(set(rows)) != len(rows):
+        raise ValueError(f"{label} must not repeat rows")
     return rows
+
+
+def _response_tiers(value: Any, label: str) -> tuple[_DefenseResponseTier, ...]:
+    if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+        raise ValueError(f"{label} must be a sequence of response tiers")
+    tiers: list[_DefenseResponseTier] = []
+    for index, item in enumerate(value):
+        item_label = f"{label}[{index}]"
+        if not isinstance(item, Mapping):
+            raise TypeError(f"{item_label} must be a mapping")
+        rows = _row_sequence(item.get("rows"), f"{item_label}.rows")
+        value_bands = _response_band_sequence(item.get("value_bands"), f"{item_label}.value_bands")
+        if {band.row for band in value_bands} != set(rows):
+            raise ValueError(f"{item_label}.value_bands rows must match {item_label}.rows")
+        tiers.append(
+            _DefenseResponseTier(
+                max_pass_strength=_number_in(
+                    item.get("max_pass_strength"),
+                    f"{item_label}.max_pass_strength",
+                    -5.0,
+                    5.0,
+                ),
+                inclusive=_boolean(item.get("inclusive"), f"{item_label}.inclusive"),
+                rows=rows,
+                value_bands=value_bands,
+            )
+        )
+    if any(
+        left.max_pass_strength >= right.max_pass_strength
+        for left, right in zip(tiers[:-1], tiers[1:], strict=True)
+    ):
+        raise ValueError(f"{label} must be ordered by increasing max_pass_strength")
+    return tuple(tiers)
+
+
+def _response_band_sequence(value: Any, label: str) -> tuple[_DefenseResponseBand, ...]:
+    if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+        raise ValueError(f"{label} must be a sequence of row bands")
+    bands: list[_DefenseResponseBand] = []
+    seen: set[int] = set()
+    for index, item in enumerate(value):
+        item_label = f"{label}[{index}]"
+        if not isinstance(item, Mapping):
+            raise TypeError(f"{item_label} must be a mapping")
+        row = _integer_in(item.get("row"), f"{item_label}.row", 1, 5)
+        if row in seen:
+            raise ValueError(f"{label} repeats row {row}")
+        floor = _integer_in(item.get("floor"), f"{item_label}.floor", 1, 80)
+        ceiling = _integer_in(item.get("ceiling"), f"{item_label}.ceiling", 1, 80)
+        if floor > ceiling:
+            raise ValueError(f"{item_label}.floor must not exceed ceiling")
+        seen.add(row)
+        bands.append(_DefenseResponseBand(row=row, floor=floor, ceiling=ceiling))
+    if not bands:
+        raise ValueError(f"{label} must contain at least one row band")
+    return tuple(bands)
+
+
+def _response_column_offsets(value: Any, label: str) -> dict[Play, float]:
+    if isinstance(value, (str, bytes)) or not isinstance(value, Sequence):
+        raise ValueError(f"{label} must be a sequence of play offsets")
+    offsets: dict[Play, float] = {}
+    for index, item in enumerate(value):
+        item_label = f"{label}[{index}]"
+        if not isinstance(item, Mapping):
+            raise TypeError(f"{item_label} must be a mapping")
+        play_value = _integer_in(item.get("play"), f"{item_label}.play", 6, 9)
+        play = Play(play_value)
+        if play in offsets:
+            raise ValueError(f"{label} repeats play {play_value}")
+        offsets[play] = _number_in(item.get("offset"), f"{item_label}.offset", -20.0, 20.0)
+    return offsets
+
+
+def _select_response_tier(
+    pass_strength: float, tiers: Sequence[_DefenseResponseTier]
+) -> _DefenseResponseTier | None:
+    for tier in tiers:
+        matched = (
+            pass_strength <= tier.max_pass_strength
+            if tier.inclusive
+            else pass_strength < tier.max_pass_strength
+        )
+        if matched:
+            return tier
+    return None
 
 
 def _is_nonzero_numeric(token: str) -> bool:
