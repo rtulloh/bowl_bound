@@ -315,7 +315,7 @@ export default function App() {
   if (!game && showSeasons) {
     return (
       <main className="max-w-6xl mx-auto p-6 text-white space-y-4">
-        <button type="button" className="play-button" disabled={busy} onClick={() => setShowSeasons(false)}>Exhibition</button>
+        <button type="button" className="play-button" disabled={busy} onClick={() => setShowSeasons(false)}>Main Menu</button>
         {error && <p role="alert">{error}</p>}
         <SeasonManager
           teams={(teams ?? []).map((team) => ({ ...team, conference: conferences[team.id] }))}

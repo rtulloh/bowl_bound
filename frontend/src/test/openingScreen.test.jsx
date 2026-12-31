@@ -2,10 +2,15 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import App from '../App'
 import * as api from '../api'
+import * as library from '../runtime/gameLibrary'
 import { view } from './fixtures'
 import { waitForStartReady } from './startGame'
 
-vi.mock('../api', () => ({ listTeams: vi.fn(), getRules: vi.fn(), newGame: vi.fn(), snap: vi.fn(), decide: vi.fn(), kick: vi.fn(), gameAction: vi.fn(), coachStep: vi.fn(), getGame: vi.fn(), loadGame: vi.fn(), saveGame: vi.fn() }))
+vi.mock('../api', () => ({ listTeams: vi.fn(), listSeasonTemplates: vi.fn(), getRules: vi.fn(), newGame: vi.fn(), snap: vi.fn(), decide: vi.fn(), kick: vi.fn(), gameAction: vi.fn(), coachStep: vi.fn(), getGame: vi.fn(), loadGame: vi.fn(), saveGame: vi.fn() }))
+vi.mock(import('../runtime/gameLibrary'), async (importOriginal) => {
+  const actual = await importOriginal()
+  return { ...actual, listSavedSeasons: vi.fn(), writeSavedGame: vi.fn(), writeSavedSeason: vi.fn() }
+})
 const pending = { chooser: 'Alpha Tech', choices: [
   { id: 'toss:kick', label: 'Kick', enabled: true },
   { id: 'toss:receive', label: 'Receive', enabled: true },
@@ -20,7 +25,9 @@ beforeEach(() => {
   vi.resetAllMocks()
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
   api.listTeams.mockResolvedValue({ teams: [{ id: 'a', name: 'Alpha', season: 2007 }, { id: 'b', name: 'Beta', season: 2007 }] })
+  api.listSeasonTemplates.mockResolvedValue({ templates: [], conferences: {} })
   api.getRules.mockResolvedValue({ season: 2007, game_type: 'regular', supported: true, summary: '2007 home-season rules govern this game.', details: [] })
+  library.listSavedSeasons.mockResolvedValue([])
 })
 afterEach(() => vi.unstubAllGlobals())
 async function start(mode = 'home', role = 'decision') {
@@ -140,6 +147,16 @@ it('shows catalog loading until team selection is ready', async () => {
   await act(async () => finishLoading({ teams: [{ id: 'a', name: 'Alpha', season: 2007 }] }))
   expect(screen.queryByText(/loading teams/i)).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Seasons' })).toBeEnabled()
+})
+
+it('labels the season exit button Main Menu and returns to team selection', async () => {
+  render(<App />)
+  await waitForStartReady()
+  fireEvent.click(screen.getByRole('button', { name: 'Seasons' }))
+  expect(await screen.findByRole('region', { name: 'Season manager' })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Exhibition' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Main Menu' }))
+  expect(await screen.findByTestId('team-select')).toBeInTheDocument()
 })
 
 it('replaces catalog loading with the startup error when it fails', async () => {
