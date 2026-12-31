@@ -24,6 +24,9 @@ async function loadPeriodEnd(page, control, quarter, openingChoice) {
   const body = await loaded.json()
   expect(body.view.clock.quarter).toBe(quarter)
   expect(body.view.clock.remaining).toBe(10)
+  expect(body.view.state.home_on_left).toBe(quarter % 2 === 1)
+  await expect(page.getByTestId('football-field')).toHaveAttribute(
+    'data-orientation', quarter % 2 === 1 ? 'home-left' : 'home-right')
   if (!body.turn?.automatic) {
     await expect(page.getByTestId('quarter')).toHaveText('Q' + quarter)
     await expect(page.getByTestId('game-clock')).toHaveText('0:10')
@@ -57,6 +60,8 @@ for (const openingChoice of ['toss:receive', 'toss:kick']) {
       expect(boundary.view.phase).toBe('kickoff')
       expect(boundary.view.clock).toMatchObject({ quarter: 3, remaining: 900, timeouts: [3, 3] })
       expect(boundary.view.state.possession).toBe(kicker)
+      expect(boundary.view.state.home_on_left).toBe(true)
+      await expect(page.getByTestId('football-field')).toHaveAttribute('data-orientation', 'home-left')
       // The attempted next scrimmage call must not become a second-half snap.
       expect(withoutTimingLabels(boundary.view.log)).toEqual(withoutTimingLabels(initial.view.log))
       expect(initial.view.log.at(-1).timing_label).toBeTruthy()
@@ -148,12 +153,17 @@ for (const openingChoice of ['toss:receive', 'toss:kick']) {
     expect(boundary.view.state.possession).toBe(initial.view.state.possession)
     expect(boundary.view.state.yards_to_goal).toBe(initial.view.state.yards_to_goal)
     expect(boundary.view.state.down).toBe(initial.view.state.down + 1)
+    expect(boundary.view.state.home_on_left).toBe(false)
+    expect(boundary.view.state.attacking).toBe(
+      initial.view.state.possession === 'home' ? 'left' : 'right')
+    expect(boundary.view.state.ball_from_left).toBe(100 - initial.view.state.ball_from_left)
     expect(boundary.view.phase).toBe('clock_choice')
     // Unlike halftime, a quarter break permits the selected next scrimmage play.
     expect(boundary.view.log).toHaveLength(initial.view.log.length + 1)
     expect(boundary.view.log.at(-1).called_play).toBe('Line Plunge')
     expect(boundary.view.log.at(-1).trace.map((step) => step.section)).not.toContain('kickoff')
     await expect(page.getByTestId('quarter')).toHaveText('Q2')
+    await expect(page.getByTestId('football-field')).toHaveAttribute('data-orientation', 'home-right')
     await expect(page.getByTestId('special-play-kickoff')).toHaveCount(0)
     await expect(page.getByTestId('offense-play-1')).toBeEnabled()
   })

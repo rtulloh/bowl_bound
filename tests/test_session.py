@@ -23,6 +23,28 @@ def test_new_session_starts_first_and_ten_at_the_own_35() -> None:
     assert state.spot == "own 35" and state.situation == "1st and 10"
     assert state.ball_from_left == 35 and state.first_down_from_left == 45
     assert state.attacking == "right" and state.possession_name == "Alpha Tech"
+    assert state.home_on_left is True
+
+
+def test_home_right_orientation_reflects_engine_coordinates_for_both_teams() -> None:
+    session = new_session()
+    session.set_home_on_left(False)
+    home_state = session.view().state
+    assert home_state is not None and home_state.home_on_left is False
+    assert home_state.attacking == "left"
+    assert home_state.ball_from_left == 65 and home_state.first_down_from_left == 55
+
+    home = team_chart("Alpha Tech", offense=0, defense=0)
+    away = team_chart("Beta State", offense=0, defense=0)
+    session = PlaySession.new(home, away, seed=3)
+    session.set_home_on_left(False)
+    for _ in range(3):
+        session.snap("1", "A")
+    report = session.snap("1", "A")
+    after = report.state_after
+    assert after is not None and after.possession == "away"
+    assert after.attacking == "right"
+    assert after.ball_from_left == 65 and after.first_down_from_left == 75
 
 
 def test_actions_and_labels_come_from_the_engine() -> None:

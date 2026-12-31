@@ -191,6 +191,46 @@ def test_pre_m30_halftime_save_resumes_at_automatic_second_half_kickoff() -> Non
     assert restored.view().clock.quarter == 3
 
 
+def test_quarter_orientation_change_keeps_legacy_home_left_save_digest_valid() -> None:
+    game = new(mode="regulation", clock=Clock(1, 10))
+    opening(game)
+    game.snap("1", "A")
+    game.decide("clock:runoff")
+    view = game.view()
+    assert view.clock.quarter == 2
+    assert view.state is not None and view.state.home_on_left is False
+
+    def home_left(value):
+        if isinstance(value, dict):
+            if "home_on_left" in value:
+                value.pop("home_on_left")
+                if {"possession", "yards_to_goal", "yards_to_go"} <= value.keys():
+                    home = value["possession"] == "home"
+                    ball = 100 - value["yards_to_goal"] if home else value["yards_to_goal"]
+                    value["attacking"] = "right" if home else "left"
+                    value["ball_from_left"] = ball
+                    value["first_down_from_left"] = (
+                        ball + value["yards_to_go"] if home else ball - value["yards_to_go"]
+                    )
+            return {key: home_left(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [home_left(item) for item in value]
+        return value
+
+    old_digest = save_codec._semantic_view_digest(home_left(asdict(view)))
+    assert old_digest == save_codec._view_digest(view)
+    payload = json.loads(dumps_game(game))
+    payload["state_digest"] = old_digest
+    payload["integrity"] = save_codec._digest(
+        {key: value for key, value in payload.items() if key != "integrity"}
+    )
+    restored = loads_game(
+        json.dumps(payload), lambda key: charts()[0] if key.endswith("home") else charts()[1]
+    )
+    assert restored.view() == game.view()
+    assert restored.view().state.home_on_left is False
+
+
 def test_pre_m30_halftime_choice_replays_only_when_kickoff_matches_fixed_order() -> None:
     game = new(mode="regulation", clock=Clock(2, 1))
     opening(game)

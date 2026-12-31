@@ -34,6 +34,21 @@ def test_session_offers_punt_and_field_goal_then_commits_a_fair_catch_once() -> 
         session.decide("kick:fair_catch")
 
 
+def test_pending_punt_landing_reflects_home_right_orientation() -> None:
+    home = special_chart("H", punt=yards(40))
+    away = special_chart("A")
+    session = PlaySession.new(home, away, seed=1)
+    session.kick("punt", dice=ScriptedDice([OffensiveRoll(1, 0, 0)]))
+    home_left = session.view().pending
+    assert home_left is not None and home_left.kick_landing_from_left == 75
+
+    session = PlaySession.new(home, away, seed=1)
+    session.set_home_on_left(False)
+    session.kick("punt", dice=ScriptedDice([OffensiveRoll(1, 0, 0)]))
+    home_right = session.view().pending
+    assert home_right is not None and home_right.kick_landing_from_left == 25
+
+
 def test_session_field_goal_updates_score_and_refuses_actions_after_scoring() -> None:
     session = PlaySession.new(special_chart("H", field_goal=yards(65)), special_chart("A"), seed=1)
     report = session.kick("field_goal", dice=ScriptedDice([OffensiveRoll(1, 0, 0)]))

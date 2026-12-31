@@ -1,7 +1,7 @@
 const state = (over = {}) => ({
   possession: 'home', possession_name: 'Alpha Tech', down: 1, yards_to_go: 10, yards_to_goal: 65,
   spot: 'own 35', situation: '1st and 10', attacking: 'right', ball_from_left: 35,
-  first_down_from_left: 45, ...over,
+  first_down_from_left: 45, home_on_left: true, ...over,
 })
 export const view = (over = {}) => ({
   home: 'Alpha Tech', away: 'Beta State', defense_name: 'Beta State',

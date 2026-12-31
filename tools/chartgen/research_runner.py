@@ -320,6 +320,9 @@ def _state_facts(state: object, *, allow_missing: bool = False) -> tuple[object,
     except AttributeError as error:
         raise ValueError("engine report state is incomplete") from error
     possession, name, down, distance, to_goal, spot, situation, attacking, ball, first_down = values
+    home_on_left = getattr(state, "home_on_left", True)
+    if type(home_on_left) is not bool:
+        raise ValueError("engine report state is invalid")
     if (
         possession not in {"home", "away"}
         or not all(isinstance(value, str) and value for value in (name, spot, situation))
@@ -335,7 +338,14 @@ def _state_facts(state: object, *, allow_missing: bool = False) -> tuple[object,
         or not all(0 <= value <= 100 for value in (ball, first_down))
     ):
         raise ValueError("engine report state is invalid")
-    return values
+    if not home_on_left:
+        home = possession == "home"
+        attacking = "right" if home else "left"
+        ball = 100 - to_goal if home else to_goal
+        first_down = ball + distance if home else ball - distance
+        if not all(0 <= value <= 100 for value in (ball, first_down)):
+            raise ValueError("engine report state is invalid")
+    return possession, name, down, distance, to_goal, spot, situation, attacking, ball, first_down
 
 
 def _valid_trace_roll(roll: object) -> bool:

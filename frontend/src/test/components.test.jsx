@@ -26,8 +26,31 @@ describe('Scoreboard', () => {
 describe('FootballField', () => {
   it('places the ball and first-down marker at the engine coordinates', () => {
     render(<FootballField state={stateView()} home="Alpha Tech" away="Beta State" />)
+    expect(screen.getByTestId('left-endzone')).toHaveTextContent('Alpha Tech')
+    expect(screen.getByTestId('right-endzone')).toHaveTextContent('Beta State')
+    expect(screen.getByTestId('left-endzone')).toHaveClass('bg-red-900')
+    expect(screen.getByTestId('right-endzone')).toHaveClass('bg-blue-900')
+    expect(screen.getByTestId('football-field')).toHaveAttribute('data-orientation', 'home-left')
     expect(parseFloat(screen.getByTestId('ball-marker').style.left)).toBeCloseTo(37.8, 6)
     expect(parseFloat(screen.getByTestId('first-down-marker').style.left)).toBeCloseTo(46.2, 6)
+  })
+  it('swaps end zones and mirrors engine coordinates when home is on the right', () => {
+    render(<FootballField
+      state={stateView({ home_on_left: false, attacking: 'left', ball_from_left: 65, first_down_from_left: 55 })}
+      home="Alpha Tech" away="Beta State" />)
+    expect(screen.getByTestId('football-field')).toHaveAttribute('data-orientation', 'home-right')
+    expect(screen.getByTestId('left-endzone')).toHaveTextContent('Beta State')
+    expect(screen.getByTestId('right-endzone')).toHaveTextContent('Alpha Tech')
+    expect(screen.getByTestId('left-endzone')).toHaveClass('bg-blue-900')
+    expect(screen.getByTestId('right-endzone')).toHaveClass('bg-red-900')
+    expect(screen.getByTestId('ball-marker').style.transform).toBe('scaleX(-1)')
+    expect(parseFloat(screen.getByTestId('ball-marker').style.left)).toBeCloseTo(63, 6)
+    expect(parseFloat(screen.getByTestId('first-down-marker').style.left)).toBeCloseTo(54.6, 6)
+  })
+  it('animates ball and first-down marker movement', () => {
+    render(<FootballField state={stateView()} home="A" away="B" />)
+    expect(screen.getByTestId('ball-marker').style.transition).toContain('left 0.6s')
+    expect(screen.getByTestId('first-down-marker').style.transition).toContain('left 0.6s')
   })
   it('flips the ball when the engine says the team attacks left', () => {
     render(<FootballField state={stateView({ attacking: 'left', ball_from_left: 35, first_down_from_left: 25 })} home="A" away="B" />)

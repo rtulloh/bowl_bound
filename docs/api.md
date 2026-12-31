@@ -9,9 +9,18 @@ reports retain factual wording; clients must not interpret prose to determine
 football results.
 
 When a punt or kickoff awaits a reception decision, `view.pending.kick_landing_from_left`
-supplies the ball marker's temporary field coordinate in yards from the home
-goal line. `view.state` continues to describe the pre-kick state until the
+supplies the ball marker's temporary field coordinate in yards from the drawn
+left goal line. `view.state` continues to describe the pre-kick state until the
 decision resolves.
+
+`view.state.home_on_left` is the engine-owned presentation Boolean for the
+current period: true in odd periods and false in even periods. At each
+quarter/period boundary the engine flips it and reflects `attacking`,
+`ball_from_left`, `first_down_from_left`, and pending `kick_landing_from_left` /
+`pending_ball_from_left` coordinates to the new orientation. Clients draw end
+zones, markers and pending spots from those facts; they do not derive quarter
+parity or reflect field geometry. The orientation and its derived coordinates
+are presentation-only and do not change gameplay.
 Each report and `view.log` item also includes additive `highlights`, an array of
 engine-classified tags: `interception_pending`, `interception`, `fumble`,
 `touchdown`, `conversion`, `breakaway`, and `touchback`. It is empty when the

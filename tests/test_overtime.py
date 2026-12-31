@@ -145,6 +145,7 @@ def test_toss_series_spot_untimed_rounds_alternating_first_and_timeouts() -> Non
     start_overtime(game)
     view = game.view()
     assert view.overtime.round_number == 1 and view.overtime.series_number == 1
+    assert view.state.home_on_left is True
     assert view.clock.quarter_label == "OT1" and view.clock.label == "Untimed"
     assert view.clock.timeouts == (1, 1)
     assert (view.state.possession, view.state.yards_to_goal, view.state.down) == ("home", 25, 1)
@@ -170,6 +171,7 @@ def test_toss_series_spot_untimed_rounds_alternating_first_and_timeouts() -> Non
     assert game.view().clock.timeouts == (0, 1)
     miss_series(game)
     assert game.view().overtime.round_number == 2
+    assert game.view().state.home_on_left is False
     assert game.view().state.possession == "away"
     assert game.view().clock.timeouts == (1, 1)
     assert game.view().timing_log == charges

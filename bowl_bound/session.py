@@ -217,6 +217,7 @@ class StateView:
     attacking: str
     ball_from_left: int
     first_down_from_left: int
+    home_on_left: bool = True
 
 
 @dataclass(frozen=True)
@@ -443,6 +444,13 @@ class PlaySession:
         self._overtime = False
         self._legacy_fumble_penalties = False
         self._legacy_end_zone_interception = False
+        self._home_on_left = True
+
+    def set_home_on_left(self, home_on_left: bool) -> None:
+        """Set the engine-owned drawing orientation for the current period."""
+        if type(home_on_left) is not bool:
+            raise TypeError("home_on_left must be a boolean")
+        self._home_on_left = home_on_left
 
     @classmethod
     def new(
@@ -771,6 +779,7 @@ class PlaySession:
                 landing = result.kick_landing_yards_to_goal
                 if landing is not None and result.chooser is Possession.HOME:
                     landing = GOAL_LINE - landing
+                landing = self._oriented_from_left(landing)
                 return PendingDecisionView(
                     self._charts[result.chooser].name,
                     tuple(PenaltyChoice(c.id, c.label, True) for c in result.choices),
@@ -1272,7 +1281,9 @@ class PlaySession:
                 decision_context=_interception_context(
                     field, location, offense.name, defense.name, own_end_zone=own_end_zone
                 ),
-                pending_ball_from_left=_interception_ball_from_left(field, location),
+                pending_ball_from_left=_interception_ball_from_left(
+                    field, location, home_on_left=self._home_on_left
+                ),
             )
             full_trace = (*trace, *(_turnover_trace_entry(entry) for entry in location_trace))
             self._pending = _PendingDecision(
@@ -1774,7 +1785,9 @@ class PlaySession:
                 ),
                 chooser_side=recovery_possession.value,
                 pending_ball_from_left=_end_zone_ball_from_left(
-                    recovery_possession, turnover.end_zone_recovery.depth
+                    recovery_possession,
+                    turnover.end_zone_recovery.depth,
+                    home_on_left=self._home_on_left,
                 ),
             )
             self._pending = _PendingDecision(
@@ -2188,9 +2201,10 @@ class PlaySession:
 
     def _state_view(self, field: FieldState) -> StateView:
         home = field.possession is Possession.HOME
-        # Fixed orientation for this one-drive demo: the home goal is on the left.
-        ball = GOAL_LINE - field.yards_to_goal if home else field.yards_to_goal
-        first_down = ball + field.yards_to_go if home else ball - field.yards_to_go
+        attack_spot = GOAL_LINE - field.yards_to_goal if home else field.yards_to_goal
+        ball = attack_spot if self._home_on_left else GOAL_LINE - attack_spot
+        attacking_right = home == self._home_on_left
+        first_down = ball + field.yards_to_go if attacking_right else ball - field.yards_to_go
         return StateView(
             possession=field.possession.value,
             possession_name=self._charts[field.possession].name,
@@ -2199,13 +2213,21 @@ class PlaySession:
             yards_to_goal=field.yards_to_goal,
             spot=spot_label(field),
             situation=situation_label(field),
-            attacking="right" if home else "left",
+            attacking="right" if attacking_right else "left",
             ball_from_left=ball,
             first_down_from_left=first_down,
+            home_on_left=self._home_on_left,
         )
 
+    def _oriented_from_left(self, coordinate: int | None) -> int | None:
+        if coordinate is None or self._home_on_left:
+            return coordinate
+        return GOAL_LINE - coordinate
 
-def _end_zone_ball_from_left(possession: Possession, depth: int) -> int:
+
+def _end_zone_ball_from_left(
+    possession: Possession, depth: int, *, home_on_left: bool = True
+) -> int:
     """Engine-owned field coordinate of a ball recovered in the end zone.
 
     ``depth`` counts yards from the recovering team's own goal line, so the spot
@@ -2215,9 +2237,8 @@ def _end_zone_ball_from_left(possession: Possession, depth: int) -> int:
     coordinate and never rebuilds the recovery spot from the frozen pre-snap state.
     """
     clamped = min(max(depth, 0), MAX_END_ZONE_DEPTH)
-    if possession is Possession.HOME:
-        return -clamped
-    return GOAL_LINE + clamped
+    coordinate = -clamped if possession is Possession.HOME else GOAL_LINE + clamped
+    return coordinate if home_on_left else GOAL_LINE - coordinate
 
 
 def _actions(
@@ -2807,7 +2828,9 @@ def _interception_context(
     return f"Interception {preposition} {place}. Return result pending."
 
 
-def _interception_ball_from_left(field: FieldState, location: int) -> int:
+def _interception_ball_from_left(
+    field: FieldState, location: int, *, home_on_left: bool = True
+) -> int:
     """Engine-owned field coordinate of the catch; presentation draws, never infers.
 
     The catch lives at the raw rule spot, which can sit in or beyond an end zone.
@@ -2815,8 +2838,14 @@ def _interception_ball_from_left(field: FieldState, location: int) -> int:
     """
     spot = field.yards_to_goal - location
     if spot >= 0:
-        return min(GOAL_LINE, max(0, GOAL_LINE - spot))
-    return MAX_FIELD_SPOT if field.possession is Possession.HOME else min(GOAL_LINE, MAX_FIELD_SPOT)
+        coordinate = min(GOAL_LINE, max(0, GOAL_LINE - spot))
+    else:
+        coordinate = (
+            MAX_FIELD_SPOT
+            if field.possession is Possession.HOME
+            else min(GOAL_LINE, MAX_FIELD_SPOT)
+        )
+    return coordinate if home_on_left else GOAL_LINE - coordinate
 
 
 def _razzle_choice(play: Play, total: int, cell: NormalizedCell) -> PenaltyChoice:

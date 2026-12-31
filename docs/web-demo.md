@@ -156,7 +156,10 @@ another down without dice. Kneel
 loses two yards without dice. Hail Mary appears only with 1–20 seconds left in
 Q2/Q4, outside conversions/untimed downs. At halftime the opening kicker receives
 and the opening receiver kicks; both teams reset to three timeouts. Q1/Q3 transitions
-preserve the field situation. Final games reject every gameplay request.
+preserve the field situation while teams switch ends at every quarter/period
+boundary (home on the left in odd periods, right in even periods). The field
+swaps end zones and animates the ball and first-down markers to the engine-supplied
+reflected coordinates. Final games reject every gameplay request.
 **Four failed downs** hand
 the ball over, and the field shows the same ball spot from the other team's side. An interception
 requires the defense to choose a return or an incomplete pass; a fumble resolves its recovery and

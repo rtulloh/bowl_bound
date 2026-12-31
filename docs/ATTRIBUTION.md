@@ -28,7 +28,7 @@ adapted files there was `c3712a6`.
 
 | Bowl Bound path | Paydirt source path | Paydirt commit | Modifications |
 | --- | --- | --- | --- |
-| `frontend/src/components/FootballField.jsx` | `paydirt-web/frontend/src/components/Field/FootballField.jsx` | `bfaf841` | Rewritten to draw engine-supplied coordinates only; removed quarter/possession/first-down math and Paydirt team colors |
+| `frontend/src/components/FootballField.jsx` | `paydirt-web/frontend/src/components/Field/FootballField.jsx` | `bfaf841` | Rewritten to draw engine-supplied orientation and coordinates only; removed quarter/possession/first-down math and Paydirt team colors |
 | `frontend/src/components/Scoreboard.jsx` | `paydirt-web/frontend/src/components/Scoreboard/Scoreboard.tsx` | `bfaf841` | Converted to JSX; shows only engine strings; no clock, score or timeouts yet |
 | `frontend/src/components/PlaySelector.jsx` | `.../Plays/OffensePlays.jsx`, `.../Plays/DefensePlays.jsx` | `bfaf841` | Merged into one component; keys and labels come from the backend; Paydirt play names and keyboard shortcuts removed |
 | `frontend/vite.config.js`, `frontend/tailwind.config.js`, `frontend/postcss.config.js`, `frontend/src/styles/index.css`, `frontend/src/main.jsx` | same names under `paydirt-web/frontend/` | `bfaf841` | Trimmed to the Milestone 10 demo; Paydirt fonts, colors, websocket proxy and animations removed |

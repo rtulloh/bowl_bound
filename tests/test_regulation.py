@@ -215,12 +215,34 @@ def test_first_quarter_expiration_is_once_and_preserves_field_and_timeouts() -> 
     game = new_game(clock=Clock(1, 10, (2, 1)))
     kickoff(game)
     snap(game)
+    before = game.view().state
+    assert before.home_on_left is True
     game.decide("clock:runoff")
     view = game.view()
     assert view.clock.quarter == 2 and view.clock.remaining == 900
     assert view.clock.timeouts == (2, 1) and view.state.down == 2
+    assert view.state.home_on_left is False
+    assert view.state.spot == before.spot and view.state.situation == before.situation
+    assert view.state.attacking == "left"
+    assert view.state.ball_from_left == 100 - before.ball_from_left
+    assert view.state.first_down_from_left == 100 - before.first_down_from_left
     with pytest.raises(PendingDecisionError):
         game.decide("clock:runoff")
+
+
+def test_third_quarter_expiration_flips_orientation_for_the_fourth_quarter() -> None:
+    game = new_game(clock=Clock(3, 10, (2, 1)))
+    kickoff(game)
+    snap(game)
+    before = game.view().state
+    assert before.home_on_left is True
+    game.decide("clock:runoff")
+    view = game.view()
+    assert view.clock.quarter == 4 and view.clock.remaining == 900
+    assert view.state.home_on_left is False
+    assert view.state.attacking == "left"
+    assert view.state.ball_from_left == 100 - before.ball_from_left
+    assert view.state.first_down_from_left == 100 - before.first_down_from_left
 
 
 @pytest.mark.parametrize(
@@ -233,6 +255,8 @@ def test_halftime_schedules_reciprocal_kickoff_and_resets_timeouts(
     game = new_game(clock=Clock(2, 10, (0, 1)))
     kickoff(game, opening_choice)
     snap(game)
+    before = game.view().state
+    assert before.home_on_left is False
     game.decide("clock:runoff")
     view = game.view()
     assert view.phase == "kickoff"
@@ -241,6 +265,8 @@ def test_halftime_schedules_reciprocal_kickoff_and_resets_timeouts(
     assert view.clock.quarter == 3 and view.clock.remaining == 900
     assert view.clock.timeouts == (3, 3)
     assert view.state.possession_name == second_half_kicker
+    assert view.state.home_on_left is True
+    assert view.state.attacking == ("right" if view.state.possession == "home" else "left")
     assert [action.key for action in view.actions.special] == ["kickoff", "onside_kickoff"]
     assert len(view.log) == 2
 

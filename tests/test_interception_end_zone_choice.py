@@ -26,11 +26,14 @@ def teams(*, return_yards: int = 12):
     return home, away
 
 
-def caught_in_end_zone(depth: int = 2) -> tuple[PlaySession, ScriptedDice]:
+def caught_in_end_zone(
+    depth: int = 2, *, home_on_left: bool = True
+) -> tuple[PlaySession, ScriptedDice]:
     """Offense a short distance from the defender's goal so the catch is in-zone."""
     home, away = teams()
     dice = ScriptedDice([OffensiveRoll(1, 2, 3), DefensiveRoll(1, 0)])
     session = PlaySession.new(home, away, seed=1, start_yards_to_goal=20 - depth)
+    session.set_home_on_left(home_on_left)
     report = session.snap("9", "A", dice=dice)
     assert report.outcome == "interception_pending"
     return session, dice
@@ -102,3 +105,13 @@ def test_pending_interception_moves_the_engine_ball_spot_to_the_catch() -> None:
     # end zone edge rather than leaving the ball at the pre-snap spot.
     assert pending is not None and pending.pending_ball_from_left is not None
     assert pending.pending_ball_from_left > 90
+
+
+def test_pending_interception_spot_reflects_home_right_orientation() -> None:
+    home_left, _ = caught_in_end_zone(depth=2)
+    baseline = home_left.view().pending
+    assert baseline is not None and baseline.pending_ball_from_left is not None
+    home_right, _ = caught_in_end_zone(depth=2, home_on_left=False)
+    reflected = home_right.view().pending
+    assert reflected is not None
+    assert reflected.pending_ball_from_left == 100 - baseline.pending_ball_from_left

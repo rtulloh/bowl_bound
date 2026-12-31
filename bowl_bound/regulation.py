@@ -186,6 +186,13 @@ class RegulationGame:
         self._review: PresentationReview | None = None
         self._first_quarter_score = ScoreView(0, 0)
         self._period_scores: dict[str, ScoreView] = {}
+        self._sync_field_orientation()
+
+    def _sync_field_orientation(self) -> None:
+        period = (
+            4 + self._overtime.round_number if self._overtime is not None else self._clock.quarter
+        )
+        self._session.set_home_on_left(period % 2 == 1)
 
     def _consume_legacy_halftime_choice(self, choice: str) -> bool:
         """Replay an old save's choice when it matches the newly fixed kickoff."""
@@ -728,6 +735,7 @@ class RegulationGame:
                     self._opening_kicker = kicker
                 else:
                     self._clock = self._clock.next_quarter()
+                    self._sync_field_orientation()
                 self._session.prepare_kickoff(kicker)
                 self._phase = RegulationPhase.KICKOFF
                 return self._last_report
@@ -922,6 +930,7 @@ class RegulationGame:
                 if self._opening_kicker is None:
                     raise RuntimeError("halftime reached before the opening kickoff")
                 self._clock = self._clock.next_quarter()
+                self._sync_field_orientation()
                 self._session.prepare_kickoff(self._opening_kicker.other)
                 self._phase = RegulationPhase.KICKOFF
                 self._legacy_halftime_choice_pending = True
@@ -939,6 +948,7 @@ class RegulationGame:
             if self._clock.quarter == 1:
                 self._first_quarter_score = base.score
             self._clock = self._clock.next_quarter()
+            self._sync_field_orientation()
         if self._kick_after is not None:
             team, safety = self._kick_after
             self._session.prepare_kickoff(team, safety=safety)
@@ -1040,6 +1050,7 @@ class RegulationGame:
     def _start_ot_series(self) -> None:
         ot = self._overtime
         assert ot is not None
+        self._sync_field_orientation()
         self._session.prepare_series(
             ot.offense, try_only=self._ot_profile.paired_tries(ot.round_number)
         )

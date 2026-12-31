@@ -31,6 +31,7 @@ from .dice import DefensiveRoll, DiceSequenceError, OffensiveRoll, RandomDice, S
 from .models import TeamChart
 from .regulation import RegulationGame, RegulationView
 from .resolution import ChartResolutionError
+from .return_recovery import GOAL_LINE
 from .roster import Roster, RosterFormatError, load_roster
 from .session import (
     DEFENSE_LABELS,
@@ -1457,7 +1458,29 @@ def _legacy_m19_view_digest(view: SessionView | RegulationView) -> str:
                 trace["roll"].pop("dice_label", None)
     for action in data["actions"]["defense"]:
         action["label"] = f"Formation {action['key']}"
-    return _digest(data)
+    return _digest(_legacy_home_left_data(data))
+
+
+def _legacy_home_left_data(value: Any) -> Any:
+    """Project a current view back to the pre-orientation home-left save shape."""
+    if isinstance(value, dict):
+        value = {
+            key: _legacy_home_left_data(item)
+            for key, item in value.items()
+            if key != "home_on_left"
+        }
+        if "attacking" in value and {"possession", "yards_to_goal", "yards_to_go"} <= value.keys():
+            home = value["possession"] == "home"
+            ball = GOAL_LINE - value["yards_to_goal"] if home else value["yards_to_goal"]
+            value["attacking"] = "right" if home else "left"
+            value["ball_from_left"] = ball
+            value["first_down_from_left"] = (
+                ball + value["yards_to_go"] if home else ball - value["yards_to_go"]
+            )
+        return value
+    if isinstance(value, (list, tuple)):
+        return [_legacy_home_left_data(item) for item in value]
+    return value
 
 
 def _semantic_view_digest(data: dict[str, Any]) -> str:
@@ -1489,6 +1512,7 @@ def _semantic_view_digest(data: dict[str, Any]) -> str:
         "decision_context",
         "kick_landing_from_left",
         "pending_ball_from_left",
+        "home_on_left",
     }
     legacy_defenses = {
         f"{defense.value} {label}": f"Formation {defense.value}"
@@ -1497,6 +1521,24 @@ def _semantic_view_digest(data: dict[str, Any]) -> str:
 
     def semantic(value: Any) -> Any:
         if isinstance(value, dict):
+            if (
+                value.get("home_on_left") is False
+                and {
+                    "yards_to_goal",
+                    "yards_to_go",
+                }
+                <= value.keys()
+            ):
+                home = value.get("possession") == "home"
+                ball = GOAL_LINE - value["yards_to_goal"] if home else value["yards_to_goal"]
+                value = {
+                    **value,
+                    "attacking": "right" if home else "left",
+                    "ball_from_left": ball,
+                    "first_down_from_left": (
+                        ball + value["yards_to_go"] if home else ball - value["yards_to_go"]
+                    ),
+                }
             # Preserve legacy report digests without ignoring the selected defense.
             if (
                 isinstance(value.get("defense"), str)

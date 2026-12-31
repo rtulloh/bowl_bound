@@ -256,6 +256,12 @@ The derived `normal_timing_ends_period` view fact is not a new saved rule or
 intent. Legacy saves reconstruct it from the actual journal and clock; its
 absence does not weaken validation of timeouts, clock charges or future dice.
 
+Field orientation alternates at each quarter/period boundary. `home_on_left` is a
+presentation fact excluded from semantic save digests, and digest validation
+canonicalizes reflected field coordinates to the historical home-left coordinate
+system. Saves created before the orientation change therefore load and compare
+unchanged.
+
 Halftime and two-point result reviews reconstruct from the command journal. A
 pending review returns on load until acknowledged; an acknowledged review does
 not repeat. Legacy journals may continue directly through kickoff without a new

@@ -393,7 +393,8 @@ retains the fumble location but delays recovery dice until the foul is declined.
 
 - Game creation freezes the home season and `regular`/`postseason` game type. An
   overtime toss records fresh offensive rolls and offers offense/defense first;
-  field orientation is presentation-only, with no wind/end selection mechanic.
+  engine-owned field orientation alternates each period as presentation-only,
+  with no wind/end selection mechanic.
 - Reuse the approved Bowl Bound play, penalty, interception-decline and conversion
   procedures; this is not a complete historical NCAA rulebook simulator. Ordinary
   series start at the opponent 25; all tries retain the Bowl Bound opponent-2 spot.
