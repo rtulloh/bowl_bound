@@ -71,14 +71,57 @@ reference.
   and 2 intentionally skipped install steps in 752.4 seconds.
 - The separate frontend dependency audit passes the current zero-vulnerability
   policy.
+- Independent read-only review with `review-kimi --base main` found no
+  actionable defects. Residual risk remains the documented pre-existing full
+  qualification audit gap and the calibration limitations below.
 - The full non-catalog generated-chart qualification audit remains a separate
   local command and is still blocked by the pre-existing DATA-079 stale
   baseline gap; the catalog-only gate is the CI-equivalent check.
 
 ## Browser staging and publication
 
-Validation receipts and hosted publication details will be added after the
-release tag and deployment are verified.
+- Root and season-playtest bundles were built from release commit `c8f1ae5`
+  with pinned Node 24.22.1 / npm 11.19.1. Both were verified against all 189
+  generated Option columns. Static-browser E2E passed 3/3 for each bundle, and
+  the staged deployed-path check passed for generated-team startup, save and
+  reload and for season fixture startup, save, reload and resume with zero API
+  requests or page/console errors. The root game uses
+  `bowl-bound-game-library`; the season playtest retains
+  `bowl-bound-118-playtest`.
+- Both deployed copies use `python.zip` SHA-256
+  `1c88454289b7d465b96815ef01129012f869c58aa2291601baeaefe8d4dacedb` and
+  `manifest.json` SHA-256
+  `0966a82860799c42edbe590fa15009f4c58b9b90e2096b69479c3a9a1df05833`.
+
+## Publication receipts
+
+- The immutable annotated tag `v1.1.4` (tag object
+  `f255e9eaab32796afc9657bb7216b9ebef63b252`) resolves to
+  `c8f1ae541dde47680055283454f23412672299fb`, and `main` was fast-forwarded
+  through that release commit.
+- Tests run
+  [52890474436](https://github.com/rtulloh/bowl_bound/actions/runs/52890474436)
+  passed all 12 Python shards, combined coverage and the browser job on the
+  exact release commit. Dependency audit run
+  [52890474486](https://github.com/rtulloh/bowl_bound/actions/runs/52890474486)
+  also passed on that commit.
+- The release is published at
+  https://github.com/rtulloh/bowl_bound/releases/tag/v1.1.4 as regular Latest
+  with no attached binary assets; the direct release URL returned HTTP 200.
+- Pages `gh-pages` commit
+  `8cafd8e4c8db4f046db7782ed67a18c38b83d39d` deploys the root game and season
+  playtest; the Pages build for that commit completed at
+  2026-12-31T03:28:42Z. Live manifests and archives at both hosted URLs matched
+  the verified local hashes. Live-browser verification passed generated-team
+  startup, save and reload at the root (1984 Kansas State versus 1972 Kansas
+  State) and season fixture save, reload and resume in the season playtest,
+  with zero API requests or page/console errors.
+- A fresh clone of the published `v1.1.4` tag installed into a new Python 3.15
+  virtual environment. `python -m bowl_bound --list-teams` returned 189 teams
+  (8 1972, 8 1984, 55 2002, 118 2007), and a seeded CLI game between
+  1984 Kansas State and 1972 Kansas State saved with mode `600` and loaded with
+  the same clock and state (`Q1 15:00`, `1st and 10 @ own 40`). The checkout
+  contained no private data, PDFs or saves.
 
 ## Limitations
 
