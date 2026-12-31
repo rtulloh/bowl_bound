@@ -30,19 +30,16 @@ nondefensive and OOB facts. Read [generation and limitations](../docs/generated-
 Private imported charts, other seasons, historical/other rosters, source PDFs,
 saves and detailed game records remain private and ignored. See [the sample guide](../docs/sample-teams.md) for tests and outcome coverage.
 
-The release manifest pins **179 generated teams** across 1972, 2002 and 2007
-plus the two fictional samples, for **181 playable teams**:
+The release manifest pins **187 generated teams** across 1972, 1984, 2002 and
+2007 plus the two fictional samples, for **189 playable teams**:
 
 - 116 generated 2007 teams under CC BY 4.0, without historical rosters;
 - 55 generated 2002 teams with reviewed commentary rosters and source notes;
 - eight generated 1972 Big Eight teams with reviewed commentary rosters and
-  source notes.
-
-The local source checkout may also contain eight 1984 Big Eight aggregate
-approximations with declared source hashes, missingness and calibration
-evidence, but no historical rosters or verified 1984 schedule template. They
-are not listed in `release/manifest.json` and are not included in release or
-browser bundles; publication remains pending the owner's explicit approval.
+  source notes;
+- eight generated 1984 Big Eight aggregate approximations with declared source
+  hashes, missingness and calibration evidence, but no historical rosters or
+  verified 1984 schedule template.
 
 See [generation and limits](../docs/generated-charts.md) and the source-checkout
 [pre-PBP workflow](../docs/pre-pbp-charts.md). These are statistical

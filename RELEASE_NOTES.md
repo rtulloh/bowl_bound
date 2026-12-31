@@ -4,21 +4,31 @@ Supported play is the hosted [browser edition](https://rtulloh.github.io/bowl_bo
 or a [source download with CLI play](docs/installation.md). Historical release
 tags and their existing assets remain unchanged.
 
-## Unreleased — unified pre-PBP generation
+## 1.1.4 — pre-PBP charts for 1972 and 1984
 
-This checkout adds a season-agnostic pre-PBP source-pack, generation, audit and
-calibration pipeline under `scripts.pre_pbp_charts`, with the 1972 entry points
-retained as compatibility wrappers. The 1972 cohort regenerates byte-for-byte
-through the shared path with all 40 release pins unchanged.
+The release manifest now pins **187 generated teams** across 1972, 1984, 2002
+and 2007 plus the two original fictional samples, for **189 playable teams**.
+The hosted browser edition and source download include the new selected charts.
 
-The release manifest still pins **179 generated teams** across 1972, 2002 and
-2007 plus the two original fictional samples, for **181 playable teams**. The
-local 1984 Big Eight aggregate approximations remain outside the release
-manifest and browser bundle pending the owner's explicit publication approval;
-they are public-safe aggregate approximations with declared source hashes,
-evidence tiers, missingness and a real-engine calibration report, not
-play-by-play reconstructions. See the
-[1984 cohort limits](docs/generated-charts.md#generated-1984-big-eight-cohort)
+- Updates the eight 1972 Big Eight defensive charts and their provenance rows
+  with the reviewed-profile expression policy: stronger pass-defenses gain
+  coverage and takeaways, weak pass-defenses gain explicit completion responses,
+  and every formation/play column has a defensive priority-stop opportunity.
+  All 40 1972 pins regenerate deterministically; offense, special teams and team
+  metadata remain byte-identical.
+- Adds eight 1984 Big Eight aggregate approximations (Colorado, Iowa State,
+  Kansas, Kansas State, Missouri, Nebraska, Oklahoma and Oklahoma State) as 40
+  manifest-pinned chart/provenance files. These are disclosed public-aggregate
+  approximations with declared source hashes, missingness and calibrated
+  defensive archetypes, not play-by-play reconstructions. No verified 1984
+  schedule template or historical rosters are included.
+- Aligns the local full-regression runner with CI's catalog-only generated-chart
+  audit. The full schema qualification audit remains a separate command and
+  still has a pre-existing baseline limitation.
+
+Both 1972 and 1984 cohorts pass their structural audits and declared real-engine
+calibration panels. See the [1972 guide](docs/generated-charts-1972.md), the
+[1984 cohort limits](docs/generated-charts.md#generated-1984-big-eight-cohort),
 and the source-checkout `docs/pre-pbp-charts.md` workflow.
 
 ## 1.1.3 — browser/source support and chart/save fixes

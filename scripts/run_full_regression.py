@@ -263,7 +263,14 @@ def _steps(executable: Path, temporary: Path, options: RegressionOptions) -> lis
     ]
     audit_step = Step(
         "Generated chart audit",
-        (python, "-m", "scripts.audit_generated_charts", "--report", str(audit_report)),
+        (
+            python,
+            "-m",
+            "scripts.audit_generated_charts",
+            "--catalog-only",
+            "--report",
+            str(audit_report),
+        ),
     )
     browser_steps = [
         Step(

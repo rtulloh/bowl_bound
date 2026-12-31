@@ -484,8 +484,8 @@
     "1984 is a bounded Big Eight approximation using generated balanced schedules; it is not the historical schedule and not an exact historical reconstruction."
   ],
   "publication": {
-    "scope": "Bounded 1984 Big Eight aggregate approximation generated from public Sports Reference facts; raw historical pages remain excluded.",
-    "approved_for_release": false,
+    "scope": "Owner-approved 8-team 1984 Big Eight aggregate approximation generated from public Sports Reference facts; raw historical pages remain excluded.",
+    "approved_for_release": true,
     "raw_sources_excluded": true
   },
   "teams": {

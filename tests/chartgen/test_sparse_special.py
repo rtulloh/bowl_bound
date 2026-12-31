@@ -253,12 +253,12 @@ def test_sparse_policy_search_ceiling_applies_to_baseline_field_goals() -> None:
     )
 
 
-def test_1984_source_pack_defers_publication_and_enables_field_goal_search_ceiling() -> None:
+def test_1984_source_pack_approves_publication_and_enables_field_goal_search_ceiling() -> None:
     payload = json.loads(PACK_1984.read_text(encoding="utf-8"))
     policy = SparseSpecialPolicy.from_mapping(payload["generation"]["sparse_policy"])
 
     assert policy.field_goal_search_ceiling == 1000
-    assert payload["publication"]["approved_for_release"] is False
+    assert payload["publication"]["approved_for_release"] is True
     assert payload["publication"]["raw_sources_excluded"] is True
 
 

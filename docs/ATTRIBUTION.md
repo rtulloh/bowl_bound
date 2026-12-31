@@ -219,11 +219,11 @@ See the [1972 source credits and distribution scope](generated-charts-1972.md).
 ## 1984 Big Eight aggregate charts
 
 The 1984 selection covers Colorado, Iowa State, Kansas, Kansas State, Missouri,
-Nebraska, Oklahoma and Oklahoma State. `release/manifest.json` does not pin this
-cohort: its 32 chart files and eight virtual-cell provenance CSVs remain
-local-only in the source checkout pending the owner's explicit publication
-approval. Do not commit or publish these files as approved material until that
-decision is recorded.
+Nebraska, Oklahoma and Oklahoma State. The owner approved publication of the
+exact 40-file selection on 2026-12-30; `release/manifest.json` pins its 32 chart
+files and eight virtual-cell provenance CSVs, and the source and browser
+catalogs include them. The generation manifest and neighboring files remain
+excluded.
 The public-safe source pack
 [`tools/chartgen/sources/1984-source-pack.json`](../tools/chartgen/sources/1984-source-pack.json)
 records nine Sports Reference conference and school pages captured on

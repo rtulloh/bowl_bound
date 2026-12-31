@@ -263,9 +263,7 @@ def derive_supplemental(
         positive_passes, policy.pass_tail_count, policy.pass_tail_low, policy.pass_tail_high
     )
     breakaway = sorted([*run_tail, *pass_tail])
-    qr_values = _percentile_pick(
-        positive_runs, policy.qr_count, policy.qr_low, policy.qr_high
-    )
+    qr_values = _percentile_pick(positive_runs, policy.qr_count, policy.qr_low, policy.qr_high)
     trapped = _percentile_pick(
         pass_losses, policy.trapped_count, policy.trapped_low, policy.trapped_high
     )
@@ -281,9 +279,7 @@ def derive_supplemental(
         (SupplementalColumn.QUARTERBACK_TRAPPED, trapped, -20),
     ):
         if column is SupplementalColumn.BREAKAWAY:
-            fumble_location = max(
-                1, round(mean(values) * policy.breakaway_fumble_mean_ratio)
-            )
+            fumble_location = max(1, round(mean(values) * policy.breakaway_fumble_mean_ratio))
         else:
             fumble_location = -max(1, int(math.floor(abs(mean(values)))))
         tokens, detail = _column(

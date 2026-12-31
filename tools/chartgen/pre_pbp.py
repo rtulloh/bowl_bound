@@ -48,6 +48,7 @@ from bowl_bound.team_csv import (
 )
 
 from .historical_supplemental import SupplementalPolicy, derive_supplemental
+from .pre_pbp_profile import express_profile_defense
 from .sparse_special import (
     SparseSpecialEvidence,
     SparseSpecialPolicy,
@@ -426,6 +427,7 @@ def load_source_pack(
         "aggregate_priors",
         "aggregate_policy",
         "audit",
+        "profile_defense_policy",
         "sparse_policy",
         "supplemental_policy",
     ):
@@ -769,9 +771,30 @@ def _profile_team(
                     ),
                 )
             )
+    cohort_defenses = {
+        team_key: team_value["defense"]
+        for team_key, team_value in profile_payload.get("teams", {}).items()
+        if isinstance(team_value, Mapping) and isinstance(team_value.get("defense"), Mapping)
+    }
+    raw_defense = roster.get("defense")
+    if not isinstance(raw_defense, Mapping):
+        raise SourcePackError(
+            f"profile defense is invalid: {record['slug']}: defense must be a mapping"
+        )
+    try:
+        defense_profile, defense_expression = express_profile_defense(
+            raw_defense,
+            season=pack.season,
+            team_name=name,
+            policy=pack.generation.get("profile_defense_policy", {}),
+            cohort=cohort_defenses,
+        )
+    except (TypeError, ValueError) as error:
+        raise SourcePackError(f"profile defense is invalid: {record['slug']}: {error}") from error
+    expression_tier = f"{defense_tier}-expression"
     defense: list[DefensiveCell] = []
     for formation in Defense:
-        rows = roster.get("defense", {}).get(formation.value)
+        rows = defense_profile.get(formation.value)
         if not isinstance(rows, Mapping) or set(rows) != {str(row) for row in range(1, 6)}:
             raise SourcePackError(
                 f"profile defense is incomplete: {record['slug']}/{formation.value}"
@@ -783,18 +806,24 @@ def _profile_team(
                     f"profile defense is incomplete: {record['slug']}/{formation.value}/{row}"
                 )
             for play in Play:
+                token = tokens[str(play.value)]
+                cell_tier = (
+                    expression_tier
+                    if token != raw_defense[formation.value][str(row)][str(play.value)]
+                    else defense_tier
+                )
                 defense.append(
                     DefensiveCell(
                         formation,
                         play,
                         row,
                         _cell(
-                            tokens[str(play.value)],
+                            token,
                             row=row,
                             column=str(play.value),
                             source_hash=source_hash,
                             filename=filename,
-                            tier=defense_tier,
+                            tier=cell_tier,
                         ),
                     )
                 )
@@ -874,6 +903,7 @@ def _profile_team(
             "offense_from_profile": True,
             "defense_from_profile": True,
         },
+        "profile_defense_expression": defense_expression,
         "sparse_special": {key: dict(value) for key, value in special_report.columns.items()},
         "pat": dict(special_report.pat),
         "supplemental": {

@@ -231,7 +231,14 @@ def test_full_recovery_range_round_trips_through_generated_chart_loader(tmp_path
 
 @pytest.mark.parametrize(
     "key",
-    ("aggregate_priors", "aggregate_policy", "audit", "sparse_policy", "supplemental_policy"),
+    (
+        "aggregate_priors",
+        "aggregate_policy",
+        "audit",
+        "profile_defense_policy",
+        "sparse_policy",
+        "supplemental_policy",
+    ),
 )
 def test_source_pack_rejects_non_mapping_generation_settings(tmp_path: Path, key: str) -> None:
     def mutate(payload: dict) -> None:
@@ -255,6 +262,7 @@ def test_pre_pbp_modules_do_not_branch_on_season_numbers() -> None:
     names = (
         ROOT / "tools/chartgen/pre_pbp.py",
         ROOT / "tools/chartgen/pre_pbp_aggregate.py",
+        ROOT / "tools/chartgen/pre_pbp_profile.py",
         ROOT / "scripts/pre_pbp_charts.py",
     )
     branch = re.compile(r"if\s+.*season\s*==\s*[0-9]{4}")
@@ -1566,7 +1574,7 @@ def test_1984_charts_load_in_catalog_and_pass_generic_audit(tmp_path: Path) -> N
         assert chart.season == 1984
 
 
-def test_1984_generation_matches_written_files_and_stays_out_of_release_manifest(
+def test_1984_generation_matches_written_files_and_release_manifest(
     tmp_path: Path,
 ) -> None:
     pack, seasons, first = _generate_1984_cohort(tmp_path)
@@ -1574,14 +1582,15 @@ def test_1984_generation_matches_written_files_and_stays_out_of_release_manifest
     second = generate_pack(pack, seasons_root=seasons, repository_root=ROOT)
 
     assert first["teams"] == second["teams"]
-    assert pack.publication["approved_for_release"] is False
+    assert pack.publication["approved_for_release"] is True
     for team in first["teams"]:
         for relative, digest in team["pins"].items():
-            assert relative not in manifest["generated_sha256"]
-            assert relative not in manifest["runtime"]
+            assert manifest["generated_sha256"][relative] == digest
+            assert relative in manifest["runtime"]
             written = seasons / relative.removeprefix("seasons/")
             assert written.is_file(), written
             assert digest == hashlib.sha256(written.read_bytes()).hexdigest()
+    assert "seasons/1984/generation-manifest.json" not in manifest["runtime"]
 
 
 @pytest.mark.parametrize("approval", (False, "missing", None, "true", 1))
@@ -1641,6 +1650,11 @@ def test_release_manifest_update_rejects_seasons_root_outside_manifest_repositor
 
 def test_1972_pack_declares_release_approval() -> None:
     pack = load_source_pack(PACK_1972, repository_root=ROOT)
+    assert pack.publication["approved_for_release"] is True
+
+
+def test_1984_pack_declares_release_approval() -> None:
+    pack = load_source_pack(PACK_1984, repository_root=ROOT)
     assert pack.publication["approved_for_release"] is True
 
 

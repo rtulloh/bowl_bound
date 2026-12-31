@@ -76,17 +76,18 @@ and the pack's coarse strength correlation. It records the pack identity and
 fit. The 1972 `scripts.audit_1972_charts` entry point is a compatibility
 wrapper over this gate.
 
-The `--catalog-only` generated-chart audit still runs on the combined pinned
-catalog, so pre-PBP and PBP cohorts share byte-integrity, loading and universal
-floor checks. The full schema 1-4 qualification in
-`release/generated-chart-audit.json` remains specific to cohorts with an
-independently reviewed model/source contract. The local-only 1984 Big Eight
-aggregate cohort can be checked with the pre-PBP audit but is not part of the
-pinned release catalog and is not covered by a full schema 1-4 qualification;
-its source and modeling limits are recorded in
+The `--catalog-only` generated-chart audit runs on the combined pinned catalog,
+so pre-PBP and PBP cohorts share byte-integrity, loading and universal floor
+checks. It is the generated-chart step in CI and `scripts/run_full_regression.py`.
+The full schema 1-4 qualification in `release/generated-chart-audit.json` remains
+specific to cohorts with an independently reviewed model/source contract. The
+published 1984 Big Eight aggregate cohort is covered by the pre-PBP structural
+audit and the catalog-only gate, not by a full schema 1-4 qualification; its
+source and modeling limits are recorded in
 [the generated-team guide](generated-charts.md#generated-1984-big-eight-cohort).
-The existing tracked full-qualification expectations also remain blocked by the
-pre-existing DATA-079 audit gap.
+The full qualification remains a separate local review command; it stays
+blocked by the pre-existing DATA-079 audit gap and has no reviewed 1984
+qualification.
 
 ## What the local qualification audit proves
 

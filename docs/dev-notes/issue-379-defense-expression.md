@@ -6,8 +6,9 @@ Date: 2026-12-29. Branch: `issue-379-pre-pbp-charts`.
 
 Prototype for the owner's request to make pre-PBP (1972/1984) defensive charts
 show recognizable team strengths and weaknesses instead of mostly `0`, `N` and
-`-N` cells. The 1984 Big Eight pack is the experiment cohort; 1972 remains
-byte-identical and the local 1984 cohort is not approved for release.
+`-N` cells. The initial prototype used the 1984 Big Eight pack while 1972
+remained byte-identical. The owner later approved the 1984 cohort and the 1972
+defense-expression rollout for v1.1.4 publication; see Publication closure.
 
 ## Design
 
@@ -241,12 +242,13 @@ projections: Colorado 1.2-10.8-0.0 (actual 1-10-0), Iowa State 2.6-9.4-0.0
 Missouri 5.4-6.3-0.3 (3-7-1), Nebraska 10.3-1.6-0.1 (10-2-0), Oklahoma
 8.8-3.0-0.2 (9-2-1) and Oklahoma State 10.6-1.4-0.0 (10-2-0).
 
-The public report is `release/calibration/1984-big-eight.json`; source identity
-binds pack `84698bfd`, catalog `8563829e` and aggregate code `b73b464c`.
+The public report is `release/calibration/1984-big-eight.json`; at this
+prototype stage its source identity bound pack `84698bfd`, catalog `8563829e`
+and aggregate code `b73b464c` (later regenerated; see Publication closure).
 The balanced generated schedule measures relative strength and scoring shape,
 not exact historical schedule fit; unused validation seeds are not held-out
-historical data. The 1972 reviewed profile remains byte-identical and does not
-enable the stop floor or play overrides.
+historical data. At this initial stage the 1972 reviewed profile remained
+byte-identical and did not enable the stop floor or play overrides.
 
 ## Independent review
 
@@ -407,8 +409,8 @@ tests/test_browser_bundle.py tests/test_release_player_docs.py` passed all
 1,346 tests; `pytest tests/chartgen/test_current_runtime.py` passed all 26
 tests; the 1984 calibration report passes (448 training, 224 validation games)
 with zero code-identity mismatches; the 1984 structural audit passes; 1972
-release pins regenerate byte-for-byte; and no 1984 pins enter
-`release/manifest.json`.
+release pins regenerate byte-for-byte; and no 1984 pins entered
+`release/manifest.json` before publication approval.
 
 ### Tiered response review
 
@@ -452,25 +454,118 @@ calibration identities. Final cumulative validation passed all 1,355 tests in
 `tests/test_release_player_docs.py`; `tests/chartgen/test_current_runtime.py`
 passed all 26 tests; ruff check/format are clean; the 1984 structural audit
 passes; all 40 `seasons/1972` release manifest pins regenerate byte-for-byte
-with zero mismatches; and no 1984 pin enters `release/manifest.json`. Residual
+with zero mismatches; and no 1984 pin entered `release/manifest.json` at this
+pre-approval stage. Residual
 risks remain the balanced-schedule limitation, unused seeds not being held-out
 historical data, the pending owner visual/play-test review of 1984, and the
 deferred 1972 rollout.
 
-## Open decisions
+### 1972 reviewed-profile rollout
 
-- The owner reviewed the regenerated 1984 charts on 2026-12-30 and approved
-  the visual direction; proceed to the 1972 rollout and recalibration.
-- Keep these spread defaults or tune `column_spread`/`row_spread` further
-  after visual review; Colorado remains the largest defensive residual.
-- Let the owner inspect the regenerated 1984 charts and play-test the
-  tiered blocks, K-State E and the Missouri/Oklahoma D/E comparison; keep
-  `defense_pass_spill_rows` and response bands pack-level knobs for further
-  visual tuning if needed.
-- Decide whether to change pass-special formation ordering/interleaving next;
-  the deferred issue is visible where K-State C still holds four row-5 `BLACK`
-  cells while E relies on play offsets and the stop floor.
-- Apply the approved E/stop-floor approach to 1972 only after the 1984 charts
-  pass owner visual review.
-- Approve or reject the local 1984 cohort later; it must not enter
-  `release/manifest.json` without explicit publication approval.
+After the owner approved the 1984 visual direction on 2026-12-30, the same
+season-agnostic concepts were applied to the reviewed-profile 1972 pack through
+`tools/chartgen/pre_pbp_profile.py` and
+`generation.profile_defense_policy`:
+
+- Per-play E offsets: Screen `+1.0`, Sprint Out `+0.5`, Boot-leg and Drop Back
+  `-4.0`.
+- Centered spread defaults: `column_spread=1.0`, `column_spread_clip=2.0`,
+  `row_spread=0.7`, `row_big_play_spread=1.5`, `row_value_limit=12`.
+- Cohort-standardized expected pass strength from the raw profile selects
+  response tiers: `<= -0.9` rows 4-5, `<= -0.75` row 4, `< -0.6` row 5. For
+  1972 that is Kansas State rows 4-5, Kansas row 4 and Iowa State row 5;
+  Nebraska and Oklahoma remain without pass response blocks.
+- The priority-stop floor is enabled with `(-1)`/`(-2)` run tokens and 46
+  injections per team, guaranteeing a true stop in all 54 formation/play
+  columns. An omitted policy remains a byte-for-byte no-op, and the raw
+  `1972-profile.json` is untouched.
+
+Chart shape changes for the eight-team cohort:
+
+| Metric | Baseline profile | Expression candidate |
+| --- | --- | --- |
+| Priority-stop cells | 64 total (8 per team) | 432 total (54 per team) |
+| Formation/play columns with a stop | 8 / 54 | 54 / 54 |
+| Distinct columns per team | 27-33 | 52-54 |
+| Positive `(N)` response cells | 0 | 82 |
+| Blank/no-change cells | 306 | 408 |
+
+Non-empty defense cells whose token changes under the policy serialize with
+`[preserved-1972-defense-expression]`; cells retained from the raw reviewed
+profile keep `[preserved-1972-defense]`. Malformed reviewed-profile defenses
+are reported as `SourcePackError` rather than leaking a raw `ValueError`. The
+compatibility calibration wrapper now omits local `private_logs` paths from its
+public report while still writing logs under `--output`, matching
+`scripts.pre_pbp_charts`.
+
+The 82 response cells are Kansas State 41, Kansas 21 and Iowa State 20. Using
+the defensive row weights and counting `(N)` as an N-yard completion, the
+candidate expected pass yardage order (lower is stronger) is preserved:
+Nebraska -4.66, Oklahoma -3.22, Oklahoma State -0.56, Colorado +0.79,
+Missouri +1.39, Iowa State +1.81, Kansas +2.58 and Kansas State +3.01. For
+Kansas State E, Screen starts `7,5` and Sprint Out `9,8` before stops/responses,
+while Boot-leg and Drop Back are negative with `INT 0`/`BLACK` on row 5.
+
+The failing-first tests in `tests/chartgen/test_pre_pbp_profile.py` now cover
+stop coverage, weak-pass response tiers, spread, invalid policy settings,
+changed-cell provenance, invalid reviewed-profile defense errors and exact
+formation/row/play key sets. Independent review of the implementation found
+two P2 defects, both fixed with failing-first regressions: transformed
+non-empty cells now use `[preserved-1972-defense-expression]`, and
+`_profile_grid` rejects unexpected formation, row or play keys instead of
+silently dropping them. A follow-up review raised two additional items. At this
+pre-approval stage the stale 1972 release pins were intentional and the parity
+assertion remained deselected; the owner later approved refreshing them. Blank
+no-change cells were flagged for offsets/spread handling;
+this is retained as deliberate policy because applying random spread to
+reviewed blanks would overwrite intentional no-change facts, while selected
+response blocks and the stop floor may still replace them. The behavior is
+documented and locked by
+`test_1972_profile_expression_preserves_blank_no_change_cells`. Focused
+validation (128 tests across `test_pre_pbp`,
+`test_pre_pbp_replay`, `test_pre_pbp_profile`, `test_rebuild_1972`,
+`test_audit_1972`, `test_calibrate_1972` and `test_release_player_docs`)
+passes with the intentional release-pin parity assertion deselected; that
+assertion remained red until the owner approved refreshing
+`release/manifest.json`. Only the eight defense CSVs and their provenance
+CSVs changed; offense, special teams and team metadata remain byte-identical.
+
+The generic structural audit passes with offense-strength correlation 0.731.
+The declared real-engine calibration uses the pack seeds and 14 games per
+team; both panels exceed the 0.70 win% and 0.80 PA/PF Spearman floors:
+
+| Panel | Metric | Baseline profile | Expression candidate |
+| --- | --- | --- | --- |
+| Training (448 games) | Spearman PA / PF / win% | 0.929 / 0.929 / 0.862 | 0.857 / 0.929 / 0.766 |
+| Training | MAE PA / PF | 4.67 / 3.14 | 4.33 / 4.02 |
+| Validation (224 games) | Spearman PA / PF / win% | 0.929 / 0.833 / 0.922 | 0.929 / 0.881 / 0.826 |
+| Validation | MAE PA / PF | 4.41 / 3.78 | 3.74 / 4.24 |
+
+PA MAE improves in both panels while PF MAE increases modestly. Residuals
+remain visible in the candidate: Oklahoma concedes +10.73/+10.59 points against
+its 6.2 source target and Kansas State -8.38/-7.25 against its 37.0 target
+(training/validation), so the balanced panel still overstates Kansas State's
+defense relative to its actual scoring defense while Kansas (+5.48/+3.66)
+remains below source strength. The candidate report records pack
+`bc6f0b3ec148`, catalog `fcbc6c5d` and current pipeline code identity; the
+public-safe report is `release/calibration/1972-big-eight.json`, and the
+compatibility wrapper report is `release/calibration/1972-strength.json`.
+
+## Publication closure
+
+- On 2026-12-30 the owner approved publication of the exact eight-team 1984
+  Big Eight aggregate cohort and the refreshed 1972 defense-expression charts.
+  The 1984 pack now records `approved_for_release=true`; `.gitignore` allows
+  exactly the 40 1984 chart/provenance files, and `release/manifest.json` pins
+  both cohorts (935 generated files / 187 generated teams / 189 playable teams).
+  The 1984 generation manifest and raw Sports Reference pages remain excluded.
+- The local full-regression runner now invokes the CI-equivalent
+  `scripts.audit_generated_charts --catalog-only` catalog gate. The full schema
+  1-4 qualification remains a separate command, is still blocked by the
+  pre-existing DATA-079 gap, and has no reviewed 1984 aggregate qualification.
+- Open follow-ups: keep the selected spread defaults unless playtesting shows a
+  need to tune `column_spread`/`row_spread` (Colorado remains the largest
+  defensive residual); revisit pass-special formation ordering/interleaving;
+  monitor Kansas State's over-strong simulated defense residual; and add a
+  verified 1984 schedule template only if a defensible schedule source is
+  reviewed. No 1984 season template is advertised.

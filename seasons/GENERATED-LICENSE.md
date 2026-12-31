@@ -2,8 +2,8 @@
 
 This notice covers the generated statistical chart resources listed in
 `release/manifest.json`. The sections below record each released cohort's
-sports-data attribution and grant limits, followed by a local-only 1984 cohort
-pending approval.
+sports-data attribution and grant limits, including the 1984 Big Eight aggregate
+approximation.
 
 ## Generated 2007 cohort
 
@@ -61,10 +61,11 @@ offense, and special teams come from the sparse resolver plus the named
 Colorado season report, the Iowa State 2026 media guide, the Kansas–Missouri
 1972-11-25 clipping and the SoonerStats 1972 log, as recorded in
 `tools/chartgen/sources/1972-special.json` and `docs/generated-charts-1972.md`.
-The 1972 offense play columns, defense and team metadata are preserved from the
-prior cohort. This is still a modeled reconstruction, not a measured 1972
-special-teams chart, and the grant above does not extend to any source
-narrative or private scan.
+The 1972 offense play columns and team metadata are preserved from the prior
+cohort; a later issue #379 reviewed-profile expression pass refined the eight
+1972 defensive charts and their provenance labels. This is still a modeled
+reconstruction, not a measured 1972 special-teams chart, and the grant above
+does not extend to any source narrative or private scan.
 
 An Option-floor update then added one owner-directed `SOP` and one `BLP` gameplay
 row to each generated 2002/2007 Option column that lacked either branch. It changed 170
@@ -86,18 +87,17 @@ PDF-imported charts or detailed audits are included. No endorsement by ESPN,
 schools or the game publisher is implied. These are experimental statistical
 reconstructions, not official charts or a certification of historical accuracy.
 
-## Local-only 1984 Big Eight aggregate approximation
+## Generated 1984 Big Eight aggregate approximation
 
-The 40 generated 1984 chart and virtual-cell provenance files are not listed in
-`release/manifest.json` and are not included in release or browser bundles;
-they remain local-only pending the owner's explicit publication approval. The
-local charts are independently authored Bowl Bound encodings and model
-transformations of public sports-reference aggregate facts. Copyright 2026
-rtulloh for original encoding and modifications, to the extent copyright
-applies, is offered under CC BY 4.0 for those project-owned contributions once
-that approval is recorded. This does not assert a Sports Reference or school
-license grant or clear separate source-access terms. The 2007 SportsDataverse
-CC BY grant does not extend to this 1984 selection.
+The 40 generated 1984 chart and virtual-cell provenance files are individually
+listed in `release/manifest.json` and included in the source and browser release
+catalog under the owner's 2026-12-30 publication approval. The charts are
+independently authored Bowl Bound encodings and model transformations of public
+sports-reference aggregate facts. Copyright 2026 rtulloh for original encoding
+and modifications, to the extent copyright applies, is offered under CC BY 4.0
+for those project-owned contributions. This does not assert a Sports Reference
+or school license grant or clear separate source-access terms. The 2007
+SportsDataverse CC BY grant does not extend to this 1984 selection.
 
 The public-safe source pack
 `tools/chartgen/sources/1984-source-pack.json` records the nine captured HTTPS

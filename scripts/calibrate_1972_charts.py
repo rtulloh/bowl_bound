@@ -181,7 +181,6 @@ def calibrate(
             "coaching_policy": "baseline",
             "rules": "regulation, advanced_ii=false",
         },
-        "private_logs": list(panel_result.get("private_logs", [])),
         "source_strength_scope": (
             "Conference record uses published post-reversion results; points per game "
             "and SRS are season totals from Sports Reference."

@@ -62,9 +62,14 @@ def test_runs_every_ci_command_in_order(repo: Path) -> None:
     assert commands[5] == ("npm", "test")
     assert commands[6] == ("npm", "run", "build")
     assert ("npm", "audit") not in commands
-    assert commands[7][1:4] == ("-m", "scripts.audit_generated_charts", "--report")
-    assert not Path(commands[7][4]).is_relative_to(repo)
-    assert Path(commands[7][4]).name == "generated-chart-audit.json"
+    assert commands[7][1:5] == (
+        "-m",
+        "scripts.audit_generated_charts",
+        "--catalog-only",
+        "--report",
+    )
+    assert not Path(commands[7][5]).is_relative_to(repo)
+    assert Path(commands[7][5]).name == "generated-chart-audit.json"
     assert commands[8] == ("npx", "playwright", "install", "--with-deps", "chromium")
     assert commands[9] == ("npm", "run", "test:e2e")
     assert all(call[1] == repo / "frontend" for call in runner.calls[4:7])
@@ -157,7 +162,12 @@ def test_skip_python_keeps_chart_audit_and_e2e(repo: Path) -> None:
     assert not any(
         command[1] == "-m" and command[2] in {"pytest", "ruff", "pip"} for command in commands
     )
-    assert commands[3][1:4] == ("-m", "scripts.audit_generated_charts", "--report")
+    assert commands[3][1:5] == (
+        "-m",
+        "scripts.audit_generated_charts",
+        "--catalog-only",
+        "--report",
+    )
     assert commands[-1] == ("npm", "run", "test:e2e")
 
 

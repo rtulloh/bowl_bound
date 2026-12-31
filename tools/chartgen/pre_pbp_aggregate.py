@@ -1495,6 +1495,36 @@ def _formation_offsets(raw: Any) -> dict[Defense, dict[str, float]]:
     return offsets
 
 
+def _formation_play_offsets(
+    raw: Any, label: str = "defense.formation_play_offsets"
+) -> dict[Defense, dict[Play, float]]:
+    if not isinstance(raw, Mapping):
+        raise TypeError(f"{label} must be a mapping")
+    offsets: dict[Defense, dict[Play, float]] = {}
+    valid_plays = {play.value for play in Play}
+    for formation in Defense:
+        entry_label = f"{label}.{formation.value}"
+        entry = raw.get(formation.value, raw.get(formation, {}))
+        if not isinstance(entry, Mapping):
+            raise TypeError(f"{entry_label} must be a mapping")
+        parsed: dict[Play, float] = {}
+        for raw_play, raw_offset in entry.items():
+            try:
+                play_value = int(raw_play)
+            except (TypeError, ValueError) as error:
+                raise ValueError(f"{entry_label} key must be a play number") from error
+            if str(play_value) != str(raw_play) or play_value not in valid_plays:
+                raise ValueError(f"{entry_label} key must be within [1, 9]")
+            parsed[Play(play_value)] = _number_in(
+                raw_offset,
+                f"{entry_label}[{play_value}]",
+                -20.0,
+                20.0,
+            )
+        offsets[formation] = parsed
+    return offsets
+
+
 def _is_defensive_stop(token: str) -> bool:
     token = token.strip().rstrip("*")
     if token in {"BLACK", "QT"} or token.startswith("INT"):

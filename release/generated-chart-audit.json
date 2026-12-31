@@ -11,8 +11,8 @@
       "schema_version": 2,
       "source_review": {
         "baseline_catalog_sha256": "e9d93f205a65063d8209a92e9c412aa7ee7bbe23e9851b663eae44ca5196c9cb",
-        "baseline_expectations_sha256": "ecf0313de6f7e05e676e38eba9ec3eee8d06e1ecca8dc88d1e871cab3f98b23b",
-        "candidate_sha256": "e9d93f205a65063d8209a92e9c412aa7ee7bbe23e9851b663eae44ca5196c9cb",
+        "baseline_expectations_sha256": "a05284f45d94c67bee9d47bf3cb565cd5e18c30f70723f4d7f06bd89bf47cda9",
+        "candidate_sha256": "aeccd1c1253b4ff1f6739e0712457e72cc2ded0687c402d97afe3b638e7e4f09",
         "normalized_source_sha256": "7d8abf490fb59a8394bcc86ddaa8c44466bd27cde85afb75b6c32e8d713c77e5",
         "oob_review_sha256": "b4cfe3d96d9e4a6407bdebbffc4df0256d86fd1318addf4464979c8670142da4",
         "source_review_sha256": "329daea9b076c727559027295a3fdc09bc930c13c716f5f33c87314dddefea76"
@@ -37,22 +37,22 @@
           },
           "call_family_mass": {
             "6": {
-              "INC": 3,
+              "INC": 10,
               "INT": 0,
               "QT": 0
             },
             "7": {
-              "INC": 1,
+              "INC": 7,
               "INT": 0,
               "QT": 1
             },
             "8": {
-              "INC": 3,
+              "INC": 9,
               "INT": 1,
               "QT": 0
             },
             "9": {
-              "INC": 1,
+              "INC": 12,
               "INT": 0,
               "QT": 0
             }
@@ -67,7 +67,7 @@
             "F": 0
           },
           "nondefensive_semantics_sha256": "2020a7250a1f040caf3623fbc138ae3743590f93675b75222d61d27782846245",
-          "run_semantics_sha256": "07be4c7fb1cea30e4100ea01f00e7ae252a34fba44919c60ec2a84886b9d4c37"
+          "run_semantics_sha256": "132c12a01b8a1cda6bd4151e9577b37cade11710946d97d021588a544f6395ae"
         },
         "1972/iowa-state": {
           "anchor_mass": {
@@ -88,27 +88,27 @@
           },
           "call_family_mass": {
             "6": {
-              "INC": 3,
+              "INC": 18,
               "INT": 0,
               "QT": 0
             },
             "7": {
-              "INC": 1,
+              "INC": 13,
               "INT": 0,
               "QT": 1
             },
             "8": {
-              "INC": 3,
+              "INC": 15,
               "INT": 1,
               "QT": 0
             },
             "9": {
-              "INC": 1,
+              "INC": 22,
               "INT": 0,
               "QT": 0
             }
           },
-          "fixed_pass_semantics_sha256": "0674cdb729a90148a1eae01270af6e2fe0267f983fa8c4f607740d2b49fd04e1",
+          "fixed_pass_semantics_sha256": "4f35e5a61d02f5c9e6613bd7b524df2e3d3d0a9210cd99c2fb89c870680271f1",
           "formation_int_mass": {
             "A": 0,
             "B": 0,
@@ -118,7 +118,7 @@
             "F": 0
           },
           "nondefensive_semantics_sha256": "c976a3f9ebac2898a9a64b19ac1b7390d99f39c1938be0d37f0ed19a9614d591",
-          "run_semantics_sha256": "97e2e053fc0602b8316a0457d3945aff156ae15848a88f30c4894d980887c9b2"
+          "run_semantics_sha256": "9cf8a39f6a3d54461d947a555e02cd0cfcfc068bc6492299c92ea402cf9e12d2"
         },
         "1972/kansas": {
           "anchor_mass": {
@@ -139,27 +139,27 @@
           },
           "call_family_mass": {
             "6": {
-              "INC": 3,
+              "INC": 8,
               "INT": 0,
               "QT": 0
             },
             "7": {
-              "INC": 1,
+              "INC": 5,
               "INT": 0,
               "QT": 1
             },
             "8": {
-              "INC": 3,
+              "INC": 7,
               "INT": 1,
               "QT": 0
             },
             "9": {
-              "INC": 1,
+              "INC": 6,
               "INT": 0,
               "QT": 0
             }
           },
-          "fixed_pass_semantics_sha256": "0674cdb729a90148a1eae01270af6e2fe0267f983fa8c4f607740d2b49fd04e1",
+          "fixed_pass_semantics_sha256": "c74327581ba24bdc0fc8f46f38391ce5e2a51720bd64ee18f9b86470fa78bcbd",
           "formation_int_mass": {
             "A": 0,
             "B": 0,
@@ -169,7 +169,7 @@
             "F": 0
           },
           "nondefensive_semantics_sha256": "8d3acbf141533202b809a4241a4d43ba1e8cb1ee1fd3fda388736ee48827cc62",
-          "run_semantics_sha256": "b70344c5edd8f622ec4aa359058ed2ca9487a5a31a4cf832264f389d1cb0fad7"
+          "run_semantics_sha256": "9234e3b699a803cd1332e02b0adb0911b07a25dd85a1e13444ef87512cfb0278"
         },
         "1972/kansas-state": {
           "anchor_mass": {
@@ -190,27 +190,27 @@
           },
           "call_family_mass": {
             "6": {
-              "INC": 3,
+              "INC": 48,
               "INT": 0,
               "QT": 0
             },
             "7": {
-              "INC": 1,
+              "INC": 37,
               "INT": 0,
               "QT": 1
             },
             "8": {
-              "INC": 3,
+              "INC": 39,
               "INT": 1,
               "QT": 0
             },
             "9": {
-              "INC": 1,
+              "INC": 46,
               "INT": 0,
               "QT": 0
             }
           },
-          "fixed_pass_semantics_sha256": "0674cdb729a90148a1eae01270af6e2fe0267f983fa8c4f607740d2b49fd04e1",
+          "fixed_pass_semantics_sha256": "df49478145cd15b98ed38015aca32fed2626f0560e1899f6a7412b3fb45da1a6",
           "formation_int_mass": {
             "A": 0,
             "B": 0,
@@ -220,7 +220,7 @@
             "F": 0
           },
           "nondefensive_semantics_sha256": "b8d759f24d63d27c42b64ac6af644d1470b2c382b0dfb5595bdd8a38f35aeee1",
-          "run_semantics_sha256": "a7b5c0cdb16cbf64856779689384b322b12723f18e4f82520763bcf3f68178c3"
+          "run_semantics_sha256": "d95856d5377d5bc8484005b5ef4e60b2c23d5840ef49e6129246a2a6f826992a"
         },
         "1972/missouri": {
           "anchor_mass": {
@@ -241,22 +241,22 @@
           },
           "call_family_mass": {
             "6": {
-              "INC": 3,
+              "INC": 16,
               "INT": 0,
               "QT": 0
             },
             "7": {
-              "INC": 1,
+              "INC": 7,
               "INT": 0,
               "QT": 1
             },
             "8": {
-              "INC": 3,
+              "INC": 11,
               "INT": 1,
               "QT": 0
             },
             "9": {
-              "INC": 1,
+              "INC": 14,
               "INT": 0,
               "QT": 0
             }
@@ -271,7 +271,7 @@
             "F": 0
           },
           "nondefensive_semantics_sha256": "00a76d68de71625c6b0bfc7a563da4afd3aaffe702fe0776ef43ece7f01d88e4",
-          "run_semantics_sha256": "07be4c7fb1cea30e4100ea01f00e7ae252a34fba44919c60ec2a84886b9d4c37"
+          "run_semantics_sha256": "645191fc502ec0ea673de4ac91a27b52606050d0194a839a9ebd68ac3410f60b"
         },
         "1972/nebraska": {
           "anchor_mass": {
@@ -292,22 +292,22 @@
           },
           "call_family_mass": {
             "6": {
-              "INC": 3,
+              "INC": 16,
               "INT": 0,
               "QT": 0
             },
             "7": {
-              "INC": 1,
+              "INC": 11,
               "INT": 0,
               "QT": 1
             },
             "8": {
-              "INC": 3,
+              "INC": 13,
               "INT": 1,
               "QT": 0
             },
             "9": {
-              "INC": 1,
+              "INC": 8,
               "INT": 0,
               "QT": 0
             }
@@ -322,7 +322,7 @@
             "F": 0
           },
           "nondefensive_semantics_sha256": "a998c2bb2bceb17ad50bb00e91a21b010b2621af2df2926a71a999ed72b750c8",
-          "run_semantics_sha256": "96782fd78d7c3ec46bc9afa88ed56be76c5641ad8f9b60244742560b4ce8aec6"
+          "run_semantics_sha256": "bb1a92d3636649767c5f45bd75526674bb8b82d08d80837664e13d73aeceb172"
         },
         "1972/oklahoma": {
           "anchor_mass": {
@@ -343,22 +343,22 @@
           },
           "call_family_mass": {
             "6": {
-              "INC": 3,
+              "INC": 10,
               "INT": 0,
               "QT": 0
             },
             "7": {
-              "INC": 1,
+              "INC": 9,
               "INT": 0,
               "QT": 1
             },
             "8": {
-              "INC": 3,
+              "INC": 13,
               "INT": 1,
               "QT": 0
             },
             "9": {
-              "INC": 1,
+              "INC": 14,
               "INT": 0,
               "QT": 0
             }
@@ -373,7 +373,7 @@
             "F": 0
           },
           "nondefensive_semantics_sha256": "ca1457022f06dea4461f8bb9dc48c53d7d79a96dd898a72485c6ee618b61c624",
-          "run_semantics_sha256": "25344edf5cb519872b34492baa6b6e1360d14f5b2d9146d46180f837452ed39d"
+          "run_semantics_sha256": "46d38f14d65c3e2b2119766fad8e128b18d12d1f4a7d874e847fab720e49fbd7"
         },
         "1972/oklahoma-state": {
           "anchor_mass": {
@@ -394,22 +394,22 @@
           },
           "call_family_mass": {
             "6": {
-              "INC": 3,
+              "INC": 14,
               "INT": 0,
               "QT": 0
             },
             "7": {
-              "INC": 1,
+              "INC": 5,
               "INT": 0,
               "QT": 1
             },
             "8": {
-              "INC": 3,
+              "INC": 13,
               "INT": 1,
               "QT": 0
             },
             "9": {
-              "INC": 1,
+              "INC": 8,
               "INT": 0,
               "QT": 0
             }
@@ -424,7 +424,7 @@
             "F": 0
           },
           "nondefensive_semantics_sha256": "4b914d5bce538356ca801e994c692dee0ec2d4fa0954e1924119872ac4a90932",
-          "run_semantics_sha256": "97e2e053fc0602b8316a0457d3945aff156ae15848a88f30c4894d980887c9b2"
+          "run_semantics_sha256": "e097695923596437e2a0db521104b2ddb0360af86ae6033872e6df840f9a507e"
         }
       }
     },

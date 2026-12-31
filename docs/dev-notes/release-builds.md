@@ -27,7 +27,8 @@ Failure is not waived or treated as successful qualification.
 
 The runner performs the same checks as `.github/workflows/tests.yml`: Python
 tests/lint/format/dependency checks, frontend install/tests/build, generated
-chart audit, and real-engine Playwright tests. It prints each command, elapsed
+chart catalog audit (`--catalog-only`), and real-engine Playwright tests. Run
+the full qualification audit separately when charts or their model change. It prints each command, elapsed
 time, and a final pass/fail/skipped table. It stops at the first failure by
 default; use `--keep-going` to collect all failures. `--report PATH` writes a JSON
 summary, and `--skip-frontend`, `--skip-e2e`, `--skip-chart-audit`,

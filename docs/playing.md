@@ -10,11 +10,11 @@ resolves chart results, supplemental procedures, penalties, clock, scores and
 team statistics. The web interface shows legal choices and their explanations.
 The play result shows the calls, dice, and chart lookups together.
 
-The release catalog includes **179 generated teams** across 1972, 2002 and 2007
-plus **Cedar Valley** and **Harbor Tech**, the original fictional samples, for
-**181 playable teams**. A source checkout can additionally generate eight
-local-only 1984 Big Eight teams for evaluation, outside the release catalog.
-Read the
+The release catalog includes **187 generated teams** across 1972, 1984, 2002
+and 2007 plus **Cedar Valley** and **Harbor Tech**, the original fictional
+samples, for **189 playable teams**. The eight 1984 Big Eight aggregate
+approximations are included for single games and cross-season matchups; no
+verified 1984 schedule template is advertised. Read the
 [generation notes and limits](generated-charts.md) before comparing team strength.
 You can optionally [import your own authorized charts](importing-teams.md) separately.
 

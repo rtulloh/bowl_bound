@@ -208,6 +208,16 @@ Original PDF-imported charts, source narratives, PDFs, logos, acquisition
 caches, saves and detailed audits remain excluded. This approval grants no
 wildcard exception for other seasons, rosters or files.
 
+On 2026-12-30 the owner explicitly authorizes committing, pushing and releasing
+the updated 1972 Big Eight defense chart expression and the eight-team 1984
+Big Eight aggregate cohort for player testing. This narrow exception covers
+exactly the 40 1972 and 40 1984 generated chart/provenance files pinned in
+`release/manifest.json`. Retain the 1984 aggregate-source, modeling and license
+limits in `docs/ATTRIBUTION.md`, `docs/generated-charts.md` and
+`seasons/GENERATED-LICENSE.md`. The 1984 generation manifest, raw Sports
+Reference pages, historical rosters and detailed audits remain excluded. This
+approval grants no wildcard exception for other seasons, rosters or files.
+
 ## Architecture principles
 
 ### Engine is source of truth

@@ -1,5 +1,6 @@
 """Player artifacts carry only reviewed public guides, not developer notes."""
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -76,12 +77,33 @@ def test_packaged_documents_exclude_developer_material_and_leaks() -> None:
             assert not packaged_target.startswith("docs/dev-notes/"), (name, target)
 
 
-def test_release_manifest_excludes_unapproved_1984_and_developer_docs() -> None:
+def test_release_manifest_includes_approved_1984_and_excludes_developer_docs() -> None:
     manifest = json.loads((ROOT / "release/manifest.json").read_text(encoding="utf-8"))
+    teams = (
+        "colorado",
+        "iowa-state",
+        "kansas",
+        "kansas-state",
+        "missouri",
+        "nebraska",
+        "oklahoma",
+        "oklahoma-state",
+    )
+    expected = {
+        f"seasons/1984/{team}/{name}"
+        for team in teams
+        for name in ("team.yaml", "offense.csv", "defense.csv", "special.csv")
+    } | {f"seasons/1984/provenance/{team}.csv" for team in teams}
     for section in ("generated_sha256", "runtime"):
         entries = manifest[section]
         assert isinstance(entries, (dict, list))
-        assert not any(name.startswith("seasons/1984/") for name in entries)
+        assert {name for name in entries if name.startswith("seasons/1984/")} == expected
+    for name in expected:
+        assert (
+            manifest["generated_sha256"][name]
+            == hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        )
+    assert not any(name.endswith("/generation-manifest.json") for name in manifest["runtime"])
 
 
 def test_bug_report_contact_and_browser_or_cli_guidance() -> None:
@@ -127,7 +149,7 @@ def test_player_documents_state_manifest_catalog_counts() -> None:
 
     generated = teams("generated_sha256")
     playable = generated | teams("sample_sha256")
-    assert (len(generated), len(playable)) == (179, 181)
+    assert (len(generated), len(playable)) == (187, 189)
 
     for name in (
         "RELEASE_NOTES.md",

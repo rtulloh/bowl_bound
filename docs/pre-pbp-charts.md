@@ -19,7 +19,8 @@ contains:
   (absolute paths, escaping paths and symlinks are rejected);
 - `rules_profile`: the declared rules approximation used for the cohort;
 - `generation`: deterministic seed, source filename, supplemental/sparse-special
-  policies, aggregate priors and audit settings;
+  and reviewed-profile defense-expression policies, aggregate priors and audit
+  settings;
 - `calibration`: games per team, disjoint training and validation seeds (each
   panel must also be duplicate-free), thresholds and declared targets;
 - `missingness`: explicit public-safe disclosures for unavailable or
@@ -97,7 +98,8 @@ through `"9"`) that overrides the family offset for that column. The 1984 pack
 uses this for formation E (`Pass prevent (long)`): Screen and Sprint Out use
 `+0.6`/`+0.4`, while Boot-leg and Drop Back use `-2.4`/`-2.8`, so E is leaky
 against short passes and a genuine long-pass prevent. The 1972 reviewed
-profile does not use aggregate formation offsets and remains byte-identical.
+profile uses the separate reviewed-profile expression policy below instead of
+aggregate formation offsets.
 
 `defense_required_stop_per_play` is an opt-in policy knob (default `false`;
 enabled in the 1984 pack). After chart expression, each formation/play column
@@ -114,13 +116,37 @@ guarantees a non-zero priority stop chance without rewriting response blocks or
 specials; 1984 injections range from 29 (Nebraska/Oklahoma State) to 48
 (Colorado/Iowa State) cells.
 
+Reviewed-profile charts can opt into the same expression concepts through
+`generation.profile_defense_policy` and
+`tools/chartgen/pre_pbp_profile.py`; an omitted policy is a no-op. The 1972
+pack enables per-play formation offsets (`E` Screen `+1.0`, Sprint Out `+0.5`,
+Boot-leg `-4.0`, Drop Back `-4.0`), centered within-column spread
+(`column_spread=1.0`, clip `2.0`, `row_spread=0.7`,
+`row_big_play_spread=1.5`, `row_value_limit=12`), tiered weak-pass response
+blocks, and the priority-stop floor. Pass strength is cohort-standardized
+weighted expected pass yardage computed from the raw reviewed defense, so the
+bottom three pass defenses receive `(N)` blocks: pass strength at or below
+`-0.9` gets rows 4-5, at or below `-0.75` gets row 4, and below `-0.6` gets row
+5. No season-specific branches are involved; the policy is data in the pack.
+The raw reviewed profile stays untouched, and each team receipt records
+`profile_defense_expression` with pass strength, selected response rows,
+response-cell count, stop-floor injections, spread settings and per-play
+offsets. Non-empty defense cells whose token changes under the expression policy
+append `-expression` to the section provenance label (for 1972,
+`preserved-1972-defense-expression`); unchanged cells retain the base label
+(`preserved-1972-defense`). Formation offsets and spread adjust non-empty
+numeric tokens only: reviewed blank/no-change cells stay blank unless a
+selected response block or the priority-stop floor intentionally replaces
+them. For 1972 this changes only the eight defense CSVs and their provenance
+rows; offense, special teams and team metadata remain byte-identical.
+
 ## Commands
 
 Run from the repository root with the project virtual environment:
 
 ```sh
 .venv/bin/python -m scripts.pre_pbp_charts generate \
-  --pack tools/chartgen/sources/1984-source-pack.json --write
+  --pack tools/chartgen/sources/1984-source-pack.json --write --update-manifest
 .venv/bin/python -m scripts.pre_pbp_charts audit \
   --pack tools/chartgen/sources/1984-source-pack.json
 .venv/bin/python -m scripts.pre_pbp_charts calibrate \
@@ -136,9 +162,9 @@ manifest, so unapproved cohorts can be generated locally. Only use
 `--update-manifest` (which requires `--write`) after the owner records explicit
 publication approval for that cohort; it adds or updates the exact pins in
 `release/manifest.json` and requires the generated `seasons` root to be the
-`seasons` directory beside that manifest. The local 1984 cohort is not approved
-for release, so generate it with `--write` alone and do not pass
-`--update-manifest`.
+`seasons` directory beside that manifest. The owner approved the 1984 cohort on
+2026-12-30, so its command above includes `--update-manifest`; unapproved
+cohorts must omit it.
 
 `audit` checks required features, run-first shape when requested, special-team
 means and event floors, distinct team charts, sample isolation and the declared
@@ -160,9 +186,11 @@ pipeline:
 - `scripts.audit_1972_charts` delegates auditing to `pre_pbp`;
 - `scripts.calibrate_1972_charts` delegates calibration to `pre_pbp`.
 
-The 1972 pack regenerates all 40 chart/provenance pins byte-for-byte. The
-generic pipeline contains no `if season == 1972` branches or fixed season
-constants.
+The 1972 pack deterministically regenerates all 40 chart and provenance files.
+The issue #379 reviewed-profile defense-expression policy changes the eight
+defense CSVs and their provenance rows while leaving every other 1972 chart
+byte unchanged; the refreshed pins are published in v1.1.4. The generic
+pipeline contains no `if season == 1972` branches or fixed season constants.
 
 ## Audit boundary
 

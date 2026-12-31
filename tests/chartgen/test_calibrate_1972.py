@@ -125,3 +125,4 @@ def test_real_engine_smoke_writes_private_logs_and_public_summary(tmp_path) -> N
     assert len(list(tmp_path.rglob("*.json.gz"))) == 8
     assert report["source_identity"]["sha256"]
     assert "not the 1972 slate" in report["limits"]
+    assert "private_logs" not in report

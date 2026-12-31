@@ -1,7 +1,7 @@
 # Version information
 
-The current release is **1.1.3**. Python packaging and public display versions
-both use **1.1.3**. Its immutable Git tag is `v1.1.3`.
+The current release is **1.1.4**. Python packaging and public display versions
+both use **1.1.4**. Its immutable Git tag is `v1.1.4`.
 
 `bowl_bound.__version__`, project metadata and API OpenAPI metadata use the
 Python form. Frontend package/lock metadata and `bowl_bound.DISPLAY_VERSION`
@@ -18,7 +18,7 @@ Application version numbers are not save compatibility profiles. The release ret
 team metadata so corrected chart CSV data may resume when the recorded commands
 replay to the same engine state; legacy saves without that metadata still
 require their original chart content. Keep copies of saves and the earlier
-version before upgrading. Version 1.1.3 does not certify historical chart
+version before upgrading. Version 1.1.4 does not certify historical chart
 accuracy. Never delete/reuse an already published tag.
 
 Published releases use stable `MAJOR.MINOR.PATCH` identifiers and the existing

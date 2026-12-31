@@ -1,14 +1,14 @@
 # Generated teams
 
-The release manifest pins **179 generated teams** across 1972, 2002 and 2007
-plus the two original fictional samples, for **181 playable teams**. The
+The release manifest pins **187 generated teams** across 1972, 1984, 2002 and
+2007 plus the two original fictional samples, for **189 playable teams**. The
 v1.1.2 catalog added [55 generated 2002 teams](#generated-2002-cohort) and
 eight generated 1972 Big Eight teams, with reviewed commentary rosters, for
 181 playable teams in that tagged release. The v1.1.3 release retained that
 catalog and includes the bounded 2007 kickoff repair described under
-[onside-kick exclusion](#onside-kick-exclusion). The local-only
-[1984 Big Eight cohort](#generated-1984-big-eight-cohort) remains outside the
-release manifest and browser bundle pending approval.
+[onside-kick exclusion](#onside-kick-exclusion). The v1.1.4 release refines
+the eight 1972 defensive charts and publishes the eight-team
+[1984 Big Eight cohort](#generated-1984-big-eight-cohort).
 
 The field-goal migration replaced every released zero-range field-goal cell
 with an explicit `NG`, where the 1972 columns had none, and added one
@@ -19,6 +19,10 @@ The supplemental update then rebuilt the 1972 supplemental `B`/`QR`/`QT` and
 special-teams columns from the preserved run-first offense and real sparse 1972
 evidence, using the named `bb-1972-special-baseline-v1` prior where a team fact
 is unknown. The offense play columns, defense and team metadata are unchanged.
+Issue #379 later refined only the eight 1972 defense charts and their
+provenance rows with the pack-configured reviewed-profile expression policy;
+offense, special teams and team metadata remain byte-identical, and those
+refreshed files are pinned in `release/manifest.json` for v1.1.4.
 See the [1972 cohort guide](generated-charts-1972.md) for the measured sources,
 derivation tools and remaining limits.
 
@@ -263,13 +267,13 @@ this bounded review, and no source or coefficient was changed to clear it.
 
 ## Generated 1984 Big Eight cohort
 
-The local source checkout includes eight 1984 Big Eight aggregate approximations:
+The release catalog includes eight 1984 Big Eight aggregate approximations:
 Colorado, Iowa State, Kansas, Kansas State, Missouri, Nebraska, Oklahoma and
-Oklahoma State. They are not listed in `release/manifest.json` and are not
-included in release or browser bundles; publication remains pending the owner's
-explicit approval. They remain available for local single games and
-cross-season matchups. No verified 1984 historical schedule is included, so no
-1984 season template is advertised.
+Oklahoma State. The owner approved publication of this exact 40-file selection
+on 2026-12-30, and `release/manifest.json` pins its 32 chart files and eight
+virtual-cell provenance CSVs for the source and browser bundles. They are
+available for single games and cross-season matchups. No verified 1984
+historical schedule is included, so no 1984 season template is advertised.
 
 The public-safe source pack is
 `tools/chartgen/sources/1984-source-pack.json`. It records nine Sports
@@ -347,9 +351,8 @@ The exact release manifest adds 275 generated chart/provenance files and 110
 roster/source-note files. At the v1.1.2 release, the combined catalog had 179
 generated teams across 1972, 2002 and 2007 plus the two original fictional
 samples, for 181 playable teams. This is a selected
-cohort, not the whole 2002 college schedule. A fresh checkout discovers the three
-manifest-pinned generated seasons (1972, 2002 and 2007) normally; the local-only
-1984 cohort is available only after running the pre-PBP generator.
+cohort, not the whole 2002 college schedule. A fresh checkout discovers the four
+manifest-pinned generated seasons (1972, 1984, 2002 and 2007) normally.
 
 For example, from a source checkout:
 

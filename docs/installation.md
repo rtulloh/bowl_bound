@@ -11,12 +11,12 @@ Older release tags and their historical assets remain unchanged. Current player
 support is the hosted browser edition or the source download and CLI described
 below.
 
-The release manifest pins **179 generated teams** across 1972, 2002 and 2007
-plus the two original fictional samples, for **181 playable teams**. A source
-checkout can additionally generate the eight local-only 1984 Big Eight
-aggregate teams for evaluation; those charts are not pinned for release. Terminal
-play uses Python 3.10 or newer and does not require Node.js, a browser, or a
-local web server.
+The release manifest pins **187 generated teams** across 1972, 1984, 2002 and
+2007 plus the two original fictional samples, for **189 playable teams**. The
+eight 1984 Big Eight aggregate approximations are included for single games and
+cross-season matchups; no verified 1984 schedule template is advertised.
+Terminal play uses Python 3.10 or newer and does not require Node.js, a browser,
+or a local web server.
 
 ## Download the source
 
