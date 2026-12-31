@@ -1,5 +1,5 @@
 {
-  "engine_commit": "096e7635c7c242c57c53089df524e4a602a3c3d3",
+  "engine_commit": "06786c0ec2a435deb5d4b31cbdba8885c857998c",
   "engine_files": {
     "bowl_bound/__init__.py": "a9b407fa94704cce8a4981fb176ff407543a8a0d64268d247449a4267843fa4a",
     "bowl_bound/__main__.py": "165645fcad27942647105a289e0f951da5bdaff4f8048129d5fc5cf60c9cad36",
@@ -14,7 +14,7 @@
     "bowl_bound/coaching_profiles.py": "3b038ea9cbc40b699a5cca68f6f5165bf6996aebab0fde83c4a0f9e42cdf642f",
     "bowl_bound/coaching_session.py": "11ac747f55bbdf1bc0317066ff9f605d402b07d09f6d56bd8d4fff9a5c5b6dfd",
     "bowl_bound/coaching_situations.py": "1f8e688d731e66b0efd4dd3a909eb40073bf549152c6fc69312dcdcfe9fda09c",
-    "bowl_bound/commentary.py": "3fdb4a894a7cdbeee4487ffeafd1e44d4cf624a5bd1aa95a574e13f94aa23f76",
+    "bowl_bound/commentary.py": "2ed3b198e4faeca3dffc800ea3bcba534365c86f4b4e582ae86d430ce8359937",
     "bowl_bound/decision_facts.py": "24b8ca2c33e7c6b3b108ff6af9a51caac7b2fba04c34a60e8cf3f109270bafae",
     "bowl_bound/dice.py": "e757bf5577ff0c1763cfe63be515d5a193d5fbdf6e222d3786c5422abf268465",
     "bowl_bound/difficulty.py": "1ec69065052d722178e3ffca188363514a9063dcfaa53776e0b101b748c8a02b",
