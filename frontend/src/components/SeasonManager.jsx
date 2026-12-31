@@ -3,6 +3,14 @@ import { useState } from 'react'
 const inputClass = 'block w-full text-black p-1'
 const fixtureDraft = (key, week = 1) => ({ key, week, away: '', home: '', conference_game: false })
 const edition = (team) => `${team.name} (${team.year ?? team.season})`
+const teamSeason = (team) => String(team.year ?? team.season ?? team.id.split('/')[0])
+const compareSeasons = (a, b) => b.localeCompare(a, undefined, { numeric: true })
+const compareTeams = (a, b) => compareSeasons(teamSeason(a), teamSeason(b)) || a.name.localeCompare(b.name)
+const matchesTeamQuery = (team, query) => {
+  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const haystack = `${edition(team)} ${team.id}`.toLowerCase()
+  return tokens.every((token) => haystack.includes(token))
+}
 const fixtureDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
 
 function FixtureTeam({ label, value, teams, onChange }) {
@@ -19,15 +27,20 @@ function FixtureTeam({ label, value, teams, onChange }) {
 function CreateSeason({ teams, templates, busy, onCreate }) {
   const [name, setName] = useState('')
   const [type, setType] = useState('custom')
+  const [season, setSeason] = useState('all')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState({})
   const [fixtures, setFixtures] = useState([fixtureDraft(0)])
   const [nextKey, setNextKey] = useState(1)
   const [validation, setValidation] = useState('')
   const participants = teams.filter((team) => Object.hasOwn(selected, team.id))
-  const visibleTeams = teams.filter((team) =>
-    Object.hasOwn(selected, team.id) || edition(team).toLowerCase().includes(query.trim().toLowerCase()),
-  )
+  const seasons = [...new Set(teams.map(teamSeason))].sort(compareSeasons)
+  const visibleTeams = teams
+    .filter((team) => season === 'all' || teamSeason(team) === season)
+    .filter((team) => Object.hasOwn(selected, team.id) || matchesTeamQuery(team, query))
+    .sort(compareTeams)
+  const selectedCount = Object.keys(selected).length
+  const allVisibleSelected = visibleTeams.length > 0 && visibleTeams.every((team) => Object.hasOwn(selected, team.id))
   const template = templates.find((item) => item.id === type)
   const setParticipant = (team, checked) => {
     const updated = { ...selected }
@@ -42,6 +55,27 @@ function CreateSeason({ teams, templates, busy, onCreate }) {
       })))
     }
     setSelected(updated)
+  }
+  const toggleVisible = () => {
+    const updated = { ...selected }
+    if (allVisibleSelected) {
+      visibleTeams.forEach((team) => delete updated[team.id])
+      const removed = new Set(visibleTeams.map((team) => team.id))
+      setFixtures(fixtures.map((game) => ({
+        ...game,
+        away: removed.has(game.away) ? '' : game.away,
+        home: removed.has(game.home) ? '' : game.home,
+      })))
+    } else {
+      visibleTeams.forEach((team) => {
+        if (!Object.hasOwn(updated, team.id)) updated[team.id] = team.conference ?? ''
+      })
+    }
+    setSelected(updated)
+  }
+  const clearSelection = () => {
+    setSelected({})
+    setFixtures(fixtures.map((game) => ({ ...game, away: '', home: '' })))
   }
   const changeFixture = (key, patch) => setFixtures(fixtures.map((game) => (
     game.key === key ? { ...game, ...patch } : game
@@ -94,10 +128,35 @@ function CreateSeason({ teams, templates, busy, onCreate }) {
         {template ? <p>{template.coverage}</p> : <>
           <fieldset className="space-y-2">
             <legend className="font-bold">League teams</legend>
-            <label>Find teams
-              <input className={inputClass} type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
-            </label>
-            <ul className="max-h-64 overflow-y-auto space-y-1">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label>Season
+                <select className={inputClass} value={season} onChange={(event) => setSeason(event.target.value)}>
+                  <option value="all">All seasons ({teams.length})</option>
+                  {seasons.map((item) => (
+                    <option key={item} value={item}>
+                      {item} ({teams.filter((team) => teamSeason(team) === item).length} teams)
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>Find teams
+                <input className={inputClass} type="search" placeholder="Team or season (e.g. 2007)" value={query}
+                  onChange={(event) => setQuery(event.target.value)} />
+              </label>
+            </div>
+            <p className="text-xs text-gray-300" aria-live="polite">
+              Showing {visibleTeams.length} of {teams.length} teams{season !== 'all' ? ` from ${season}` : ''}
+              {query.trim() ? ` matching “${query.trim()}”` : ''}.{selectedCount ? ` ${selectedCount} selected.` : ''}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className="play-button" disabled={!visibleTeams.length} onClick={toggleVisible}>
+                {allVisibleSelected ? `Clear ${visibleTeams.length} shown teams` : `Select all ${visibleTeams.length} shown teams`}
+              </button>
+              {selectedCount > 0 && (
+                <button type="button" className="play-button" onClick={clearSelection}>Clear selection</button>
+              )}
+            </div>
+            <ul className="season-team-list max-h-64 overflow-y-auto space-y-1 rounded border border-gray-600 p-2">
               {visibleTeams.map((team) => (
                 <li key={team.id} className="flex flex-wrap items-center gap-2">
                   <label>

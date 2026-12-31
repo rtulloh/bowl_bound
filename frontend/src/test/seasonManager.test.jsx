@@ -34,6 +34,56 @@ it('lets players choose a historical schedule or enter their own fixture and con
   })
 })
 
+const catalogTeams = [
+  { id: '1972/nebraska', name: 'Nebraska', season: 1972, conference: 'Big Eight' },
+  { id: '1972/oklahoma', name: 'Oklahoma', season: 1972, conference: 'Big Eight' },
+  { id: '1984/iowa-state', name: 'Iowa State', season: 1984, conference: 'Big Eight' },
+  { id: '2007/kansas', name: 'Kansas', season: 2007, conference: 'Big 12' },
+  { id: '2007/kansas-state', name: 'Kansas State', season: 2007, conference: 'Big 12' },
+]
+
+it('filters custom league teams by season and selects a whole season with its conferences', () => {
+  const onCreate = vi.fn()
+  render(<SeasonManager teams={catalogTeams} templates={[]} seasons={[]} onCreate={onCreate} />)
+  expect(screen.getByLabelText('Season')).toHaveValue('all')
+  expect(screen.getByText(/Showing 5 of 5 teams/)).toBeVisible()
+
+  fireEvent.change(screen.getByLabelText('Season'), { target: { value: '2007' } })
+  expect(screen.queryByLabelText('Nebraska (1972)')).not.toBeInTheDocument()
+  expect(screen.getByLabelText('Kansas (2007)')).toBeInTheDocument()
+  expect(screen.getByLabelText('Kansas State (2007)')).toBeInTheDocument()
+  expect(screen.getByText(/Showing 2 of 5 teams from 2007/)).toBeVisible()
+
+  fireEvent.change(screen.getByLabelText('Season name'), { target: { value: '2007 custom' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Select all 2 shown teams' }))
+  expect(screen.getByLabelText('Kansas (2007) conference')).toHaveValue('Big 12')
+  expect(screen.getByLabelText('Kansas State (2007) conference')).toHaveValue('Big 12')
+  fireEvent.change(screen.getByLabelText('Game 1 away team'), { target: { value: '2007/kansas' } })
+  fireEvent.change(screen.getByLabelText('Game 1 home team'), { target: { value: '2007/kansas-state' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Create season' }))
+  expect(onCreate).toHaveBeenCalledWith({
+    name: '2007 custom',
+    teams: [
+      { id: '2007/kansas', conference: 'Big 12' },
+      { id: '2007/kansas-state', conference: 'Big 12' },
+    ],
+    fixtures: [{ week: 1, away: '2007/kansas', home: '2007/kansas-state', conference_game: false }],
+  })
+})
+
+it('searches team names and seasons together so season numbers find the right teams', () => {
+  render(<SeasonManager teams={catalogTeams} templates={[]} seasons={[]} onCreate={vi.fn()} />)
+  fireEvent.change(screen.getByLabelText('Find teams'), { target: { value: '2007 kansas' } })
+  expect(screen.getByLabelText('Kansas (2007)')).toBeInTheDocument()
+  expect(screen.getByLabelText('Kansas State (2007)')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Iowa State (1984)')).not.toBeInTheDocument()
+  expect(screen.getByText(/Showing 2 of 5 teams matching/)).toBeVisible()
+
+  fireEvent.change(screen.getByLabelText('Find teams'), { target: { value: '2' } })
+  expect(screen.getByLabelText('Kansas (2007)')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Iowa State (1984)')).not.toBeInTheDocument()
+})
+
 const [away, home] = teams.map((team) => team.id)
 const completed = { id: 'g1', week: 1, away, home, conference_game: true, date: '2007-09-01' }
 const unfinished = { id: 'g2', week: 2, away: home, home: away, conference_game: true }

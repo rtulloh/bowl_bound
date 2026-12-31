@@ -60,8 +60,11 @@ Select **Seasons** from the opening screen. Give the campaign a name and choose
 a historical schedule or **Custom schedule**. Historical choices depend on the
 installed chart catalog. The [schedule coverage](season-schedules.md) lists the
 games and teams included in each template. For a custom league, choose chart
-editions, assign conferences as needed, and enter the week and home and away
-teams for each matchup. Mark games that count toward the conference record.
+editions, filter the league-team list by season (for example, 2007), search by
+team or season, and select teams individually or with **Select all shown
+teams**. Chart-edition conferences are prefilled and can be edited. Enter the
+week and home and away teams for each matchup. Mark games that count toward the
+conference record.
 
 Choose a control mode and select **Play game**. Use **Return to seasons** in the
 game menu to leave a fixture and **Resume game** to continue it. Finished games
