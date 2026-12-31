@@ -227,6 +227,7 @@ def validate_game(
     touchdown_scorers = _touchdown_scorers(view)
     previous_state: tuple[object, ...] | None = None
     previous_report: object | None = None
+    untimed_by_report: object | None = None
     report_numbers: set[int] = set()
     for number, report in enumerate(view.log, start=1):
         if report.number != number:
@@ -237,7 +238,10 @@ def validate_game(
         after = _state_facts(getattr(report, "state_after", None), allow_missing=True)
         kickoff_reset = getattr(report, "called_play", None) in _KICKOFF_CALLS and (
             previous_report is None
-            or (previous_state is not None and _ended_second_quarter(previous_report, timing_log))
+            or (
+                previous_state is not None
+                and _ended_second_quarter(previous_report, timing_log, untimed_by=untimed_by_report)
+            )
             or (
                 previous_state is None
                 and getattr(previous_report, "outcome", None) in _KICKOFF_AFTER_OUTCOMES
@@ -258,6 +262,7 @@ def validate_game(
         if not connected and not kickoff_reset and overtime_start is None:
             raise ValueError("engine report state transition is disconnected")
         previous_state = after
+        untimed_by_report = previous_report
         previous_report = report
         report_numbers.add(report.number)
         for entry in report.trace:
@@ -440,15 +445,33 @@ def _try_setup_facts(side: str, name: str) -> tuple[object, ...]:
     return ("away", name, 1, 2, 2, "opponent 2", "1st and Goal", "left", 2, 0)
 
 
-def _ended_second_quarter(report: object, timing_log: Iterable[object]) -> bool:
-    """Return whether ``report``'s play ran the first-half clock down to zero."""
+def _ended_second_quarter(
+    report: object,
+    timing_log: Iterable[object],
+    *,
+    untimed_by: object | None = None,
+) -> bool:
+    """Return whether ``report`` ended the second quarter, including on an untimed down."""
     number = getattr(report, "number", None)
+    if getattr(report, "extends_quarter", False):
+        return False
+    charges = tuple(timing_log)
+    untimed_report_number = getattr(untimed_by, "number", None)
+    extended_untimed_down = getattr(untimed_by, "extends_quarter", False) and any(
+        getattr(charge, "play_number", None) == untimed_report_number
+        and getattr(charge, "quarter", None) == 2
+        and getattr(charge, "after", None) == 0
+        for charge in charges
+    )
     return any(
         getattr(charge, "play_number", None) == number
         and getattr(charge, "quarter", None) == 2
         and getattr(charge, "after", None) == 0
-        and getattr(charge, "before", 0) > 0
-        for charge in timing_log
+        and (
+            getattr(charge, "before", 0) > 0
+            or (getattr(charge, "before", None) == 0 and extended_untimed_down)
+        )
+        for charge in charges
     )
 
 

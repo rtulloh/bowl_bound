@@ -501,6 +501,145 @@ def test_game_audit_accepts_the_engine_halftime_kickoff_reset() -> None:
     validate_game(view, ((3, 0), (0, 0), (0, 0), (0, 0)))
 
 
+def test_game_audit_accepts_halftime_kickoff_after_untimed_down() -> None:
+    view = finished_view()
+    original = view.log[0]
+    extended_state = replace_namespace(
+        original.state_before,
+        yards_to_goal=60,
+        spot="own 40",
+        ball_from_left=40,
+        first_down_from_left=50,
+    )
+    kickoff_state = replace_namespace(
+        original.state_before,
+        possession="away",
+        possession_name="Away",
+        yards_to_goal=70,
+        spot="own 30",
+        ball_from_left=30,
+        first_down_from_left=40,
+    )
+    view.log = (
+        replace_namespace(
+            original,
+            number=1,
+            outcome="penalty_accepted",
+            called_play="Boot-leg",
+            state_after=extended_state,
+            extends_quarter=True,
+        ),
+        SimpleNamespace(
+            number=2,
+            supported=True,
+            pending=False,
+            outcome="advance",
+            called_play="Boot-leg",
+            extends_quarter=False,
+            trace=(),
+            statistics=PlayStatistics(),
+            state_before=extended_state,
+            state_after=extended_state,
+        ),
+        SimpleNamespace(
+            number=3,
+            supported=True,
+            pending=False,
+            outcome="touchback",
+            called_play="Kickoff",
+            extends_quarter=False,
+            trace=(),
+            statistics=PlayStatistics(),
+            state_before=kickoff_state,
+            state_after=kickoff_state,
+        ),
+    )
+    view.timing_log = (
+        SimpleNamespace(play_number=1, quarter=1, before=900, seconds=900, after=0),
+        SimpleNamespace(play_number=1, quarter=2, before=900, seconds=890, after=10),
+        SimpleNamespace(play_number=1, quarter=2, before=10, seconds=10, after=0),
+        SimpleNamespace(play_number=2, quarter=2, before=0, seconds=0, after=0),
+        SimpleNamespace(play_number=3, quarter=3, before=900, seconds=900, after=0),
+        SimpleNamespace(play_number=3, quarter=4, before=900, seconds=900, after=0),
+    )
+    view.statistics = summarize(PlayStatistics() for _ in view.log)
+
+    validate_game(view, ((3, 0), (0, 0), (0, 0), (0, 0)))
+
+
+@pytest.mark.parametrize(
+    ("preceding_extends", "untimed_extends"),
+    [(False, False), (True, True)],
+)
+def test_game_audit_rejects_halftime_kickoff_before_untimed_down_completes(
+    preceding_extends: bool, untimed_extends: bool
+) -> None:
+    view = finished_view()
+    original = view.log[0]
+    extended_state = replace_namespace(
+        original.state_before,
+        yards_to_goal=60,
+        spot="own 40",
+        ball_from_left=40,
+        first_down_from_left=50,
+    )
+    kickoff_state = replace_namespace(
+        original.state_before,
+        possession="away",
+        possession_name="Away",
+        yards_to_goal=70,
+        spot="own 30",
+        ball_from_left=30,
+        first_down_from_left=40,
+    )
+    view.log = (
+        replace_namespace(
+            original,
+            number=1,
+            outcome="penalty_accepted",
+            called_play="Boot-leg",
+            state_after=extended_state,
+            extends_quarter=preceding_extends,
+        ),
+        SimpleNamespace(
+            number=2,
+            supported=True,
+            pending=False,
+            outcome="advance",
+            called_play="Boot-leg",
+            extends_quarter=untimed_extends,
+            trace=(),
+            statistics=PlayStatistics(),
+            state_before=extended_state,
+            state_after=extended_state,
+        ),
+        SimpleNamespace(
+            number=3,
+            supported=True,
+            pending=False,
+            outcome="touchback",
+            called_play="Kickoff",
+            extends_quarter=False,
+            trace=(),
+            statistics=PlayStatistics(),
+            state_before=kickoff_state,
+            state_after=kickoff_state,
+        ),
+    )
+    view.timing_log = (
+        SimpleNamespace(play_number=1, quarter=1, before=900, seconds=900, after=0),
+        SimpleNamespace(play_number=1, quarter=2, before=900, seconds=890, after=10),
+        SimpleNamespace(play_number=1, quarter=2, before=10, seconds=10, after=0),
+        SimpleNamespace(play_number=2, quarter=2, before=0, seconds=0, after=0),
+        SimpleNamespace(play_number=3, quarter=3, before=900, seconds=900, after=0),
+        SimpleNamespace(play_number=3, quarter=4, before=900, seconds=900, after=0),
+    )
+    view.statistics = summarize(PlayStatistics() for _ in view.log)
+
+    with pytest.raises(ValueError, match="disconnected"):
+        validate_game(view, ((3, 0), (0, 0), (0, 0), (0, 0)))
+
+
 def test_scoring_after_a_quarter_boundary_is_credited_to_the_new_quarter() -> None:
     before = SimpleNamespace(clock=SimpleNamespace(quarter=1), overtime=None)
     after = SimpleNamespace(clock=SimpleNamespace(quarter=2), overtime=None)
