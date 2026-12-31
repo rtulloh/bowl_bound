@@ -316,3 +316,66 @@ it('keeps the committed scoring play prominent while the automatic kickoff is ne
   expect(spotlight).not.toHaveTextContent('Alpha Tech kickoff.')
   expect(screen.getByTestId('result-description')).toHaveTextContent('Alpha Tech kickoff.')
 })
+
+it('auto-dismisses the scoring spotlight once the next scrimmage possession begins', async () => {
+  api.newGame.mockResolvedValue({
+    game_id: 'game', seed: 7,
+    view: view({
+      phase: 'scrimmage',
+      score: { home: 7, away: 0 },
+      log: [report({ number: 1, outcome: 'touchdown', description: 'TOUCHDOWN, Alpha Tech!' })],
+      scoring: [{ number: 1, play_number: 1, team: 'Alpha Tech', kind: 'touchdown', points: 6 }],
+    }),
+  })
+  await start()
+  expect(screen.queryByTestId('scoring-spotlight')).toBeNull()
+})
+
+it('keeps the scoring spotlight through a post-score clock choice', async () => {
+  api.newGame.mockResolvedValue({
+    game_id: 'game', seed: 7,
+    view: view({
+      phase: 'clock_choice',
+      clock_optional: true,
+      score: { home: 6, away: 0 },
+      log: [report({ number: 1, outcome: 'touchdown', description: 'TOUCHDOWN, Alpha Tech!' })],
+      scoring: [{ number: 1, play_number: 1, team: 'Alpha Tech', kind: 'touchdown', points: 6 }],
+    }),
+  })
+  await start()
+  expect(screen.getByTestId('scoring-spotlight')).toHaveTextContent('SCORE! Alpha Tech 6–0')
+})
+
+it('dismisses the scoring spotlight manually until another score arrives', async () => {
+  const first = { number: 1, play_number: 1, team: 'Alpha Tech', kind: 'touchdown', points: 6 }
+  const second = { number: 2, play_number: 3, team: 'Alpha Tech', kind: 'touchdown', points: 6 }
+  api.snap
+    .mockResolvedValueOnce({
+      view: view({
+        phase: 'kickoff', score: { home: 7, away: 0 },
+        log: [report({ number: 1, outcome: 'touchdown', description: 'TOUCHDOWN, Alpha Tech!' })],
+        scoring: [first],
+      }),
+      report: report({ number: 2, called_play: 'Kickoff', resolved_play: 'Kickoff' }),
+    })
+    .mockResolvedValueOnce({
+      view: view({
+        phase: 'kickoff', score: { home: 13, away: 0 },
+        log: [
+          report({ number: 1, outcome: 'touchdown', description: 'TOUCHDOWN, Alpha Tech!' }),
+          report({ number: 3, outcome: 'touchdown', description: 'TOUCHDOWN, Alpha Tech!' }),
+        ],
+        scoring: [first, second],
+      }),
+      report: report({ number: 4, called_play: 'Kickoff', resolved_play: 'Kickoff' }),
+    })
+  await start()
+  fireEvent.click(screen.getByTestId('offense-play-1'))
+  fireEvent.click(screen.getByTestId('defense-play-a'))
+  expect(await screen.findByTestId('scoring-spotlight')).toHaveTextContent('SCORE! Alpha Tech 7–0')
+  fireEvent.click(screen.getByRole('button', { name: 'Dismiss scoring spotlight' }))
+  expect(screen.queryByTestId('scoring-spotlight')).toBeNull()
+  fireEvent.click(screen.getByTestId('offense-play-1'))
+  fireEvent.click(screen.getByTestId('defense-play-a'))
+  expect(await screen.findByTestId('scoring-spotlight')).toHaveTextContent('SCORE! Alpha Tech 13–0')
+})

@@ -53,6 +53,7 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [hurryMode, setHurryMode] = useState(false)
   const [completeHistory, setCompleteHistory] = useState(false)
+  const [dismissedScoringKey, setDismissedScoringKey] = useState(null)
   const [revealedToss, setRevealedToss] = useState(null)
   const [control, setControl] = useState('home')
   const gameMenu = useRef(null)
@@ -397,6 +398,11 @@ export default function App() {
     ? scoringEvents.filter((event) => event.kind !== 'pat').at(-1) ?? latestScore
     : latestScore
   const scoringReport = scoringEvent && view.log.find((entry) => entry.number === scoringEvent.play_number)
+  const scoringKey = scoringEvent ? `${game.game_id}:${scoringEvent.number}` : null
+  const scoringSequenceComplete = view.phase === 'scrimmage'
+  const visibleScoringEvent = scoringEvent && !scoringSequenceComplete && scoringKey !== dismissedScoringKey
+    ? scoringEvent
+    : null
   const turn = control === 'manual' ? null : game.turn
   const canSetHurry = control === 'manual' || !turn || turn.human_role === 'offense'
   const actions = turn?.actions || view.actions
@@ -494,7 +500,8 @@ export default function App() {
         {completeHistory && <GamePlayLog entries={view.log} report={report} complete onClose={() => setCompleteHistory(false)} />}
       </> : <>
       <Scoreboard view={view} />
-      <ScoringSpotlight event={scoringEvent} score={view.score} report={scoringReport} />
+      <ScoringSpotlight event={visibleScoringEvent} score={view.score} report={scoringReport}
+        onDismiss={() => setDismissedScoringKey(scoringKey)} />
       <div role="status" className={!view.finished && ["scrimmage", "clock_choice"].includes(view.phase) ? "sr-only" : "text-sm"} data-testid="session-status">{turn?.status || view.status}</div>
       <FootballField state={view.state} home={view.home} away={view.away}
         kickLanding={view.pending?.kick_landing_from_left ?? view.pending?.pending_ball_from_left} />

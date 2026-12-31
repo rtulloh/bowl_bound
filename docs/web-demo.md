@@ -82,12 +82,13 @@ choices name the deciding team and move keyboard focus to an enabled choice.
 Play buttons expose their selected state; new plays always require fresh calls.
 A prominent scoring spotlight above the field shows the latest committed
 engine score play, its team, kind, points, total score and engine description.
-It stays visible while the conversion or automatic kickoff follows, so a
-touchdown is not hidden by the next snap; a following PAT leaves the touchdown
-headline in place, while a two-point result or another score replaces it. The
-spotlight is presentation only: it never animates, delays or alters an engine
-action, and it disappears on the Final screen, which keeps the full scoring
-ledger.
+It stays visible through the conversion and kickoff sequence, so the scoring
+play is not lost; a following PAT leaves the touchdown headline in place, while
+a two-point result or another score replaces it. The spotlight can be dismissed
+manually and disappears automatically when the engine returns to a scrimmage
+phase for the next possession. The spotlight is presentation only: it never
+animates, delays or alters an engine action, and it disappears on the Final
+screen, which keeps the full scoring ledger.
 
 High-contrast event badges emphasize existing recorded fumble recovery, interception,
 touchdown and breakaway-roll facts in the latest result and play log. A pending

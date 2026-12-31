@@ -178,6 +178,9 @@ for (const conversion of ['kick', 'two']) {
     await expect(page.getByTestId('special-play-kickoff')).toBeEnabled()
     await expect(page.getByTestId('snap')).toHaveCount(0)
     await expect(page.getByTestId('log-entry')).toHaveCount(13)
+    await page.getByTestId('special-play-kickoff').click()
+    await expect(page.getByTestId('possession')).toHaveText('Beta State')
+    await expect(page.getByTestId('scoring-spotlight')).toHaveCount(0)
   })
 }
 

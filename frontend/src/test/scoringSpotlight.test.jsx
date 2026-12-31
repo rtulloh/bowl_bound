@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { expect, it, vi } from 'vitest'
 import ScoringSpotlight from '../components/ScoringSpotlight'
 
 const event = { number: 3, play_number: 42, team: 'Alpha Tech', kind: 'touchdown', points: 6 }
@@ -43,4 +43,11 @@ it('shows a two-point result rather than the preceding touchdown', () => {
   render(<ScoringSpotlight event={twoPoint} score={score} report={{ description: 'Two-point conversion good.' }} />)
   expect(screen.getByTestId('scoring-spotlight')).toHaveTextContent('TWO-POINT +2')
   expect(screen.getByTestId('scoring-spotlight')).toHaveTextContent('Two-point conversion good.')
+})
+
+it('offers a dismiss control when dismissal is wired', () => {
+  const onDismiss = vi.fn()
+  render(<ScoringSpotlight event={event} score={score} report={report} onDismiss={onDismiss} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Dismiss scoring spotlight' }))
+  expect(onDismiss).toHaveBeenCalledOnce()
 })
