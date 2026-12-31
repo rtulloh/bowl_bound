@@ -24,7 +24,11 @@ def _actors(report: PlayReport) -> tuple[Actor, ...]:
         side = team.value
         if kind is StatKind.RUSH:
             position = (
-                "qb" if any(s in {"supplemental:QR", "supplemental:QT"} for s in sections) else "rb"
+                "qb"
+                if report.called_play == "QB Sneak"
+                or report.resolved_play == "QB Sneak"
+                or any(s in {"supplemental:QR", "supplemental:QT"} for s in sections)
+                else "rb"
             )
             return (("runner", position, side),)
         if kind is StatKind.COMPLETE:

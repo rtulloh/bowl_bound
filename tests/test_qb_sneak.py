@@ -280,3 +280,31 @@ def test_qb_sneak_save_replays_and_keeps_future_coached_calls_stable() -> None:
 
     assert restored.view() == game.view()
     assert restored.snap("2", "A") == game.snap("2", "A")
+
+
+@pytest.mark.parametrize(
+    ("color", "start_yards_to_goal", "expected_outcome", "expected_yards"),
+    [
+        ((255, 255, 255), 65, "advance", 0),
+        ((0, 255, 0), 1, "touchdown", 1),
+    ],
+)
+def test_qb_sneak_commentary_names_quarterback(
+    color: tuple[int, int, int],
+    start_yards_to_goal: int,
+    expected_outcome: str,
+    expected_yards: int,
+) -> None:
+    from bowl_bound.commentary import narrate_report
+    from tests.test_commentary import roster
+
+    home, away = default_teams()
+    home = colored_chart(color)
+    session = PlaySession.new(home, away, seed=1, start_yards_to_goal=start_yards_to_goal)
+
+    report = session.snap("Q", "A", dice=ScriptedDice([OffensiveRoll(1, 2, 3)]))
+
+    assert report.called_play == report.resolved_play == "QB Sneak"
+    assert report.outcome == expected_outcome and report.yards == expected_yards
+    text = narrate_report(report, roster("H"))
+    assert "H Quill" in text and "H Bolt" not in text
