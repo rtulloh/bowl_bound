@@ -1,9 +1,9 @@
 {
   "files": [
     {
-      "bytes": 1958597,
+      "bytes": 2031862,
       "mount": "/app",
-      "sha256": "35b62634b5fb7b84dff39669836cfa386dd348d2b8f4f07974192d7cafb8d2a8",
+      "sha256": "1c88454289b7d465b96815ef01129012f869c58aa2291601baeaefe8d4dacedb",
       "url": "python.zip"
     }
   ],
@@ -46,7 +46,7 @@
     {
       "bytes": 335,
       "path": "bowl_bound/__init__.py",
-      "sha256": "c11eb9e6ef6ce506768f5e8b3a1fbd310ec9e26090aa620c7f58c131754e482b"
+      "sha256": "a9b407fa94704cce8a4981fb176ff407543a8a0d64268d247449a4267843fa4a"
     },
     {
       "bytes": 8400,
@@ -199,9 +199,9 @@
       "sha256": "c948f6d60b1e821a6f3bbe379698be30bed996c2d081982144934832051627d3"
     },
     {
-      "bytes": 32349,
+      "bytes": 32350,
       "path": "bowl_bound/team_csv.py",
-      "sha256": "291981b2d3f4fffe937e97913b4c8336b6c41493865511e904979735b2a3f98b"
+      "sha256": "354ecfd18221ade07092dbe2935aeefebdfde14015c2e5da0715db0c8a16d6bb"
     },
     {
       "bytes": 3557,
@@ -219,14 +219,14 @@
       "sha256": "ee9cc4977237819e1c2f0054377c8024df3f1a38bacef61114d4ba1d8bd34637"
     },
     {
-      "bytes": 5659,
+      "bytes": 8072,
       "path": "docs/generated-charts-1972.md",
-      "sha256": "785b20bdb1e7bc0caa7696e3f2dcf051682e29c9c2618b58e641fa7c8bf923d9"
+      "sha256": "2f38ff5704ba8b7832fac16bf7d1b65f930d8e90329152047e512b5bbd9c8c94"
     },
     {
-      "bytes": 18647,
+      "bytes": 24401,
       "path": "docs/generated-charts.md",
-      "sha256": "b638ac6ff58aaecce6b26e42b78a930e27da4136f831770ac63dce272df8c27a"
+      "sha256": "c1a1db8f4dc115db5715ed9feeef6da29288b17bb97e92317b88b45b39cb673d"
     },
     {
       "bytes": 3907,
@@ -234,9 +234,9 @@
       "sha256": "35610d4178ee132bc266b8400176056fed230520e1b071b07ff957f58d9a9b78"
     },
     {
-      "bytes": 941,
+      "bytes": 1059,
       "path": "seasons/1972/colorado/defense.csv",
-      "sha256": "465b406b4980b88387258d531ebe1356f2e8a613611a742c367825689da6811a"
+      "sha256": "4274c37502e51b58f3c17b71720dfb6a0ac7382931919e5f7f9c3d25112f5bd6"
     },
     {
       "bytes": 1462,
@@ -264,9 +264,9 @@
       "sha256": "e09de355610fb08facc6d732165fb132073aba93816712262eaf1d054657cbcc"
     },
     {
-      "bytes": 962,
+      "bytes": 1113,
       "path": "seasons/1972/iowa-state/defense.csv",
-      "sha256": "e5c4833447f8a3f60721e4f7231e60d691bab0ab0279ec6d7142a6da0b975bd7"
+      "sha256": "00e7f1e91d893c379bd163bf054f0031ff92b660aa150bfcddc20745e718bb5c"
     },
     {
       "bytes": 1477,
@@ -294,9 +294,9 @@
       "sha256": "e7f2ed0086a7a0b61b7ccc281567dd33e828ed1100ef4b8f0cf70f10d8b36600"
     },
     {
-      "bytes": 936,
+      "bytes": 1175,
       "path": "seasons/1972/kansas-state/defense.csv",
-      "sha256": "36d15a38608c4949c097040cb5970bc9792692218b420b5f36f0d26b03640aee"
+      "sha256": "fb80bdcebe2254cf725ece013f2d77f6f7c65428106a70e4a6fb892fdd9fa3d2"
     },
     {
       "bytes": 1461,
@@ -324,9 +324,9 @@
       "sha256": "91c7a7dd2f2345aecc724f8468d64e162781bcbdc0193739e089ea919507fa9e"
     },
     {
-      "bytes": 936,
+      "bytes": 1117,
       "path": "seasons/1972/kansas/defense.csv",
-      "sha256": "4f041e066a927f4c681fbc857616bf093222b3addfe7256aed81435a4b10c3ae"
+      "sha256": "6f1fc57e4d883772ab46428c294e5f409b9b8a4a7eecd2b66586fa6f035604cf"
     },
     {
       "bytes": 1436,
@@ -354,9 +354,9 @@
       "sha256": "c525c74f8d085ba7e91c3e406f5e57fa8b20a7912bdf17c94e3391f47b42182a"
     },
     {
-      "bytes": 941,
+      "bytes": 1068,
       "path": "seasons/1972/missouri/defense.csv",
-      "sha256": "67cf12f0b024e8d9f89e5074672a238e7a33b92935a5caf6defe1b8ee8a40379"
+      "sha256": "6f30d9ed12e474c87bcb01e6cf9393bc15b3b9990b6cbcc5ff05797df1c6be06"
     },
     {
       "bytes": 1468,
@@ -384,9 +384,9 @@
       "sha256": "4ee8d841ef4f23c390d4e6b02256915ef0300e88a9b079f76016a1b3003e7cb0"
     },
     {
-      "bytes": 1093,
+      "bytes": 1203,
       "path": "seasons/1972/nebraska/defense.csv",
-      "sha256": "a8c70957fd92c5a8fd0a0469c2a80bd986bf50bc6424f5fd8815ff5b5e250474"
+      "sha256": "fbd12b6904e43c99496e715b6a7140242d5df757c52efb201ce78cd19937d327"
     },
     {
       "bytes": 1452,
@@ -414,9 +414,9 @@
       "sha256": "3e252daee8051f82d81c357e88810535680f3ad70b815bf9c8309885729f0b2c"
     },
     {
-      "bytes": 973,
+      "bytes": 1075,
       "path": "seasons/1972/oklahoma-state/defense.csv",
-      "sha256": "40f2d2c38e496d41eb4cbb42e1820f290eb6049827e066c2d956955412ee4e8c"
+      "sha256": "798697eb6d57775d2827e3f306d5a822a0034a95e5024bc6df3056a444d1ef16"
     },
     {
       "bytes": 1512,
@@ -444,9 +444,9 @@
       "sha256": "e8129304edb199978e9e06b92a0e08af781050317c3add358a7220749b066aa5"
     },
     {
-      "bytes": 1046,
+      "bytes": 1157,
       "path": "seasons/1972/oklahoma/defense.csv",
-      "sha256": "409096fe3a11cac7beaa06995543b73ddbae33a83ddf621bdaa6f291884d9a23"
+      "sha256": "f4340388111dc4a694c04632fb903d3cf818d6fe9645d6c146952f139529d166"
     },
     {
       "bytes": 1476,
@@ -474,44 +474,244 @@
       "sha256": "0a6eddad2da2c837d0a10c41bd8f9a4a1b6cbbc861db8de80754595c7c58fb41"
     },
     {
-      "bytes": 54780,
+      "bytes": 56099,
       "path": "seasons/1972/provenance/colorado.csv",
-      "sha256": "3872a1e9008443271697ef8605ffea985d991d37bbc616cdb75a948ee35ecfde"
+      "sha256": "3d2a3ee4181849d954860f7ac454c2d95b04b01881871e82d2d11a6d6439ad81"
     },
     {
-      "bytes": 55081,
+      "bytes": 56675,
       "path": "seasons/1972/provenance/iowa-state.csv",
-      "sha256": "71209c569d791e5870ee69d642d67f6912da21565759576ea5f5f67bb40dbfa1"
+      "sha256": "a52cf7fbb9e223b4754742a9ddd2588b0ddfdc7880a62734860e6a30df314426"
     },
     {
-      "bytes": 55313,
+      "bytes": 57143,
       "path": "seasons/1972/provenance/kansas-state.csv",
-      "sha256": "17a02e1d761e4533e30d6328ed378ce8899a2ec1ca266c8d45354f89a3c4757b"
+      "sha256": "41401e59804b6136f128943b8657efd2bf58533056c2ede6885ab376d265dbb3"
     },
     {
-      "bytes": 55042,
+      "bytes": 56854,
       "path": "seasons/1972/provenance/kansas.csv",
-      "sha256": "f1af714df8560f3ae23e014d16499a32cd0a1393592870d3f73249d336aa3c0e"
+      "sha256": "b3810e5c5da0badae751d33ae451714dedf6dc8d0f2a389476d1586b374d743f"
     },
     {
-      "bytes": 54875,
+      "bytes": 56334,
       "path": "seasons/1972/provenance/missouri.csv",
-      "sha256": "0ee95a782952050101ae02cf658d3198bfc8eb2f98db9bd3835ed4d9c275c823"
+      "sha256": "9b5782772037c6d5dc36a1dfe2d8f176d34be6856f4e8ed4545b57f5927e3bc8"
     },
     {
-      "bytes": 55427,
+      "bytes": 57063,
       "path": "seasons/1972/provenance/nebraska.csv",
-      "sha256": "db69c8c23f94ed5bf5120988a73911010715584998d190ee6fff54c74b650941"
+      "sha256": "73011ecf897533fcea6cfce23939da5aea79c7eca499809e5936cf3ae9dff8b3"
     },
     {
-      "bytes": 54785,
+      "bytes": 56081,
       "path": "seasons/1972/provenance/oklahoma-state.csv",
-      "sha256": "7ab276fa8df9dd751283ae72aa64026384fd77dfd18254b90fec6cdb829423e0"
+      "sha256": "8dbea1b715f87a80c4662c8431ee032f53db57a812ee5bbd24c521090bbf8dd5"
     },
     {
-      "bytes": 55135,
+      "bytes": 56681,
       "path": "seasons/1972/provenance/oklahoma.csv",
-      "sha256": "501c4bc01ec90a9f4168520fd0c2fc99decdde0d47649af07bf9188f08b8b647"
+      "sha256": "517d6f0f6a71cb25a09c8a4b215786d88ba349288fca115e11b46cbe2ab21f83"
+    },
+    {
+      "bytes": 1198,
+      "path": "seasons/1984/colorado/defense.csv",
+      "sha256": "9da0cacacadf477b1ff3083efc4177768332b7f840fc235db8835b284b65f2a8"
+    },
+    {
+      "bytes": 1368,
+      "path": "seasons/1984/colorado/offense.csv",
+      "sha256": "1296c4a3c25463aa8ac22f21503b050c594124c97deec35dd6ad05d88d0256d6"
+    },
+    {
+      "bytes": 739,
+      "path": "seasons/1984/colorado/special.csv",
+      "sha256": "769d942686db1225f1e510a6f604b9b4af75f53823a72a18b20a2a4f2577a54d"
+    },
+    {
+      "bytes": 420,
+      "path": "seasons/1984/colorado/team.yaml",
+      "sha256": "5b441e8720d952d7c03de3ee8320015d6b1f9da87a9c6d09d54cc9b74aeac1ce"
+    },
+    {
+      "bytes": 1168,
+      "path": "seasons/1984/iowa-state/defense.csv",
+      "sha256": "12bd54cabca9ba36ced6709c7873bd71a80ab2463bac213310b44dd1c01a441c"
+    },
+    {
+      "bytes": 1357,
+      "path": "seasons/1984/iowa-state/offense.csv",
+      "sha256": "53ed1ec4b6e64a71a129c15cf9bb3e3a8e7d901c6818643dece3e58fcdd83569"
+    },
+    {
+      "bytes": 733,
+      "path": "seasons/1984/iowa-state/special.csv",
+      "sha256": "6a7ed393d5380a1df4832ad9b382a36a5f1533442be387b9c7f8b4427ee0bd9d"
+    },
+    {
+      "bytes": 424,
+      "path": "seasons/1984/iowa-state/team.yaml",
+      "sha256": "393d69a6cb84b4dcd537a9d865028dec510a58516dcdc15e1d98ff0f407a7e41"
+    },
+    {
+      "bytes": 1086,
+      "path": "seasons/1984/kansas-state/defense.csv",
+      "sha256": "2ad049e5cbc8bd9dfb807598ca263afd4a8927a06d464ceb1d8d5efed31a1051"
+    },
+    {
+      "bytes": 1361,
+      "path": "seasons/1984/kansas-state/offense.csv",
+      "sha256": "bae060f323093b167203408e6fab731a96c10eea8063061414401bc154c3507f"
+    },
+    {
+      "bytes": 749,
+      "path": "seasons/1984/kansas-state/special.csv",
+      "sha256": "ef5adafd9fc8087ca1b3298318176d87af4a75acafe3dfd27b42d8fb154963c0"
+    },
+    {
+      "bytes": 428,
+      "path": "seasons/1984/kansas-state/team.yaml",
+      "sha256": "8d143004227fe2011f3baa699bd73e382f3054b68a25fff335f775f6458a37c8"
+    },
+    {
+      "bytes": 1077,
+      "path": "seasons/1984/kansas/defense.csv",
+      "sha256": "587394662c72f0dd94d24a640ede28e01c91a9c33c72aef7e9c9a75203b59b92"
+    },
+    {
+      "bytes": 1343,
+      "path": "seasons/1984/kansas/offense.csv",
+      "sha256": "f72d2a78b7ea99b2eb029f2a1ac6732521d115673e7a3a3dfe9bb1578fc3d3e7"
+    },
+    {
+      "bytes": 751,
+      "path": "seasons/1984/kansas/special.csv",
+      "sha256": "519c2f64df32248705db9cfbbe191d204647b8a27d68a2031863d195de58eab5"
+    },
+    {
+      "bytes": 416,
+      "path": "seasons/1984/kansas/team.yaml",
+      "sha256": "47727bf36178171ba1f16cab40b690c12c25593ef9018a0551203526b05b6974"
+    },
+    {
+      "bytes": 1142,
+      "path": "seasons/1984/missouri/defense.csv",
+      "sha256": "4750e93f8b59a535ac4cd979ab3e7ae6821739425ade2062ea3a55b65455f2f7"
+    },
+    {
+      "bytes": 1357,
+      "path": "seasons/1984/missouri/offense.csv",
+      "sha256": "8d3afdb176c1b11c567371730d2e8d6786835b49b5a1767419e8a45b63359584"
+    },
+    {
+      "bytes": 740,
+      "path": "seasons/1984/missouri/special.csv",
+      "sha256": "7408beccf8d46ca40baee27b44704e335bfcf655a34fc40902e8e9fba9a54e94"
+    },
+    {
+      "bytes": 420,
+      "path": "seasons/1984/missouri/team.yaml",
+      "sha256": "24d3d66d4c4c1baab9060015457e4f0b9fe6b270663934d920e247389a711f0c"
+    },
+    {
+      "bytes": 1200,
+      "path": "seasons/1984/nebraska/defense.csv",
+      "sha256": "d431c313b8777e58cf3797882172c7f2d9c6b501871f32e686664b1dd7e54265"
+    },
+    {
+      "bytes": 1343,
+      "path": "seasons/1984/nebraska/offense.csv",
+      "sha256": "102340cb566bc8a4c2bee31bff8d3f778773be52eb67bfda4e5604fd616c3738"
+    },
+    {
+      "bytes": 748,
+      "path": "seasons/1984/nebraska/special.csv",
+      "sha256": "94a21f81adad6ddf852cc7ea78bccf3f6b55a8b0433cf44b20a2dba0e9df54b4"
+    },
+    {
+      "bytes": 420,
+      "path": "seasons/1984/nebraska/team.yaml",
+      "sha256": "60d2e6048a9c89dd7a391dd226745ff33013ca3ce90a69805df64479c224043d"
+    },
+    {
+      "bytes": 1168,
+      "path": "seasons/1984/oklahoma-state/defense.csv",
+      "sha256": "88ce6cce6779da64465ac069250175b232b032a281bfc17d5f1974a9f6576737"
+    },
+    {
+      "bytes": 1334,
+      "path": "seasons/1984/oklahoma-state/offense.csv",
+      "sha256": "f40d9228a58513d1247c486214692570e1ca31a246bfa46b292c8225a1c4476d"
+    },
+    {
+      "bytes": 756,
+      "path": "seasons/1984/oklahoma-state/special.csv",
+      "sha256": "ac684f379ca53de7cc76086244664d9f449a4b0c1b102fd322588d31506696de"
+    },
+    {
+      "bytes": 432,
+      "path": "seasons/1984/oklahoma-state/team.yaml",
+      "sha256": "337fecf7d450fd6d29b681d2c1818c86648f0dc7e8f11409d0440c80a2722d5a"
+    },
+    {
+      "bytes": 1213,
+      "path": "seasons/1984/oklahoma/defense.csv",
+      "sha256": "871f0f76fcc970edba4208eb27af41abb2463813c3a0cc322b223305d4701e45"
+    },
+    {
+      "bytes": 1359,
+      "path": "seasons/1984/oklahoma/offense.csv",
+      "sha256": "fa82355e2864ef96fb406182238c5be95bf612c1cc83b12ab141255428881b6f"
+    },
+    {
+      "bytes": 749,
+      "path": "seasons/1984/oklahoma/special.csv",
+      "sha256": "4a487e852ba16930cace7a5c264dfcc275091afeb2c3710e9d81b4491bd77b70"
+    },
+    {
+      "bytes": 420,
+      "path": "seasons/1984/oklahoma/team.yaml",
+      "sha256": "ae3fd71f570280336eb51337a52c4dcb7a8ae5b1eb2fb912167c7984479b5ef5"
+    },
+    {
+      "bytes": 58382,
+      "path": "seasons/1984/provenance/colorado.csv",
+      "sha256": "190b776697ec79cb355c2e03cc577faaba66fea424bf271307c976610547785d"
+    },
+    {
+      "bytes": 57876,
+      "path": "seasons/1984/provenance/iowa-state.csv",
+      "sha256": "0bd6e62cce0b91f3e95cd66827f1a52527506703d22d0172ba911690126035ff"
+    },
+    {
+      "bytes": 57930,
+      "path": "seasons/1984/provenance/kansas-state.csv",
+      "sha256": "e24c71ec01f0ed9dcacfe99e929e23690b334dac2e8c3309b582f2dfcd1dc9e8"
+    },
+    {
+      "bytes": 57822,
+      "path": "seasons/1984/provenance/kansas.csv",
+      "sha256": "e27ccdf47eb7ed438d74c639c3e614f25847bcbda9c72817c8f378b4349dc2bb"
+    },
+    {
+      "bytes": 57967,
+      "path": "seasons/1984/provenance/missouri.csv",
+      "sha256": "f8475ac0e4064fd22a2f6cbce3f946c97802c062967100bdb14727430d2d73b3"
+    },
+    {
+      "bytes": 58220,
+      "path": "seasons/1984/provenance/nebraska.csv",
+      "sha256": "f8a6a36ade8a2f6637da949d42a4f9f85f353436d857b2283cb02d50b95acc1d"
+    },
+    {
+      "bytes": 58036,
+      "path": "seasons/1984/provenance/oklahoma-state.csv",
+      "sha256": "8eab0d77c2cdd4e21659d26d7bea11e67257977a41b70d46b467441185698dfd"
+    },
+    {
+      "bytes": 58356,
+      "path": "seasons/1984/provenance/oklahoma.csv",
+      "sha256": "e27dd85d671ff420fa44d1e9f280131db6b2667b08fc566150d77f236c7439a4"
     },
     {
       "bytes": 1022,
@@ -5409,9 +5609,9 @@
       "sha256": "416049731e22193450b339900d898875dda975fa6873d8799ceb0701bb5f803b"
     },
     {
-      "bytes": 5089,
+      "bytes": 6692,
       "path": "seasons/GENERATED-LICENSE.md",
-      "sha256": "ac8ade3c715313ea3a99521ae32e1ccad2d98a78e7bdb99415ef78c580a53582"
+      "sha256": "6260961dea77327ec411f8f188500ffba2092fe4fad9c3fd7a8b690705be3199"
     },
     {
       "bytes": 889,
@@ -5487,6 +5687,16 @@
   "scope": "public-release-teams",
   "seasons": {
     "1972": [
+      "colorado",
+      "iowa-state",
+      "kansas-state",
+      "kansas",
+      "missouri",
+      "nebraska",
+      "oklahoma-state",
+      "oklahoma"
+    ],
+    "1984": [
       "colorado",
       "iowa-state",
       "kansas-state",
