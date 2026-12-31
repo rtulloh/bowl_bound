@@ -223,7 +223,10 @@ def validate_game(
         previous_start_number = start.report_number
         expected_overtime = expected_overtime.next_series()
 
+    timing_log = getattr(view, "timing_log", ())
+    touchdown_scorers = _touchdown_scorers(view)
     previous_state: tuple[object, ...] | None = None
+    previous_report: object | None = None
     report_numbers: set[int] = set()
     for number, report in enumerate(view.log, start=1):
         if report.number != number:
@@ -232,21 +235,30 @@ def validate_game(
             raise ValueError("engine log contains an unsupported or pending report")
         before = _state_facts(getattr(report, "state_before", None))
         after = _state_facts(getattr(report, "state_after", None), allow_missing=True)
-        halftime_kickoff = getattr(report, "called_play", None) == "Kickoff"
+        kickoff_reset = getattr(report, "called_play", None) in _KICKOFF_CALLS and (
+            previous_report is None
+            or (previous_state is not None and _ended_second_quarter(previous_report, timing_log))
+            or (
+                previous_state is None
+                and getattr(previous_report, "outcome", None) in _KICKOFF_AFTER_OUTCOMES
+            )
+        )
         overtime_start = starts.get(report.number)
         if overtime_start and (
             before != overtime_start.state
             or cast(tuple[object, ...], before)[0] != overtime_start.possession
         ):
             raise ValueError("overtime series evidence differs from report state")
-        if (
-            previous_state is not None
-            and before != previous_state
-            and not halftime_kickoff
-            and overtime_start is None
-        ):
+        if previous_state is not None:
+            connected = before == previous_state
+        elif previous_report is not None:
+            connected = _conversion_setup_after(previous_report, before, view, touchdown_scorers)
+        else:
+            connected = True
+        if not connected and not kickoff_reset and overtime_start is None:
             raise ValueError("engine report state transition is disconnected")
         previous_state = after
+        previous_report = report
         report_numbers.add(report.number)
         for entry in report.trace:
             if (
@@ -268,7 +280,6 @@ def validate_game(
         raise ValueError("statistics do not reconcile to engine reports")
     reconcile_period_scores(period_scores, (view.score.home, view.score.away))
 
-    timing_log = getattr(view, "timing_log", ())
     expected_quarter = 1
     expected_remaining = QUARTER_SECONDS
     last_report_number = 0
@@ -348,6 +359,97 @@ def _state_facts(state: object, *, allow_missing: bool = False) -> tuple[object,
         if not all(0 <= value <= 100 for value in (ball, first_down)):
             raise ValueError("engine report state is invalid")
     return possession, name, down, distance, to_goal, spot, situation, attacking, ball, first_down
+
+
+_TOUCHDOWN_OUTCOMES = frozenset(
+    {"touchdown", "offensive_touchdown", "defensive_touchdown", "return_touchdown"}
+)
+_KICKOFF_CALLS = frozenset({"Kickoff", "Onside kickoff"})
+_KICKOFF_AFTER_OUTCOMES = frozenset(
+    {
+        "field_goal_good",
+        "safety",
+        "pat_good",
+        "pat_missed",
+        "two_point_good",
+        "two_point_failed",
+        "conversion_return",
+    }
+)
+
+
+def _touchdown_scorers(view: GameView) -> dict[int, str]:
+    """Map touchdown report numbers to the scoring team's name."""
+    scorers: dict[int, str] = {}
+    for event in view.scoring:
+        play_number = getattr(event, "play_number", None)
+        team = getattr(event, "team", None)
+        if (
+            type(play_number) is int
+            and type(getattr(event, "points", None)) is int
+            and event.points == 6
+            and team in {view.home, view.away}
+        ):
+            scorers[play_number] = team
+    return scorers
+
+
+def _touchdown_scorer(
+    report: object, view: GameView, touchdown_scorers: dict[int, str]
+) -> tuple[str, str] | None:
+    """Return the scoring side and team name when ``report`` is a touchdown."""
+    outcome = getattr(report, "outcome", None)
+    if outcome is not None and outcome not in _TOUCHDOWN_OUTCOMES:
+        return None
+    recorded = touchdown_scorers.get(getattr(report, "number", None))
+    if recorded in {view.home, view.away}:
+        return ("home" if recorded == view.home else "away"), recorded
+    if outcome not in _TOUCHDOWN_OUTCOMES:
+        return None
+    before = getattr(report, "state_before", None)
+    possession = getattr(before, "possession", None)
+    name = getattr(before, "possession_name", None)
+    if possession not in {"home", "away"} or not isinstance(name, str) or not name:
+        return None
+    if outcome in {"touchdown", "offensive_touchdown"}:
+        return possession, name
+    if outcome == "defensive_touchdown":
+        other = "away" if possession == "home" else "home"
+        return other, view.home if other == "home" else view.away
+    return None
+
+
+def _conversion_setup_after(
+    previous: object,
+    before: tuple[object, ...],
+    view: GameView,
+    touchdown_scorers: dict[int, str],
+) -> bool:
+    """Return whether a report begins the engine's try setup after a touchdown."""
+    scorer = _touchdown_scorer(previous, view, touchdown_scorers)
+    if scorer is None:
+        return False
+    side, name = scorer
+    return before == _try_setup_facts(side, name)
+
+
+def _try_setup_facts(side: str, name: str) -> tuple[object, ...]:
+    """Return the engine's normalized two-point setup state facts for one side."""
+    if side == "home":
+        return ("home", name, 1, 2, 2, "opponent 2", "1st and Goal", "right", 98, 100)
+    return ("away", name, 1, 2, 2, "opponent 2", "1st and Goal", "left", 2, 0)
+
+
+def _ended_second_quarter(report: object, timing_log: Iterable[object]) -> bool:
+    """Return whether ``report``'s play ran the first-half clock down to zero."""
+    number = getattr(report, "number", None)
+    return any(
+        getattr(charge, "play_number", None) == number
+        and getattr(charge, "quarter", None) == 2
+        and getattr(charge, "after", None) == 0
+        and getattr(charge, "before", 0) > 0
+        for charge in timing_log
+    )
 
 
 def _valid_trace_roll(roll: object) -> bool:

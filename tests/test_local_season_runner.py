@@ -120,6 +120,354 @@ def test_game_audit_accepts_complete_engine_log_with_reconciled_score() -> None:
     validate_game(finished_view(), ((3, 0), (0, 0), (0, 0), (0, 0)))
 
 
+def two_point_setup(side: str = "home") -> SimpleNamespace:
+    return SimpleNamespace(
+        possession=side,
+        possession_name=side.title(),
+        down=1,
+        yards_to_go=2,
+        yards_to_goal=2,
+        spot="opponent 2",
+        situation="1st and Goal",
+        attacking="right" if side == "home" else "left",
+        ball_from_left=98 if side == "home" else 2,
+        first_down_from_left=100 if side == "home" else 0,
+    )
+
+
+def touchdown_report(state: SimpleNamespace, *, number: int = 1) -> SimpleNamespace:
+    return SimpleNamespace(
+        number=number,
+        supported=True,
+        pending=False,
+        outcome="touchdown",
+        called_play="Line Plunge",
+        trace=(),
+        statistics=PlayStatistics(),
+        state_before=state,
+        state_after=None,
+    )
+
+
+def try_report(
+    state: SimpleNamespace, *, number: int, outcome: str, called_play: str
+) -> SimpleNamespace:
+    return SimpleNamespace(
+        number=number,
+        supported=True,
+        pending=False,
+        outcome=outcome,
+        called_play=called_play,
+        trace=(),
+        statistics=PlayStatistics(),
+        state_before=state,
+        state_after=None,
+    )
+
+
+def test_game_audit_accepts_touchdown_followed_by_pat_setup() -> None:
+    view = finished_view()
+    touchdown_state = SimpleNamespace(
+        **(
+            vars(view.log[0].state_before)
+            | {
+                "down": 3,
+                "yards_to_go": 5,
+                "yards_to_goal": 5,
+                "spot": "opponent 5",
+                "situation": "3rd and Goal",
+                "ball_from_left": 95,
+                "first_down_from_left": 100,
+            }
+        )
+    )
+    view.log = (
+        touchdown_report(touchdown_state),
+        try_report(two_point_setup(), number=2, outcome="pat_good", called_play="PAT kick"),
+    )
+    view.score = ScoreView(home=7, away=0)
+    view.scoring = (
+        SimpleNamespace(number=1, play_number=1, team="Home", kind="touchdown", points=6),
+        SimpleNamespace(number=2, play_number=2, team="Home", kind="pat", points=1),
+    )
+    view.statistics = summarize((PlayStatistics(), PlayStatistics()))
+
+    validate_game(view, ((7, 0), (0, 0), (0, 0), (0, 0)))
+
+
+def test_game_audit_accepts_two_point_try_started_after_touchdown() -> None:
+    view = finished_view()
+    view.log = (
+        touchdown_report(view.log[0].state_before),
+        try_report(two_point_setup(), number=2, outcome="two_point_good", called_play="Sprint Out"),
+    )
+    view.score = ScoreView(home=8, away=0)
+    view.scoring = (
+        SimpleNamespace(number=1, play_number=1, team="Home", kind="touchdown", points=6),
+        SimpleNamespace(number=2, play_number=2, team="Home", kind="two_point", points=2),
+    )
+    view.statistics = summarize((PlayStatistics(), PlayStatistics()))
+
+    validate_game(view, ((8, 0), (0, 0), (0, 0), (0, 0)))
+
+
+@pytest.mark.parametrize("previous_outcome", ["touchdown", "pat_good"])
+def test_game_audit_rejects_disconnected_report_after_missing_after_state(
+    previous_outcome: str,
+) -> None:
+    view = finished_view()
+    original = view.log[0]
+    if previous_outcome == "touchdown":
+        first = touchdown_report(original.state_before)
+    else:
+        first = try_report(two_point_setup(), number=1, outcome="pat_good", called_play="PAT kick")
+    disconnected = SimpleNamespace(
+        **(vars(original.state_before) | {"possession": "away", "possession_name": "Away"})
+    )
+    view.log = (
+        first,
+        SimpleNamespace(
+            number=2,
+            supported=True,
+            pending=False,
+            trace=(),
+            statistics=PlayStatistics(),
+            state_before=disconnected,
+            state_after=disconnected,
+        ),
+    )
+    view.statistics = summarize((PlayStatistics(), PlayStatistics()))
+
+    with pytest.raises(ValueError, match="disconnected"):
+        validate_game(view, ((3, 0), (0, 0), (0, 0), (0, 0)))
+
+
+def test_game_audit_rejects_touchdown_followed_by_opponent_try_setup() -> None:
+    view = finished_view()
+    view.log = (
+        touchdown_report(view.log[0].state_before),
+        try_report(two_point_setup("away"), number=2, outcome="pat_good", called_play="PAT kick"),
+    )
+    view.statistics = summarize((PlayStatistics(), PlayStatistics()))
+
+    with pytest.raises(ValueError, match="disconnected"):
+        validate_game(view, ((3, 0), (0, 0), (0, 0), (0, 0)))
+
+
+def test_game_audit_accepts_onside_kickoff_after_scoring_transition() -> None:
+    view = finished_view()
+    kickoff_state = SimpleNamespace(
+        **(
+            vars(view.log[0].state_before)
+            | {
+                "yards_to_go": 10,
+                "yards_to_goal": 70,
+                "spot": "own 30",
+                "situation": "1st and 10",
+                "ball_from_left": 30,
+                "first_down_from_left": 40,
+            }
+        )
+    )
+    recovered_state = replace_namespace(
+        kickoff_state,
+        yards_to_goal=58,
+        spot="own 42",
+        ball_from_left=42,
+        first_down_from_left=52,
+    )
+    view.log = (
+        touchdown_report(view.log[0].state_before),
+        try_report(two_point_setup(), number=2, outcome="pat_good", called_play="PAT kick"),
+        SimpleNamespace(
+            number=3,
+            supported=True,
+            pending=False,
+            outcome="kick_recovery",
+            called_play="Onside kickoff",
+            trace=(),
+            statistics=PlayStatistics(),
+            state_before=kickoff_state,
+            state_after=recovered_state,
+        ),
+    )
+    view.score = ScoreView(home=7, away=0)
+    view.scoring = (
+        SimpleNamespace(number=1, play_number=1, team="Home", kind="touchdown", points=6),
+        SimpleNamespace(number=2, play_number=2, team="Home", kind="pat", points=1),
+    )
+    view.statistics = summarize(PlayStatistics() for _ in view.log)
+
+    validate_game(view, ((7, 0), (0, 0), (0, 0), (0, 0)))
+
+
+def test_game_audit_rejects_non_touchdown_report_certified_by_scoring_ledger() -> None:
+    view = finished_view()
+    view.log = (
+        try_report(two_point_setup(), number=1, outcome="pat_good", called_play="PAT kick"),
+        try_report(two_point_setup(), number=2, outcome="pat_good", called_play="PAT kick"),
+    )
+    view.score = ScoreView(home=6, away=0)
+    view.scoring = (
+        SimpleNamespace(number=1, play_number=1, team="Home", kind="touchdown", points=6),
+    )
+    view.statistics = summarize(PlayStatistics() for _ in view.log)
+
+    with pytest.raises(ValueError, match="disconnected"):
+        validate_game(view, ((6, 0), (0, 0), (0, 0), (0, 0)))
+
+
+def test_game_audit_rejects_onside_kickoff_that_does_not_follow_a_reset() -> None:
+    view = finished_view()
+    original = view.log[0]
+    kickoff_state = replace_namespace(
+        original.state_before,
+        possession="away",
+        possession_name="Away",
+        yards_to_goal=70,
+        spot="own 30",
+        ball_from_left=30,
+        first_down_from_left=40,
+    )
+    view.log = (
+        original,
+        replace_namespace(original, number=2),
+        SimpleNamespace(
+            number=3,
+            supported=True,
+            pending=False,
+            outcome="kick_recovery",
+            called_play="Onside kickoff",
+            trace=(),
+            statistics=PlayStatistics(),
+            state_before=kickoff_state,
+            state_after=kickoff_state,
+        ),
+    )
+    view.statistics = summarize(PlayStatistics() for _ in view.log)
+
+    with pytest.raises(ValueError, match="disconnected"):
+        validate_game(view, ((3, 0), (0, 0), (0, 0), (0, 0)))
+
+
+def test_game_audit_rejects_kickoff_after_non_scoring_missing_after_state() -> None:
+    view = finished_view()
+    original = view.log[0]
+    first_down = replace_namespace(
+        original, outcome="first_down", called_play="Line Plunge", state_after=None
+    )
+    kickoff_state = replace_namespace(
+        original.state_before,
+        possession="away",
+        possession_name="Away",
+        yards_to_goal=70,
+        spot="own 30",
+        ball_from_left=30,
+        first_down_from_left=40,
+    )
+    view.log = (
+        first_down,
+        SimpleNamespace(
+            number=2,
+            supported=True,
+            pending=False,
+            outcome="kick_recovery",
+            called_play="Onside kickoff",
+            trace=(),
+            statistics=PlayStatistics(),
+            state_before=kickoff_state,
+            state_after=kickoff_state,
+        ),
+    )
+    view.statistics = summarize(PlayStatistics() for _ in view.log)
+
+    with pytest.raises(ValueError, match="disconnected"):
+        validate_game(view, ((3, 0), (0, 0), (0, 0), (0, 0)))
+
+
+def test_game_audit_accepts_kickoff_after_safety_transition() -> None:
+    view = finished_view()
+    kickoff_state = replace_namespace(
+        view.log[0].state_before,
+        yards_to_goal=70,
+        spot="own 30",
+        ball_from_left=30,
+        first_down_from_left=40,
+    )
+    view.log = (
+        replace_namespace(view.log[0], outcome="safety", called_play="Safety", state_after=None),
+        SimpleNamespace(
+            number=2,
+            supported=True,
+            pending=False,
+            outcome="kick_recovery",
+            called_play="Kickoff",
+            trace=(),
+            statistics=PlayStatistics(),
+            state_before=kickoff_state,
+            state_after=kickoff_state,
+        ),
+    )
+    view.score = ScoreView(home=2, away=0)
+    view.scoring = (SimpleNamespace(number=1, play_number=1, team="Home", kind="safety", points=2),)
+    view.statistics = summarize(PlayStatistics() for _ in view.log)
+
+    validate_game(view, ((2, 0), (0, 0), (0, 0), (0, 0)))
+
+
+def test_game_audit_accepts_kickoff_after_made_field_goal() -> None:
+    view = finished_view()
+    kickoff_state = replace_namespace(
+        view.log[0].state_before,
+        yards_to_goal=70,
+        spot="own 30",
+        ball_from_left=30,
+        first_down_from_left=40,
+    )
+    view.log = (
+        replace_namespace(
+            view.log[0],
+            outcome="field_goal_good",
+            called_play="Field goal attempt",
+            state_after=None,
+        ),
+        SimpleNamespace(
+            number=2,
+            supported=True,
+            pending=False,
+            outcome="kick_recovery",
+            called_play="Kickoff",
+            trace=(),
+            statistics=PlayStatistics(),
+            state_before=kickoff_state,
+            state_after=kickoff_state,
+        ),
+    )
+    view.statistics = summarize(PlayStatistics() for _ in view.log)
+
+    validate_game(view, ((3, 0), (0, 0), (0, 0), (0, 0)))
+
+
+def test_game_audit_rejects_malformed_try_setup_state() -> None:
+    view = finished_view()
+    malformed_setup = replace_namespace(
+        two_point_setup(), spot="own 2", situation="1st and 10", ball_from_left=2
+    )
+    view.log = (
+        touchdown_report(view.log[0].state_before),
+        try_report(malformed_setup, number=2, outcome="pat_good", called_play="PAT kick"),
+    )
+    view.score = ScoreView(home=7, away=0)
+    view.scoring = (
+        SimpleNamespace(number=1, play_number=1, team="Home", kind="touchdown", points=6),
+        SimpleNamespace(number=2, play_number=2, team="Home", kind="pat", points=1),
+    )
+    view.statistics = summarize(PlayStatistics() for _ in view.log)
+
+    with pytest.raises(ValueError, match="disconnected"):
+        validate_game(view, ((7, 0), (0, 0), (0, 0), (0, 0)))
+
+
 def test_game_audit_accepts_the_engine_halftime_kickoff_reset() -> None:
     view = finished_view()
     halftime_state = SimpleNamespace(
@@ -286,6 +634,10 @@ def test_simulator_uses_engine_and_records_calls_and_full_trace() -> None:
     assert result["final"]["finished"] is True
     assert result["final"]["report_count"] == len(result["engine_log"])
     assert any(report["trace"] for report in result["engine_log"])
+    outcomes = [report["outcome"] for report in result["engine_log"]]
+    touchdown = outcomes.index("touchdown")
+    assert outcomes[touchdown + 1] in {"pat_good", "pat_missed"}
+    assert result["engine_log"][touchdown]["state_after"] is None
     assert result["coaching_calls"]
     assert sum(row["home"] for row in result["period_scores"]) == result["final"]["home_score"]
     assert sum(row["away"] for row in result["period_scores"]) == result["final"]["away_score"]
