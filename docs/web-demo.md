@@ -103,6 +103,14 @@ in the header for **New game**, **Save game** or **Load saved game**; the dropdo
 overlays content without moving the play controls. Escape dismisses it. Only a
 stopped automatic turn shows **Retry computer**.
 
+A compact **Charts** line under the header shows each side's season, display name
+and first 12 fingerprint characters at game start and checkpoints, with the full
+canonical team ID and SHA-256 shown on hover. Both compact and complete play
+history include a copyable **Chart identity** header with the engine-supplied
+home/away `season/team` IDs, seasons and full SHA-256 chart fingerprints. The
+view renders only engine-provided values and omits the line when no identity is
+present.
+
 Punt (**P / Punt**), field goal (**F / FG**) and kneel (**K / Kneel**) appear
 alongside numbered plays in the same panel when the engine offers them, not in
 separate Special Teams/Clock & Game Actions boxes. The play number or abbreviation

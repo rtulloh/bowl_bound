@@ -148,6 +148,14 @@ observations or football semantic integrity. Acknowledgments remain journaled.
 
 ## Read-only chart book
 
+Every save-backed game view includes a presentation-only `chart_identity` object:
+`home` and `away` each carry the frozen canonical `team_id` (season/slug), the
+integer `season`, and the 64-character SHA-256 `fingerprint` of the installed chart
+set. Values come from the save envelope, survive save/load and are recomputed from
+the loaded teams; they are excluded from the semantic save digest so legacy saves
+stay loadable. Direct in-memory drives without a save envelope expose `null`, and
+clients must not invent identities.
+
 `GET /api/games/{game_id}/charts?side=home|away` returns the engine-authored
 chart book for one of the game's frozen matchup teams. `side` is required and
 restricted to `home` or `away`; no file paths or arbitrary team IDs are accepted.

@@ -173,7 +173,16 @@ def test_load_accepts_changed_chart_csv_when_replay_is_unchanged_through_api(
     response = client.post("/api/games/load?human_side=home", content=save)
 
     assert response.status_code == 200, response.text
-    assert response.json()["view"] == saved_view
+    loaded_view = response.json()["view"]
+    # The loaded game now uses the changed CSV, so its chart identity reports the
+    # new fingerprint while every other observable view fact stays identical.
+    assert (
+        loaded_view["chart_identity"]["home"]["fingerprint"]
+        != saved_view["chart_identity"]["home"]["fingerprint"]
+    )
+    assert {key: value for key, value in loaded_view.items() if key != "chart_identity"} == {
+        key: value for key, value in saved_view.items() if key != "chart_identity"
+    }
 
 
 def test_load_rejects_changed_team_metadata_through_api(tmp_path: Path) -> None:

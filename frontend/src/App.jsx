@@ -4,6 +4,7 @@ import { createSeason, listSeasonTemplates, loadGame, recordSeasonResult, remove
 import SeasonManager from './components/SeasonManager'
 import FootballField from './components/FootballField'
 import { GamePlayLog } from './components/PlayLog'
+import { ChartIdentitySummary } from './components/ChartIdentity'
 import PlaySelector from './components/PlaySelector'
 import Scoreboard from './components/Scoreboard'
 import PenaltyChoices from './components/PenaltyChoices'
@@ -477,6 +478,7 @@ export default function App() {
       </> : <>{error || computerError}
         {turn?.automatic && !view.finished && <button type="button" className="play-button ml-2" disabled={busy} onClick={() => { automaticCount.current = 0; setComputerError(''); setError('') }}>Retry computer</button>}</>}
       </div>}
+      <ChartIdentitySummary home={view.home} away={view.away} identity={view.chart_identity} />
       {view.phase === "opening_choice" ? <>
         <p className="text-center font-bold">{view.home} vs {view.away}</p>
         {openingRevealed && <div role="status" className="text-sm" data-testid="session-status">{turn?.status || view.status}</div>}
@@ -497,7 +499,8 @@ export default function App() {
         </section>
         <TeamStatistics home={view.home} away={view.away} statistics={view.statistics} final />
         <ScoringLedger events={view.scoring} />
-        {completeHistory && <GamePlayLog entries={view.log} report={report} complete onClose={() => setCompleteHistory(false)} />}
+        {completeHistory && <GamePlayLog entries={view.log} report={report} complete onClose={() => setCompleteHistory(false)}
+          chartIdentity={view.chart_identity} home={view.home} away={view.away} />}
       </> : <>
       <Scoreboard view={view} />
       <ScoringSpotlight event={visibleScoringEvent} score={view.score} report={scoringReport}
@@ -527,7 +530,8 @@ export default function App() {
         </section>}
         {playPanels}
       </div>
-      <GamePlayLog entries={view.log} report={report} complete={completeHistory} onClose={() => setCompleteHistory(false)} />
+      <GamePlayLog entries={view.log} report={report} complete={completeHistory} onClose={() => setCompleteHistory(false)}
+        chartIdentity={view.chart_identity} home={view.home} away={view.away} />
       <aside className="order-2 min-w-0 rounded-lg border border-slate-600 bg-slate-800/80 p-3 lg:order-3">
       <section aria-label="Play modifiers" className="play-modifiers space-y-3 text-sm" data-testid="modifier-card">
         <h2 className="text-sm font-semibold">GAME CONTROLS</h2>

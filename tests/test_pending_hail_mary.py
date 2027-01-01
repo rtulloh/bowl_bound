@@ -217,7 +217,9 @@ def test_authentic_pre_fix_hail_mary_save_replays_and_continues(stage: str) -> N
         report = restored.decide(choice)
         assert_identity(report)
         reference.decide(choice)
-        assert restored.view() == reference.view()
+        assert replace(restored.view(), chart_identity=None) == replace(
+            reference.view(), chart_identity=None
+        )
         if report.pending:
             assert restored.view().clock == before.clock
             assert restored.view().state == before.state

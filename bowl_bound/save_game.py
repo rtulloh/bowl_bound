@@ -8,7 +8,7 @@ import hashlib
 import json
 import sys
 from collections.abc import Callable
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
@@ -36,12 +36,14 @@ from .roster import Roster, RosterFormatError, load_roster
 from .session import (
     DEFENSE_LABELS,
     BoxScoreRecap,
+    ChartIdentityView,
     InvalidDecisionError,
     PendingDecisionError,
     PlayReport,
     PlaySession,
     SessionFinishedError,
     SessionView,
+    TeamChartIdentityView,
 )
 from .team_catalog import TEAM_ID_MAX_LENGTH, TEAM_ID_RE
 from .team_csv import DEFENSE_CHART_MARKERS, TeamFileMetadata
@@ -558,7 +560,21 @@ class SavedGame:
 
     def view(self) -> SessionView | RegulationView:
         with self._lock:
-            return self._engine.view()
+            return replace(self._engine.view(), chart_identity=self._chart_identity())
+
+    def _chart_identity(self) -> ChartIdentityView:
+        return ChartIdentityView(
+            home=self._side_chart_identity("home"),
+            away=self._side_chart_identity("away"),
+        )
+
+    def _side_chart_identity(self, side: str) -> TeamChartIdentityView:
+        team_id = self._teams[side]["id"]
+        return TeamChartIdentityView(
+            team_id=team_id,
+            season=int(team_id.split("/", 1)[0]),
+            fingerprint=self._teams[side]["fingerprint"],
+        )
 
     def final_recap(self) -> BoxScoreRecap | None:
         """Read regulation/overtime recap facts reconstructed by ordinary replay."""
@@ -1401,6 +1417,7 @@ def _legacy_m22_view_data(view: SessionView | RegulationView) -> dict[str, Any]:
 def _legacy_m19_view_digest(view: SessionView | RegulationView) -> str:
     """Recreate M19's raw view digest before the additive coaching and rules fields."""
     data = asdict(view)
+    data.pop("chart_identity", None)
     for choice in data.get("clock_modifiers", []):
         choice.pop("replay_label", None)
     if data.get("pending") is not None:
@@ -1513,6 +1530,7 @@ def _semantic_view_digest(data: dict[str, Any]) -> str:
         "kick_landing_from_left",
         "pending_ball_from_left",
         "home_on_left",
+        "chart_identity",
     }
     legacy_defenses = {
         f"{defense.value} {label}": f"Formation {defense.value}"

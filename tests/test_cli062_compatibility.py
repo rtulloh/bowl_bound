@@ -51,6 +51,10 @@ def test_pre_fix_pending_zero_choice_save_replays_with_original_chart_facts() ->
     reference.execute_with_view("snap", ["RZDZ", "A"])
     restored.execute_with_view("decide", [choice.id])
     reference.execute_with_view("decide", [choice.id])
-    assert restored.view() == reference.view()
+    # The legacy fixture replays with pre-floor charts, so its frozen identity
+    # intentionally differs from the current-chart reference while replay is equal.
+    assert replace(restored.view(), chart_identity=None) == replace(
+        reference.view(), chart_identity=None
+    )
     assert loads_game(dumps_game(restored), loader).view() == restored.view()
     assert any(entry.cell == "*" for entry in restored.view().log[-1].trace)

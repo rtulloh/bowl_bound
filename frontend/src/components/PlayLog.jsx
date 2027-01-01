@@ -1,11 +1,13 @@
 // Displays recorded engine context and observed traces without reinterpreting results.
 import { useEffect, useRef, useState } from 'react'
+import { ChartIdentityHeader } from './ChartIdentity'
 import PlayHighlights from './PlayHighlights'
 import ResultPanel from './ResultPanel'
 
-export function GamePlayLog({ entries, report, complete, onClose }) {
+export function GamePlayLog({ entries, report, complete, onClose, chartIdentity, home, away }) {
   const log = useRef(null)
   const latestPlay = useRef(null)
+  const identityHeader = useRef(null)
   const hasPlay = Boolean(report || entries.length)
   const latest = entries.at(-1)
   const current = report && (report.number == null || !latest || report.number >= latest.number) ? report : latest
@@ -25,11 +27,16 @@ export function GamePlayLog({ entries, report, complete, onClose }) {
     if (!hasPlay || complete || !panel || !entry || typeof ResizeObserver === 'undefined') return
     const fitLatestPlay = () => {
       const border = panel.offsetHeight - panel.clientHeight
-      panel.style.setProperty('--latest-play-height', `${entry.offsetHeight + border}px`)
+      const header = identityHeader.current
+      const headerHeight = header
+        ? header.offsetHeight + parseFloat(getComputedStyle(header).marginBottom || '0')
+        : 0
+      panel.style.setProperty('--latest-play-height', `${entry.offsetHeight + headerHeight + border}px`)
     }
     fitLatestPlay()
     const observer = new ResizeObserver(fitLatestPlay)
     observer.observe(entry, { box: 'border-box' })
+    if (identityHeader.current) observer.observe(identityHeader.current, { box: 'border-box' })
     return () => observer.disconnect()
   }, [hasPlay, complete])
   return (
@@ -43,6 +50,7 @@ export function GamePlayLog({ entries, report, complete, onClose }) {
       {plays.length ? (
         <div ref={log} tabIndex={0} role="region" aria-label="Play history entries" data-testid="play-log"
           className={`board-panel overflow-y-auto overscroll-contain ${complete ? 'min-h-0 flex-1' : 'h-[min(var(--latest-play-height,12rem),clamp(12rem,calc(100dvh-24rem),30rem))] min-h-24 max-h-[80dvh] resize-y'}`}>
+          <ChartIdentityHeader home={home} away={away} identity={chartIdentity} innerRef={identityHeader} />
           <ol className="divide-y divide-amber-900/30">
             {plays.map((play, index) => (
               <li ref={index === 0 ? latestPlay : undefined} key={index === 0 ? 'latest' : play.number} data-testid={play.pending ? undefined : "log-entry"}>
@@ -57,12 +65,15 @@ export function GamePlayLog({ entries, report, complete, onClose }) {
             ))}
           </ol>
         </div>
-      ) : <ResultPanel report={null} />}
+      ) : <>
+        <ChartIdentityHeader home={home} away={away} identity={chartIdentity} innerRef={identityHeader} />
+        <ResultPanel report={null} />
+      </>}
     </section>
   )
 }
 
-export default function PlayLog({ entries, expanded: controlledExpanded, onExpandedChange }) {
+export default function PlayLog({ entries, expanded: controlledExpanded, onExpandedChange, chartIdentity, home, away }) {
   const [localExpanded, setLocalExpanded] = useState(true)
   const [complete, setComplete] = useState(false)
   const [newEntries, setNewEntries] = useState(false)
@@ -109,6 +120,7 @@ export default function PlayLog({ entries, expanded: controlledExpanded, onExpan
       </div>
       <div ref={logRef} role="region" aria-label="Play history entries" tabIndex={0} onScroll={scrolled}
         className={`board-panel mt-1 min-w-0 break-words p-2 text-xs ${complete ? '' : 'max-h-64 overflow-y-auto'}`} data-testid="play-log">
+      <ChartIdentityHeader home={home} away={away} identity={chartIdentity} />
       <ol className="space-y-3">
         {entries.map((entry) => (
           <li key={entry.number} className="min-w-0" data-testid="log-entry">

@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+import bowl_bound.save_game as save_codec
 from backend.app import MAX_GAMES, create_app
 from tests.synthetic_teams import default_teams, team_chart, write_team
 
@@ -79,6 +80,19 @@ def test_new_game_returns_engine_state_and_labels(client: TestClient) -> None:
     assert game["difficulty"] == "medium"
     assert "coach_policy" not in game
     view = game["view"]
+    home_chart, away_chart = default_teams()
+    assert view["chart_identity"] == {
+        "home": {
+            "team_id": "2026/alpha-tech",
+            "season": 2026,
+            "fingerprint": save_codec._fingerprint(home_chart),
+        },
+        "away": {
+            "team_id": "2026/beta-state",
+            "season": 2026,
+            "fingerprint": save_codec._fingerprint(away_chart),
+        },
+    }
     assert (view["home"], view["away"], view["finished"]) == ("Alpha Tech", "Beta State", False)
     assert view["state"]["situation"] == "1st and 10" and view["state"]["spot"] == "own 35"
     assert [a["label"] for a in view["actions"]["offense"]][:2] == ["Line Plunge", "Counter"]

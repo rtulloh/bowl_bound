@@ -30,7 +30,9 @@ async function start(page) {
   await page.goto('/')
   await page.getByLabel('Control mode').selectOption('manual')
   await selectTeams(page, '2002/alpha-tech', '2002/beta-state')
+  const created = page.waitForResponse((r) => r.url().endsWith('/api/games') && r.request().method() === 'POST')
   await page.getByTestId('start-game').click()
+  const createdBody = await (await created).json()
   await expect(page.getByTestId('opening-screen')).toBeVisible()
   await expect(page.getByTestId('scoreboard')).toHaveCount(0)
   // Seed 7: Away wins the real toss and elects to kick.
@@ -41,6 +43,7 @@ async function start(page) {
   await expect(page.getByTestId('possession')).toHaveText('Alpha Tech')
   await expect(page.getByTestId('spot')).toHaveText('own 35')
   await expect(page.getByTestId('game-clock')).toHaveText('14:50')
+  return createdBody
 }
 
 async function snapPlay(page, offense = '1', defense = 'a') {
@@ -92,6 +95,38 @@ test('ordinary next snaps need no clock confirmation and timeout does not persis
   await snapPlay(page)
   await expect(page.getByTestId('game-clock')).toHaveText('14:20')
   await expect(page.getByTestId('away-timeouts')).toContainText('2')
+})
+
+test('shows frozen chart identity in the game view and copyable play history', async ({ page }) => {
+  const created = await start(page)
+  const identity = created.view.chart_identity
+  expect(identity.home.team_id).toBe('2002/alpha-tech')
+  expect(identity.away.team_id).toBe('2002/beta-state')
+  expect(identity.home.season).toBe(2002)
+  expect(identity.away.season).toBe(2002)
+  expect(identity.home.fingerprint).toMatch(/^[0-9a-f]{64}$/)
+  expect(identity.away.fingerprint).toMatch(/^[0-9a-f]{64}$/)
+
+  const compact = page.getByTestId('chart-identity')
+  await expect(compact).toContainText(`2002 Alpha Tech (${identity.home.fingerprint.slice(0, 12)})`)
+  await expect(compact).toContainText(`2002 Beta State (${identity.away.fingerprint.slice(0, 12)})`)
+
+  await snapPlay(page)
+  const log = page.getByTestId('play-log')
+  await expect(log.getByTestId('play-log-identity')).toContainText(
+    `Home: Alpha Tech (2002) — 2002/alpha-tech — SHA-256 ${identity.home.fingerprint}`,
+  )
+  await expect(log.getByTestId('play-log-identity')).toContainText(
+    `Away: Beta State (2002) — 2002/beta-state — SHA-256 ${identity.away.fingerprint}`,
+  )
+
+  await page.getByRole('button', { name: 'Show complete history' }).click()
+  const complete = page.getByRole('region', { name: 'Latest play' })
+  await expect(complete.getByTestId('play-log-identity')).toContainText(identity.home.fingerprint)
+  await expect(complete.getByTestId('play-log-identity')).toContainText(identity.away.fingerprint)
+  const copied = await complete.getByTestId('play-log').innerText()
+  expect(copied).toContain(`SHA-256 ${identity.home.fingerprint}`)
+  expect(copied).toContain(`SHA-256 ${identity.away.fingerprint}`)
 })
 
 test('an interception waits for an engine-owned choice and charges ten seconds once', async ({ page }) => {

@@ -372,7 +372,11 @@ def test_metadata_save_accepts_unused_chart_cell_update() -> None:
 
     restored = loads_game(dumps_game(game), metadata_loader((home, away), updated=changed_home))
 
-    assert restored.view() == before
+    # The loaded game binds the updated chart set, so its identity reports that
+    # chart's fingerprint while the observable pre-identity view stays unchanged.
+    assert replace(restored.view(), chart_identity=None) == replace(before, chart_identity=None)
+    assert restored.view().chart_identity.home.fingerprint == save_codec._fingerprint(changed_home)
+    assert restored.view().chart_identity.home.fingerprint != before.chart_identity.home.fingerprint
     assert restored._charts["home"] == changed_home
 
 
@@ -745,7 +749,9 @@ def test_saved_wrapper_preserves_existing_seeded_engine_behavior() -> None:
             opening(plain)
         for _ in range(3):
             assert saved.snap("1", "A") == plain.snap("1", "A")
-        assert saved.view() == plain.view()
+        # SavedGame adds the save-envelope chart identity; the engine view is identical.
+        assert replace(saved.view(), chart_identity=None) == plain.view()
+        assert saved.view().chart_identity is not None
 
 
 def test_loading_replays_only_observed_rolls_without_drawing_new_random_values(monkeypatch) -> None:
@@ -788,9 +794,15 @@ def test_pre_m27_normal_timing_digest_remains_loadable() -> None:
     expected.snap("1", "A")
     expected.snap("1", "A")
     expected.snap("9", "A")
-    assert restored.view() == expected.view()
+    # Legacy fixtures pin pre-floor chart fingerprints, so only the identity differs.
+    assert replace(restored.view(), chart_identity=None) == replace(
+        expected.view(), chart_identity=None
+    )
+    assert restored.view().chart_identity.home.fingerprint == save_codec._fingerprint(legacy[0])
     assert restored.snap("6", "A") == expected.snap("6", "A")
-    assert restored.view() == expected.view()
+    assert replace(restored.view(), chart_identity=None) == replace(
+        expected.view(), chart_identity=None
+    )
 
 
 def test_pre_m27_clock_choice_save_loads_without_restoring_runoff_action() -> None:
@@ -804,7 +816,10 @@ def test_pre_m27_clock_choice_save_loads_without_restoring_runoff_action() -> No
     expected = new(mode="regulation", clock=Clock(1, 600))
     opening(expected)
     expected.snap("1", "A")
-    assert restored.view() == expected.view()
+    assert replace(restored.view(), chart_identity=None) == replace(
+        expected.view(), chart_identity=None
+    )
+    assert restored.view().chart_identity.home.fingerprint == save_codec._fingerprint(legacy[0])
     assert restored.view().clock_optional
     assert all(
         choice.id != "clock:runoff"

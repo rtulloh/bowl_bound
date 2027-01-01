@@ -194,7 +194,15 @@ def test_cli_load_accepts_changed_chart_csv_when_replay_is_unchanged(
     write_team(seasons, changed_home, home_meta)
 
     restored = read_save(save_path, TeamCatalog(seasons).load_with_metadata)
-    assert restored.view() == game.view()
+    restored_view = restored.view()
+    original_view = game.view()
+    assert replace(restored_view, chart_identity=None) == replace(
+        original_view, chart_identity=None
+    )
+    assert (
+        restored_view.chart_identity.home.fingerprint
+        != original_view.chart_identity.home.fingerprint
+    )
 
     def eof(_: str) -> str:
         raise EOFError

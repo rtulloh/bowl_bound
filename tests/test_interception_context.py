@@ -151,7 +151,10 @@ def test_pre_context_interception_save_loads_without_changing_replay() -> None:
     reference = new_game()
     reference.execute_with_view("snap", ["9", "A"])
     reference.execute_with_view("decide", ["interception:return"])
-    assert restored.view() == reference.view()
+    # The pre-context fixture uses pre-floor chart fingerprints; replay facts match.
+    assert replace(restored.view(), chart_identity=None) == replace(
+        reference.view(), chart_identity=None
+    )
 
 
 def test_api_transports_known_spot_while_committed_field_stays_unchanged(tmp_path: Path) -> None:

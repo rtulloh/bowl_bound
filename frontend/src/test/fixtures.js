@@ -15,6 +15,19 @@ export const view = (over = {}) => ({
   ...over,
 })
 export const stateView = state
+export const chartIdentity = (over = {}) => ({
+  home: {
+    team_id: '1984/alpha-tech',
+    season: 1984,
+    fingerprint: 'a'.repeat(64),
+  },
+  away: {
+    team_id: '1972/beta-state',
+    season: 1972,
+    fingerprint: 'b'.repeat(64),
+  },
+  ...over,
+})
 export const report = (over = {}) => ({
   number: 1, supported: true, pending: false, outcome: 'advance', yards: 6,
   highlights: [],

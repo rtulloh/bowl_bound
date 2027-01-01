@@ -101,6 +101,10 @@ non-finite numbers. Team fingerprints include normalized chart/provenance conten
 not filesystem locations. Physical face count distinguishes offensive (three) and
 defensive (two) rolls; totals are not sampled or reverse-inferred.
 
+The view's derived `chart_identity` (frozen team IDs, seasons and chart
+fingerprints) is excluded from `state_digest` and recomputed from the save
+envelope and loaded teams on every view, preserving legacy save digests.
+
 Current saves also store a team-metadata fingerprint covering the team edition
 name and season plus semantic `team.yaml` metadata (power rating, defense-chart
 markers, nickname/label, source hash and metadata provenance). A corrected public

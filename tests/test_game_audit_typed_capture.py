@@ -448,7 +448,9 @@ def test_equal_game_states_retain_distinct_actual_game_and_team_identities():
         advanced_ii=False,
         dice=ScriptedDice([OffensiveRoll(1, 0, 0), DefensiveRoll(1, 0)]),
     )
-    assert first.view() == second.view()
+    assert replace(first.view(), chart_identity=None) == replace(second.view(), chart_identity=None)
+    assert first.view().chart_identity.home.team_id == "2002/home"
+    assert second.view().chart_identity.home.team_id == "2002/other"
     with capture_receipts(typed=True) as capture:
         first.snap("1", "A")
         second.snap("1", "A")

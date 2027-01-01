@@ -360,6 +360,23 @@ class KickoffPenaltyView:
 
 
 @dataclass(frozen=True)
+class TeamChartIdentityView:
+    """Frozen identity of one side's installed chart set."""
+
+    team_id: str
+    season: int
+    fingerprint: str
+
+
+@dataclass(frozen=True)
+class ChartIdentityView:
+    """Frozen home/away chart identities bound by the save envelope."""
+
+    home: TeamChartIdentityView
+    away: TeamChartIdentityView
+
+
+@dataclass(frozen=True)
 class SessionView:
     home: str
     away: str
@@ -374,6 +391,7 @@ class SessionView:
     scoring: tuple[ScoringEventView, ...] = ()
     kickoff_penalties: tuple[KickoffPenaltyView, ...] = ()
     statistics: StatisticsView = StatisticsView()
+    chart_identity: ChartIdentityView | None = None
 
 
 @dataclass(frozen=True)
